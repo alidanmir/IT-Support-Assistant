@@ -10,7 +10,6 @@ from openai import OpenAI
 from src.agent import support_chat
 from src.retrieval import build_policy_index
 
-
 # Test setup
 
 load_dotenv()

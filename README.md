@@ -169,10 +169,13 @@ flowchart LR
     C -->|Structured Response| B
 ```
 
-The application exposes six logical MCP tools: `search_docs`, `read_document`,
-`web_search`, `fetch_page`, `create_dock_ticket`, and `get_ticket`. MCP provides
-the stable tool boundary; corrective RAG provides evidence grading and source
-precedence; the single agent performs conversation and intent orchestration.
+The application exposes six actual MCP tools over stdio: `search_docs`,
+`read_document`, `web_search`, `fetch_page`, `create_dock_ticket`, and
+`get_ticket`. The FastAPI agent uses an MCP client session to initialize each
+server, discover tools with `list_tools`, invoke them with `call_tool`, decode
+structured responses, and close the subprocess/session after the request.
+Corrective RAG provides evidence grading and source precedence; the single
+agent performs conversation and intent orchestration.
 
 ## Local development
 
@@ -189,8 +192,8 @@ changing policy IDs or wording. Add Markdown, text, or PDF files under
 `data/knowledge/` and rerun `python scripts/ingest.py`; missing authoritative
 dates remain `unknown`.
 
-Run `pytest`, `ruff check .`, `cd front && npm run lint && npm run build`, and
-`python scripts/benchmark.py --limit 10` for local validation. The benchmark
+Run `pytest`, `ruff check backend src scripts tests`, `cd front && npm run lint && npm run build`, and
+`python scripts/benchmark.py --limit 10 --dry-run` for local validation. The benchmark
 input is kept outside the searchable corpus and defaults to offline retrieval;
 live paid runs require explicit approval.
 

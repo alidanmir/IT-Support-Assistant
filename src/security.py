@@ -15,7 +15,7 @@ def sanitize_external_query(query: str):
         return None, "empty query"
     if any(re.search(pattern, query, re.IGNORECASE) for pattern in SENSITIVE_PATTERNS):
         return None, "query contains private or credential-like information"
-    cleaned = re.sub(r"\b(?:our company|internal|private|employee|user)\b", "", query, flags=re.I)
+    cleaned = re.sub(r"\b(?:our company|internal|private|employee|user)\b", "", query, flags=re.IGNORECASE)
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
     return (cleaned, None) if cleaned else (None, "query became empty after sanitization")
 

@@ -10,3 +10,4 @@ pypdf
 ruff
 chromadb
 tavily-python
+mcp>=1.20.0,<2.0.0

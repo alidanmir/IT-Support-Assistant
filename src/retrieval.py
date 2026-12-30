@@ -1,17 +1,18 @@
 # Loads IT policies, creates embeddings, compares them with the user question,
 # and returns the policy with the closest semantic match.
 
-import json
 import hashlib
+import json
 import re
 import sqlite3
-from datetime import datetime, timezone
 from pathlib import Path
+
 import numpy as np
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 POLICY_FILE = BASE_DIR / "data" / "policies.json"
 KNOWLEDGE_DB = BASE_DIR / "data" / "knowledge.sqlite3"
+CHROMA_DIR = BASE_DIR / "data" / "chroma"
 SYNTHETIC_FILE = BASE_DIR / "data" / "synthetic_troubleshooting.json"
 
 def load_policies():
@@ -60,6 +61,14 @@ def ingest_documents(client=None, root: Path | None = None):
                          "content": text, "source_type": "internal_document",
                          "last_updated": None, "freshness": "unknown"})
     KNOWLEDGE_DB.parent.mkdir(parents=True, exist_ok=True)
+    chroma_collection = None
+    try:
+        import chromadb
+        CHROMA_DIR.mkdir(parents=True, exist_ok=True)
+        chroma_collection = chromadb.PersistentClient(path=str(CHROMA_DIR)).get_or_create_collection(
+            "it_support_knowledge", metadata={"hnsw:space": "cosine"})
+    except (ImportError, RuntimeError):
+        pass
     with sqlite3.connect(KNOWLEDGE_DB) as db:
         db.execute("""CREATE TABLE IF NOT EXISTS documents (
           document_id TEXT PRIMARY KEY, policy_id TEXT, title TEXT NOT NULL,
@@ -75,6 +84,18 @@ def ingest_documents(client=None, root: Path | None = None):
             db.execute("DELETE FROM chunks WHERE document_id=?", (doc["document_id"],))
             for i, chunk in enumerate(_chunks(doc["content"])):
                 db.execute("INSERT INTO chunks VALUES (?, ?, ?, ?)", (f"{doc['document_id']}:{i}", doc["document_id"], chunk, None))
+            if chroma_collection is not None:
+                chunk_values = _chunks(doc["content"])
+                embeddings = []
+                for value in chunk_values:
+                    if client is not None:
+                        try: embeddings.append(client.embeddings.create(model="text-embedding-3-small", input=value).data[0].embedding)
+                        except Exception: embeddings.append(_fallback_embedding(value))
+                    else: embeddings.append(_fallback_embedding(value))
+                ids = [f"{doc['document_id']}:{i}" for i in range(len(chunk_values))]
+                chroma_collection.delete(where={"document_id": doc["document_id"]})
+                chroma_collection.upsert(ids=ids, documents=chunk_values,
+                    embeddings=embeddings, metadatas=[{"document_id": doc["document_id"], "source_filename": doc["source_filename"], "policy_id": doc.get("policy_id") or "", "last_updated": doc.get("last_updated") or "unknown"} for _ in chunk_values])
         if current:
             placeholders = ",".join("?" for _ in current)
             db.execute(f"DELETE FROM chunks WHERE document_id NOT IN ({placeholders})", tuple(current))
@@ -123,6 +144,22 @@ def search_docs(query, client=None, limit=5):
     """Knowledge MCP search_docs-compatible result, with multiple evidence chunks."""
     if not KNOWLEDGE_DB.exists():
         ingest_documents(client)
+    try:
+        import chromadb
+        collection = chromadb.PersistentClient(path=str(CHROMA_DIR)).get_or_create_collection("it_support_knowledge", metadata={"hnsw:space": "cosine"})
+        if collection.count():
+            vector = None
+            if client is not None:
+                try: vector = client.embeddings.create(model="text-embedding-3-small", input=query).data[0].embedding
+                except Exception: pass
+            vector = vector or _fallback_embedding(query)
+            found = collection.query(query_embeddings=[vector], n_results=min(limit, collection.count()), include=["documents", "metadatas", "distances"])
+            output = []
+            for text, metadata, distance in zip(found["documents"][0], found["metadatas"][0], found["distances"][0]):
+                output.append({"document_id": metadata.get("document_id"), "policy_id": metadata.get("policy_id") or None, "title": metadata.get("source_filename", "").rsplit(".", 1)[0], "source_filename": metadata.get("source_filename"), "text": text, "similarity": round(max(0.0, 1.0 - float(distance)), 3), "last_updated": metadata.get("last_updated"), "source_type": "indexed", "freshness": "unknown"})
+            return output
+    except (ImportError, RuntimeError, ValueError):
+        pass
     with sqlite3.connect(KNOWLEDGE_DB) as db:
         rows = db.execute("""SELECT c.document_id,c.text,d.policy_id,d.title,d.source_filename,
                    d.last_updated,d.source_type,d.freshness FROM chunks c JOIN documents d ON d.document_id=c.document_id""").fetchall()

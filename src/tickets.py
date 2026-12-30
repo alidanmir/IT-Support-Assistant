@@ -1,9 +1,8 @@
-import json
 import hashlib
+import json
 import re
 import threading
 from pathlib import Path
-
 
 # Find the project root from the location of this file.
 

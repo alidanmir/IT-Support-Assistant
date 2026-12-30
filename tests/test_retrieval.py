@@ -3,11 +3,7 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 
-from src.retrieval import (
-    build_policy_index,
-    search_it_policy
-)
-
+from src.retrieval import build_policy_index, search_it_policy
 
 # Retrieval test setup
 

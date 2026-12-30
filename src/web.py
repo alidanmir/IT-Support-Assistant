@@ -1,9 +1,12 @@
 """Web MCP-compatible tools with SSRF and extraction protections."""
 import os
 import socket
+
 import httpx
 from bs4 import BeautifulSoup
+
 from .security import sanitize_external_query, validate_public_url
+
 
 def _safe_resolve(host):
     try:

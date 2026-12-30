@@ -8,13 +8,12 @@
 import json
 import re
 
-
-from src.retrieval import search_it_policy
-from src.retrieval import search_docs, read_document
+from src.mcp_runtime import call_tool_sync
+from src.retrieval import read_document, search_docs, search_it_policy
+from src.routing import ToolBudget
 from src.tickets import create_dock_ticket, get_ticket
-from src.web import web_search, fetch_page
 from src.tools import assistant_tools
-
+from src.web import fetch_page, web_search
 
 # Instructions the model follows
 SYSTEM_PROMPT = """
@@ -95,28 +94,25 @@ def execute_tool(
         )
 
     if tool_name == "search_docs":
-        return {"results": search_docs(**arguments)}
+        return call_tool_sync("search_docs", arguments, lambda: {"results": search_docs(arguments["query"])})
 
     if tool_name == "read_document":
-        return read_document(**arguments)
+        return call_tool_sync("read_document", arguments, lambda: read_document(arguments["document_id"]))
 
     if tool_name == "web_search":
-        return web_search(**arguments)
+        return call_tool_sync("web_search", arguments, lambda: web_search(**arguments))
 
     if tool_name == "fetch_page":
-        return fetch_page(**arguments)
+        return call_tool_sync("fetch_page", arguments, lambda: fetch_page(**arguments))
 
     if tool_name == "create_dock_ticket":
-        if not arguments.pop("user_confirmed", False):
+        confirmed = arguments.pop("user_confirmed", False)
+        if not confirmed:
             return {"error": "Explicit user confirmation is required before ticket creation."}
-        return create_dock_ticket(
-            **arguments
-        )
+        return call_tool_sync("create_dock_ticket", {**arguments, "user_confirmed": True}, lambda: create_dock_ticket(**arguments))
 
     if tool_name == "get_ticket":
-        return get_ticket(
-            **arguments
-        )
+        return call_tool_sync("get_ticket", arguments, lambda: get_ticket(**arguments))
 
     return {
         "error": f"Unknown tool requested: {tool_name}"
@@ -179,6 +175,7 @@ def support_chat(
 
     # A request may need more than one tool step.
 
+    knowledge_budget = ToolBudget(3)
     for _ in range(max_tool_rounds):
         # Send the current conversation to the model.
         # assistant_tools is the list of tools the model can choose from.
@@ -224,6 +221,13 @@ def support_chat(
             )
 
             # Run the Python function that matches the requested tool.
+            if tool_call.function.name in {"search_docs", "read_document", "web_search", "fetch_page"}:
+                try:
+                    knowledge_budget.consume(tool_call.function.name)
+                except RuntimeError:
+                    tool_result = {"error": "Knowledge retrieval budget exhausted for this turn."}
+                    messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": json.dumps(tool_result)})
+                    continue
             tool_result = execute_tool(
                 tool_call.function.name,
                 arguments,
@@ -250,7 +254,7 @@ def support_chat(
 
 def _offline_support(question, history, client, policies):
     """Deterministic degraded mode keeps demo policy/ticket paths usable offline."""
-    ticket_match = re.search(r"\bDEMO-\d{4,}\b", question, re.I)
+    ticket_match = re.search(r"\bDEMO-\d{4,}\b", question, re.IGNORECASE)
     if "status" in question.lower() or "ticket" in question.lower() and ticket_match:
         if ticket_match:
             args = {"ticket_id": ticket_match.group(0)}

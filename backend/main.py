@@ -9,10 +9,8 @@ from openai import OpenAI
 from pydantic import BaseModel
 
 from src.agent import support_chat
-from src.retrieval import build_policy_index
-from src.retrieval import ingest_documents
 from src.observability import RequestTrace
-
+from src.retrieval import build_policy_index, ingest_documents
 
 load_dotenv()
 

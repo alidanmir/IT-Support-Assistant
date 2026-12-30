@@ -13,6 +13,7 @@ __pycache__/
 *.pyc
 data/evaluations/results*
 data/knowledge/
+data/chroma/
 front/dist/
 front/node_modules/
 front/.vite/

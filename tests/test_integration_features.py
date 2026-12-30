@@ -1,5 +1,4 @@
 import json
-from pathlib import Path
 
 from src.citations import validate_sources
 from src.mcp_servers import list_mcp_tools
@@ -17,7 +16,7 @@ def test_three_mcp_servers_expose_six_tools():
 
 
 def test_ingestion_and_multiple_evidence_results(tmp_path, monkeypatch):
-    import src.retrieval as retrieval
+    from src import retrieval
     db = tmp_path / "knowledge.sqlite3"
     monkeypatch.setattr(retrieval, "KNOWLEDGE_DB", db)
     assert ingest_documents()["documents"] >= 6
@@ -38,7 +37,7 @@ def test_citations_only_keep_currently_retrieved_sources():
 
 
 def test_duplicate_ticket_is_idempotent(tmp_path, monkeypatch):
-    import src.tickets as tickets
+    from src import tickets
     path = tmp_path / "tickets.json"
     path.write_text("[]")
     monkeypatch.setattr(tickets, "TICKET_FILE", path)
