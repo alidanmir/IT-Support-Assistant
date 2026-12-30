@@ -31,7 +31,7 @@ def main():
             for approach in args.approaches:
                 started = time.perf_counter()
                 local = search_docs(row["question"])
-                web = web_search(row["question"]) if approach == "always_web" else {"results": []}
+                web = web_search(row["question"]) if approach == "always_web" and not args.dry_run else {"results": []}
                 if approach == "traditional": selected, calls = local, 1
                 elif approach == "always_web": selected, calls = web.get("results", []), 1
                 else:
