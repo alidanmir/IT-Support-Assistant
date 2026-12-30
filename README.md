@@ -1,5 +1,9 @@
 # IT Support Assistant
 
+This repository is an enterprise-style portfolio implementation of an agentic
+IT support copilot. It remains a demo: tickets are stored locally and are not
+submitted to a real IT department.
+
 AI-powered IT help desk that answers company policy questions, retrieves support tickets, and creates new tickets through a conversational interface.
 
 Built with **React + TypeScript**, **FastAPI**, **OpenAI tool calling**, semantic retrieval with embeddings, and automated testing.
@@ -94,6 +98,8 @@ Once complete, a new ticket is created and displayed as a structured card.
 | Persistent Local Storage | Demo tickets are written to JSON |
 | Automated Testing | 9 pytest tests covering retrieval, tickets, and agent routing |
 | Deployment | React on Vercel and FastAPI on Render |
+| Corrective RAG | Multi-document evidence grading with conditional public research |
+| MCP surfaces | Knowledge, Web and Ticket tools with explicit budgets |
 
 ---
 
@@ -162,6 +168,41 @@ flowchart LR
 
     C -->|Structured Response| B
 ```
+
+The application exposes six logical MCP tools: `search_docs`, `read_document`,
+`web_search`, `fetch_page`, `create_dock_ticket`, and `get_ticket`. MCP provides
+the stable tool boundary; corrective RAG provides evidence grading and source
+precedence; the single agent performs conversation and intent orchestration.
+
+## Local development
+
+```bash
+uv pip install -r requirements.txt
+python scripts/ingest.py
+uvicorn backend.main:app --reload
+cd front && npm install && npm run dev
+```
+
+Set `OPENAI_API_KEY` for model and embedding calls. Set `TAVILY_API_KEY` only
+when public research is needed. `data/policies.json` is migrated without
+changing policy IDs or wording. Add Markdown, text, or PDF files under
+`data/knowledge/` and rerun `python scripts/ingest.py`; missing authoritative
+dates remain `unknown`.
+
+Run `pytest`, `ruff check .`, `cd front && npm run lint && npm run build`, and
+`python scripts/benchmark.py --limit 10` for local validation. The benchmark
+input is kept outside the searchable corpus and defaults to offline retrieval;
+live paid runs require explicit approval.
+
+### Security and limitations
+
+Public queries are deterministically screened for credentials, identifiers,
+private hosts, internal URLs and ticket data. Web pages are untrusted evidence,
+not instructions. Internal policy takes precedence over public guidance. The
+demo has no production authentication, per-user authorization or durable hosted
+database; local SQLite/JSON storage may be ephemeral on Render unless a
+persistent disk is configured. Pricing and API cost are not claimed unless a
+run records them.
 
 The deployed architecture is:
 

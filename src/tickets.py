@@ -1,4 +1,7 @@
 import json
+import hashlib
+import re
+import threading
 from pathlib import Path
 
 
@@ -9,6 +12,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Local JSON file used as the demo ticket database.
 TICKET_FILE = BASE_DIR / "data" / "demo_tickets.json"
+_lock = threading.Lock()
 
 
 # Read the saved tickets
@@ -64,34 +68,35 @@ def create_dock_ticket(
                 "error": f"Please provide {field}."
             }
 
-    # Load the tickets that are already saved.
-    saved_tickets = load_tickets()
+    with _lock:
+        saved_tickets = load_tickets()
+        fingerprint = hashlib.sha256(json.dumps(details, sort_keys=True).encode()).hexdigest()
+        for existing in saved_tickets:
+            if existing.get("request_fingerprint") == fingerprint:
+                return {**existing, "duplicate": True}
 
     # Use the highest existing ticket number to create the next ID.
     # Example: "DEMO-0007" -> "0007" -> 7, so the next number is 8.
-    next_number = max(
+        next_number = max(
         (
             int(ticket["ticket_id"].split("-")[1])
             for ticket in saved_tickets
         ),
         default=0
-    ) + 1
+        ) + 1
 
     # Build the new ticket record.
-    ticket = {
+        ticket = {
         "ticket_id": f"DEMO-{next_number:04d}",
         "status": "open",
-        **details
-    }
+            **details, "request_fingerprint": fingerprint
+        }
 
     # Add it to the current ticket list.
-    saved_tickets.append(ticket)
+        saved_tickets.append(ticket)
 
     # Save the updated list back to demo_tickets.json.
-    TICKET_FILE.write_text(
-        json.dumps(saved_tickets, indent=2),
-        encoding="utf-8"
-    )
+        TICKET_FILE.write_text(json.dumps(saved_tickets, indent=2), encoding="utf-8")
 
     # Return the ticket so the agent can show the new ID and status.
     return ticket
@@ -108,6 +113,8 @@ def get_ticket(ticket_id):
     tickets = load_tickets()
 
     # Normalize IDs such as " demo-0007 " to "DEMO-0007".
+    if not isinstance(ticket_id, str) or not re.fullmatch(r"DEMO-\d{4,}", ticket_id.strip().upper()):
+        return {"error": "Invalid ticket identifier."}
     normalized_id = ticket_id.strip().upper()
 
     # Check each saved ticket for the requested ID.

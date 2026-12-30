@@ -17,6 +17,18 @@ type Message = {
   content: string;
   sourceId?: string | null;
   ticket?: Ticket | null;
+  sources?: Source[];
+  toolActivity?: { tool: string; status: string }[];
+};
+
+type Source = {
+  document_id?: string;
+  policy_id?: string | null;
+  title?: string;
+  source_filename?: string;
+  url?: string;
+  source_type?: string;
+  last_updated?: string | null;
 };
 
 type ChatResponse = {
@@ -24,9 +36,11 @@ type ChatResponse = {
   session_id: string;
   source_id: string | null;
   ticket: Ticket | null;
+  sources?: Source[];
+  tool_activity?: { tool: string; status: string }[];
 };
 
-const API_URL = "https://it-support-assistant-kmkm.onrender.com/chat";
+const API_URL = `${import.meta.env.VITE_API_URL || "https://it-support-assistant-kmkm.onrender.com"}/chat`;
 
 function App() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -81,6 +95,8 @@ function App() {
           content: data.response,
           sourceId: data.source_id,
           ticket: data.ticket,
+          sources: data.sources || [],
+          toolActivity: data.tool_activity || [],
         },
       ]);
     } catch (error) {
@@ -217,6 +233,17 @@ function App() {
                     <div className="message-bubble">
                       {message.content}
 
+                      {message.toolActivity && message.toolActivity.length > 0 && (
+                        <div className="activity-section">
+                          <span className="source-label">Completed activity</span>
+                          {message.toolActivity.map((activity, activityIndex) => (
+                            <span className="activity-badge" key={`${activity.tool}-${activityIndex}`}>
+                              ✓ {activity.tool}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
                       {message.sourceId && (
                         <div className="source-section">
                           <span className="source-label">
@@ -226,6 +253,23 @@ function App() {
                           <span className="source-badge">
                             {message.sourceId}
                           </span>
+                        </div>
+                      )}
+
+                      {message.sources && message.sources.length > 0 && (
+                        <div className="source-section">
+                          <span className="source-label">Sources</span>
+                          {message.sources.map((source, sourceIndex) => (
+                            source.url ? (
+                              <a className="source-link" href={source.url} target="_blank" rel="noreferrer" key={`${source.url}-${sourceIndex}`}>
+                                {source.title || source.url}
+                              </a>
+                            ) : (
+                              <span className="source-badge" key={`${source.document_id}-${sourceIndex}`}>
+                                {source.policy_id || source.title || source.source_filename}
+                              </span>
+                            )
+                          ))}
                         </div>
                       )}
                     </div>

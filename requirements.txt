@@ -4,3 +4,9 @@ numpy
 pytest
 fastapi
 uvicorn
+httpx
+beautifulsoup4
+pypdf
+ruff
+chromadb
+tavily-python

@@ -265,6 +265,10 @@ button {
   align-items: center;
 }
 
+.activity-section { margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.activity-badge { color: #166534; background: #dcfce7; border-radius: 999px; padding: 4px 8px; font-size: 11px; }
+.source-link { color: #2563eb; font-size: 12px; margin-right: 8px; text-decoration: none; }
+
 .source-label {
   color: #6b7280;
   font-size: 12px;

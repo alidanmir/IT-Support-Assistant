@@ -10,6 +10,8 @@ from pydantic import BaseModel
 
 from src.agent import support_chat
 from src.retrieval import build_policy_index
+from src.retrieval import ingest_documents
+from src.observability import RequestTrace
 
 
 load_dotenv()
@@ -29,6 +31,7 @@ client = OpenAI(
 
 
 policies = build_policy_index(client)
+ingest_documents(client)
 
 
 app = FastAPI(
@@ -59,6 +62,11 @@ class ChatResponse(BaseModel):
     session_id: str
     source_id: str | None = None
     ticket: dict | None = None
+    sources: list[dict] = []
+    route: str | None = None
+    tool_activity: list[dict] = []
+    web_used: bool = False
+    request_id: str | None = None
 
 
 def get_latest_tool_data(history):
@@ -69,6 +77,8 @@ def get_latest_tool_data(history):
 
     source_id = None
     ticket = None
+    sources = []
+    activity = []
 
     for message in reversed(history):
 
@@ -85,11 +95,14 @@ def get_latest_tool_data(history):
 
         if ticket is None and result.get("ticket_id"):
             ticket = result
+        for item in result.get("results", []):
+            if item.get("document_id") or item.get("source_filename"):
+                sources.append(item)
 
         if source_id is not None and ticket is not None:
             break
 
-    return source_id, ticket
+    return source_id, ticket, sources, activity
 
 
 @app.get("/")
@@ -101,6 +114,8 @@ def root():
 
 @app.post("/chat", response_model=ChatResponse)
 def chat(request: ChatRequest):
+
+    trace = RequestTrace()
 
     session_id = request.session_id or str(uuid.uuid4())
 
@@ -122,11 +137,17 @@ def chat(request: ChatRequest):
     # Only look at tool results created during this request
     current_turn = history[history_start:]
 
-    source_id, ticket = get_latest_tool_data(current_turn)
+    source_id, ticket, sources, activity = get_latest_tool_data(current_turn)
+    route = "ticket" if any("ticket" in str(m).lower() for m in current_turn) else "knowledge"
+    tool_names = [call["function"]["name"] for m in current_turn for call in m.get("tool_calls", [])]
+    activity = [{"tool": name, "status": "completed"} for name in tool_names]
+    trace_data = trace.finish(route, tools=tool_names)
 
     return ChatResponse(
         response=response,
         session_id=session_id,
         source_id=source_id,
-        ticket=ticket
+        ticket=ticket, sources=sources, route=route, tool_activity=activity,
+        web_used="web_search" in tool_names or "fetch_page" in tool_names,
+        request_id=trace_data["request_id"]
     )
