@@ -65,6 +65,8 @@ class ChatResponse(BaseModel):
     tool_activity: list[dict] = []
     web_used: bool = False
     request_id: str | None = None
+    embedding_mode: str | None = None
+    degraded: bool = False
 
 
 def get_latest_tool_data(history):
@@ -77,6 +79,8 @@ def get_latest_tool_data(history):
     ticket = None
     sources = []
     activity = []
+    embedding_mode = None
+    degraded = False
 
     for message in reversed(history):
 
@@ -93,6 +97,9 @@ def get_latest_tool_data(history):
 
         if ticket is None and result.get("ticket_id"):
             ticket = result
+        if result.get("embedding_mode"):
+            embedding_mode = result["embedding_mode"]
+            degraded = bool(result.get("degraded", False))
         for item in result.get("results", []):
             if item.get("document_id") or item.get("source_filename"):
                 sources.append(item)
@@ -100,7 +107,7 @@ def get_latest_tool_data(history):
         if source_id is not None and ticket is not None:
             break
 
-    return source_id, ticket, sources, activity
+    return source_id, ticket, sources, activity, embedding_mode, degraded
 
 
 @app.get("/")
@@ -135,7 +142,7 @@ def chat(request: ChatRequest):
     # Only look at tool results created during this request
     current_turn = history[history_start:]
 
-    source_id, ticket, sources, activity = get_latest_tool_data(current_turn)
+    source_id, ticket, sources, activity, embedding_mode, degraded = get_latest_tool_data(current_turn)
     route = "ticket" if any("ticket" in str(m).lower() for m in current_turn) else "knowledge"
     tool_names = [call["function"]["name"] for m in current_turn for call in m.get("tool_calls", [])]
     activity = [{"tool": name, "status": "completed"} for name in tool_names]
@@ -147,5 +154,5 @@ def chat(request: ChatRequest):
         source_id=source_id,
         ticket=ticket, sources=sources, route=route, tool_activity=activity,
         web_used="web_search" in tool_names or "fetch_page" in tool_names,
-        request_id=trace_data["request_id"]
+        request_id=trace_data["request_id"], embedding_mode=embedding_mode, degraded=degraded
     )

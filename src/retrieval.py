@@ -13,7 +13,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 POLICY_FILE = BASE_DIR / "data" / "policies.json"
 KNOWLEDGE_DB = BASE_DIR / "data" / "knowledge.sqlite3"
 CHROMA_DIR = BASE_DIR / "data" / "chroma"
+CHROMA_COLLECTION_PREFIX = "it_support_knowledge"
 SYNTHETIC_FILE = BASE_DIR / "data" / "synthetic_troubleshooting.json"
+EMBEDDING_MODEL = "text-embedding-3-small"
+_embedding_status = {"embedding_mode": "fallback", "degraded": True, "reason": "not initialized"}
 
 def load_policies():
     return json.loads(
@@ -42,6 +45,18 @@ def load_documents():
         documents.extend(json.loads(SYNTHETIC_FILE.read_text(encoding="utf-8")))
     return documents
 
+def _select_embedding_mode(client):
+    if client is None:
+        return "fallback", 64, "OpenAI client was not provided"
+    try:
+        probe = client.embeddings.create(model=EMBEDDING_MODEL, input="embedding mode probe")
+        return "openai", len(probe.data[0].embedding), None
+    except Exception as exc:
+        return "fallback", 64, f"OpenAI embeddings unavailable: {type(exc).__name__}"
+
+def get_embedding_status():
+    return dict(_embedding_status)
+
 def ingest_documents(client=None, root: Path | None = None):
     """Idempotently ingest Markdown/PDF/text documents into SQLite.
 
@@ -60,13 +75,15 @@ def ingest_documents(client=None, root: Path | None = None):
                          "title": path.stem, "source_filename": str(path.relative_to(root)),
                          "content": text, "source_type": "internal_document",
                          "last_updated": None, "freshness": "unknown"})
+    mode, dimensions, reason = _select_embedding_mode(client)
+    _embedding_status.update({"embedding_mode": mode, "degraded": mode != "openai", "reason": reason})
     KNOWLEDGE_DB.parent.mkdir(parents=True, exist_ok=True)
     chroma_collection = None
     try:
         import chromadb
         CHROMA_DIR.mkdir(parents=True, exist_ok=True)
         chroma_collection = chromadb.PersistentClient(path=str(CHROMA_DIR)).get_or_create_collection(
-            "it_support_knowledge", metadata={"hnsw:space": "cosine"})
+            f"{CHROMA_COLLECTION_PREFIX}_{mode}", metadata={"hnsw:space": "cosine", "embedding_mode": mode, "embedding_model": EMBEDDING_MODEL if mode == "openai" else "fallback-hash-v1"})
     except (ImportError, RuntimeError):
         pass
     with sqlite3.connect(KNOWLEDGE_DB) as db:
@@ -88,10 +105,10 @@ def ingest_documents(client=None, root: Path | None = None):
                 chunk_values = _chunks(doc["content"])
                 embeddings = []
                 for value in chunk_values:
-                    if client is not None:
-                        try: embeddings.append(client.embeddings.create(model="text-embedding-3-small", input=value).data[0].embedding)
-                        except Exception: embeddings.append(_fallback_embedding(value))
-                    else: embeddings.append(_fallback_embedding(value))
+                    if mode == "openai":
+                        embeddings.append(client.embeddings.create(model=EMBEDDING_MODEL, input=value).data[0].embedding)
+                    else:
+                        embeddings.append(_fallback_embedding(value, dimensions))
                 ids = [f"{doc['document_id']}:{i}" for i in range(len(chunk_values))]
                 chroma_collection.delete(where={"document_id": doc["document_id"]})
                 chroma_collection.upsert(ids=ids, documents=chunk_values,
@@ -101,7 +118,7 @@ def ingest_documents(client=None, root: Path | None = None):
             db.execute(f"DELETE FROM chunks WHERE document_id NOT IN ({placeholders})", tuple(current))
             db.execute(f"DELETE FROM documents WHERE document_id NOT IN ({placeholders})", tuple(current))
         db.commit()
-    return {"documents": len(docs), "database": str(KNOWLEDGE_DB)}
+    return {"documents": len(docs), "database": str(KNOWLEDGE_DB), **get_embedding_status()}
 
 def _lexical_score(query, text):
     terms = set(re.findall(r"[a-z0-9]+", query.lower()))
@@ -146,13 +163,15 @@ def search_docs(query, client=None, limit=5):
         ingest_documents(client)
     try:
         import chromadb
-        collection = chromadb.PersistentClient(path=str(CHROMA_DIR)).get_or_create_collection("it_support_knowledge", metadata={"hnsw:space": "cosine"})
+        mode, dimensions, reason = _select_embedding_mode(client)
+        _embedding_status.update({"embedding_mode": mode, "degraded": mode != "openai", "reason": reason})
+        collection = chromadb.PersistentClient(path=str(CHROMA_DIR)).get_or_create_collection(f"{CHROMA_COLLECTION_PREFIX}_{mode}", metadata={"hnsw:space": "cosine", "embedding_mode": mode})
         if collection.count():
             vector = None
             if client is not None:
-                try: vector = client.embeddings.create(model="text-embedding-3-small", input=query).data[0].embedding
-                except Exception: pass
-            vector = vector or _fallback_embedding(query)
+                vector = client.embeddings.create(model=EMBEDDING_MODEL, input=query).data[0].embedding
+            else:
+                vector = _fallback_embedding(query, dimensions)
             found = collection.query(query_embeddings=[vector], n_results=min(limit, collection.count()), include=["documents", "metadatas", "distances"])
             output = []
             for text, metadata, distance in zip(found["documents"][0], found["metadatas"][0], found["distances"][0]):
