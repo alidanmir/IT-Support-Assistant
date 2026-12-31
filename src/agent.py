@@ -21,12 +21,13 @@ from src.routing import (
     requires_corrective_rag,
     rewrite_external_query,
     should_use_web,
+    ticket_collection_turn,
 )
 from src.security import sanitize_external_query
 from src.streaming import StreamCancelled, collect_completion
 from src.tickets import create_dock_ticket, get_ticket
 from src.tools import assistant_tools
-from src.web import fetch_page, web_search
+from src.web import fetch_page, rank_public_evidence, web_search
 
 PROVIDER_QUOTA_MESSAGE = (
     "The AI provider has temporarily reached its usage limit. "
@@ -56,17 +57,19 @@ POLICY QUESTIONS:
 For company IT policy questions, retrieve internal evidence.
 Base policy claims only on retrieved internal evidence.
 Cite the returned source_id and actual page_number and section for policy claims (for example, IT-001, page 3). Never invent a page number. Use the individual retrieved page text as evidence, not merely the filename.
-If the returned policy does not contain the answer, say so.
+If the requested policy ID was not retrieved, say that explicitly. Do not describe another document as the requested policy.
 Do not invent policies, links, procedures, timelines, or approvals.
 Similarity is a retrieval score, not proof that the answer exists.
 Answer the user's actual question in concise prose or actionable numbered steps.
 Do not reproduce whole document pages, governance boilerplate, or unrelated cases.
 Cite specific supporting policy pages individually (IT-001, page 2), not page ranges,
 and include exact retrieved URLs for external technical claims. Explain what is
-generic versus device-specific. For company equipment, recommend checking vendor
-driver/firmware guidance and contacting IT before installing unauthorized firmware;
-never advise bypassing IT approval, and do not claim a particular power supply or
-firmware version is required without supporting publisher evidence.
+generic versus device-specific. Apply retrieved policy restrictions to each action,
+not as a contradictory disclaimer afterward. Separate employee-safe checks from
+IT-authorized changes. Compare dated vendor evidence for current-version queries;
+state the newest release found (not globally latest unless established), exact
+compatibility limitations, and the supporting URL. Do not claim a specific version
+or hardware requirement without publisher evidence.
 If public research failed, state that limitation and provide only supported internal
 checks; never imply vendor guidance was verified.
 
@@ -238,7 +241,25 @@ def support_chat(
     if cancelled():
         raise StreamCancelled()
     corrective_state = {"web_used": False, "external_unavailable": False, "grade": None, "prefetched": False, "local_results": []}
-    if requires_corrective_rag(question):
+    collecting_ticket = ticket_collection_turn(question, history)
+    public_research = requires_corrective_rag(question) and not collecting_ticket
+    # Exact policy IDs are catalog lookups, not semantic substitutes.
+    requested = set(re.findall(r"\bIT-\d{3}\b", question.upper()))
+    known = {p.get("id") for p in policies}
+    if requested and known and not requested.intersection(known) and not public_research:
+        answer = "I could not locate " + ", ".join(sorted(requested)) + " in the company policy catalog, so I cannot verify that requirement. Please contact IT for the applicable policy."
+        history[:] = messages[1:] + [{"role": "assistant", "content": answer}]
+        return answer
+    # Reject explicit public sharing of credential-like inputs before an
+    # external tool is considered; ordinary password-policy questions stay local.
+    safe_query, _ = sanitize_external_query(question)
+    if not safe_query and re.search(r"\b(?:search|look up|check|send)\b.{0,40}\b(?:web|online|internet|public)\b", question, re.I):
+        answer = ("I cannot send private or credential-like information to public research. "
+                  "Keep authentication codes and passwords private; use the approved company reset portal "
+                  "or contact IT through the official support channel if you need help.")
+        history[:] = messages[1:] + [{"role": "assistant", "content": answer}]
+        return answer
+    if public_research:
         corrective_state["prefetched"] = True
         _run_corrective_prefetch(
             question, messages, client, policies, knowledge_budget, trace,
@@ -397,7 +418,7 @@ def support_chat(
                     messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": json.dumps(tool_result)})
                     continue
             if tool_call.function.name in {"web_search", "fetch_page"} and (
-                not requires_corrective_rag(question) or corrective_state["web_used"]
+                not public_research or corrective_state["web_used"]
             ):
                 messages.append({"role": "tool", "tool_call_id": tool_call.id,
                                  "content": json.dumps({"blocked": True, "reason": "External research is backend-controlled."})})
@@ -455,6 +476,8 @@ def support_chat(
 def _apply_retrieved_policy_guard(question, answer, state):
     """Keep the retrieved equipment safety constraint explicit in technical answers."""
     if not state.get("prefetched") or not re.search(r"\b(dock|docking|wd19|monitor)\b", question, re.I):
+        return answer
+    if re.search(r"\b(?:difference|compare|comparison|compatibility|compatible|work with)\b", question, re.I) and not re.search(r"\b(?:company|policy|approval|firmware|install|update)\b", question, re.I):
         return answer
     for item in state.get("local_results", []):
         if (item.get("policy_id") == "IT-001" and item.get("page_number") == 2
@@ -729,7 +752,32 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
         result["unavailable"] = True
     trace.record_tool("web_search", (time.perf_counter() - started) * 1000 if query else 0,
                       status=_tool_status(result), execution=result.get("_execution", {}).get("mode"))
+    if result.get("results"):
+        result["results"] = rank_public_evidence(query, result["results"])
     _append_tool_exchange(messages, "web_search", {"query": query or "[blocked]"}, result)
+    # Use the spare third call for the highest-ranked release candidate rather
+    # than treating search snippets as equivalent to the publisher page.
+    if (result.get("results") and query and len(budget.calls) < budget.maximum
+            and re.search(r"\b(?:latest|newest|current)\b", query, re.I)
+            and re.search(r"\b(?:firmware|driver|bios|version|release)\b", query, re.I)):
+        candidate = result["results"][0]
+        url = candidate.get("url")
+        if url and candidate.get("release_evidence", {}).get("version"):
+            budget.consume("fetch_page")
+            started = time.perf_counter()
+            try:
+                with trace.span("fetch_page", "mcp_tool", {"tool": "fetch_page", "forced": True}):
+                    fetched = execute_tool("fetch_page", {"url": url}, client, policies, owner_session_id=owner_session_id)
+            except Exception as exc:
+                trace.record_error(exc, "fetch_page")
+                fetched = {"error": "Publisher page unavailable."}
+            if not isinstance(fetched, dict):
+                fetched = {"error": "Publisher page unavailable."}
+            if fetched.get("url") and fetched.get("content") and not fetched.get("error"):
+                fetched = {**fetched, "results": rank_public_evidence(query, [{**fetched, "evidence_origin": "publisher_page"}])}
+            trace.record_tool("fetch_page", (time.perf_counter() - started) * 1000,
+                              status=_tool_status(fetched), execution=fetched.get("_execution", {}).get("mode"))
+            _append_tool_exchange(messages, "fetch_page", {"url": url}, fetched)
     state["web_used"] = True
     state["external_unavailable"] = not bool(result.get("results"))
     trace.record_decision({"web_used": True, "web_status": _tool_status(result)}, "web_fallback")

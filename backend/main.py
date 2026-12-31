@@ -15,7 +15,7 @@ from openai import OpenAI
 from pydantic import BaseModel, Field
 
 from src.agent import SYSTEM_PROMPT, support_chat
-from src.citations import validate_sources
+from src.citations import cited_policy_pages, reconcile_policy_citations, validate_sources
 from src.context import fit_model_prompt, prompt_tokens, stored_turn, trim_history
 from src.demo_auth import (
     AuthenticationError,
@@ -211,19 +211,9 @@ def get_latest_tool_data(history, answer=None, *, generation_degraded=False):
         # When the response explicitly cites policy pages, do not display every
         # retrieved page as if it were used. Keep actual public search links
         # available in degraded mode (the answer labels them as unsynthesized).
-        cited_pages = set()
-        for policy_id, page_list in re.findall(
-            r"\b(IT-\d{3})\s*[,;·:]?\s*pages?\s+(\d+(?:\s*(?:[-–—,]|and)\s*\d+)*)", answer, re.I
-        ):
-            # Bound ranges and intersect with the retrieved pages below.
-            for segment in re.split(r"\s*(?:,|and)\s*", page_list, flags=re.I):
-                numbers = [int(number) for number in re.findall(r"\d+", segment)]
-                if len(numbers) == 1 and 0 < numbers[0] <= 100:
-                    cited_pages.add((policy_id.upper(), numbers[0]))
-                elif len(numbers) == 2 and 0 < numbers[0] <= numbers[1] <= 100:
-                    cited_pages.update((policy_id.upper(), p) for p in range(numbers[0], numbers[1] + 1))
+        cited_pages = cited_policy_pages(answer)
         cited_docs = set(re.findall(r"\bSYN-[A-Z0-9-]+\b", answer))
-        if cited_pages or cited_docs or generation_degraded:
+        if cited_pages or cited_docs or generation_degraded or "page citation not verified" in answer:
             sources = [item for item in sources if (
                 item.get("url")
                 or (item.get("policy_id") or item.get("document_id"), item.get("page_number")) in cited_pages
@@ -409,6 +399,8 @@ def _run_chat(request, prepared, *, stream_event=None, cancelled=lambda: False):
         )
 
         current_turn = history[history_start:]
+        _, _, retrieved, *_ = get_latest_tool_data(current_turn)
+        response = reconcile_policy_citations(response, retrieved)
         source_id, ticket, sources, activity, embedding_mode, degraded = get_latest_tool_data(current_turn, response, generation_degraded=trace.generation_degraded)
         with session_locks[session_id]:
             if cancelled():

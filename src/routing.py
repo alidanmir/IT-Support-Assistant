@@ -158,3 +158,25 @@ class ToolBudget:
     def consume(self, name):
         if len(self.calls) >= self.maximum: raise RuntimeError("knowledge MCP tool-call budget exhausted")
         self.calls.append(name)
+
+
+def ticket_collection_turn(question, history):
+    """Only suppress research during a pending ticket-detail/consent exchange.
+
+    An independent question remains eligible for corrective retrieval. Older
+    completed tickets do not make every subsequent message a ticket turn.
+    """
+    if TICKET_ACTION.search(question):
+        return True
+    if "?" in question or re.search(r"\b(?:how|what|why|which|can|should|could)\b", question[:35], re.I):
+        return False
+    turns = [m for m in history if m.get("role") in {"user", "assistant"} and m.get("content")]
+    if not turns or turns[-1]["role"] != "assistant":
+        return False
+    previous = str(turns[-1]["content"])
+    if re.search(r"Ticket record:|\b(?:ticket .* (?:created|is currently|duplicate)|ticket ID is DEMO-)\b", previous, re.I):
+        return False
+    active = any(TICKET_ACTION.search(str(m["content"])) for m in turns[-6:] if m["role"] == "user")
+    asking = bool(re.search(r"\b(?:confirm|provide|tell me|share|need|what|which|please)\b", previous, re.I))
+    details = bool(re.search(r"\b(?:ticket|laptop|docking station|troubleshooting|model|issue)\b", previous, re.I))
+    return active and asking and details

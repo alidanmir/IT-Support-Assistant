@@ -6,6 +6,7 @@ import socket
 import threading
 import time
 from collections import deque
+from datetime import date, datetime
 from urllib.parse import urljoin, urlparse
 
 import httpx
@@ -120,3 +121,55 @@ def fetch_page(url: str):
         return {"title": soup.title.get_text(strip=True) if soup.title else current_url, "url": current_url, "content": soup.get_text(" ", strip=True)[:20000], "source_type": "external"}
     except Exception as exc:
         return {"error": f"Unable to retrieve page: {type(exc).__name__}"}
+
+
+def _release_evidence(item, query):
+    """Extract labeled publisher metadata, not arbitrary version-like numbers."""
+    text = str(item.get("content") or "")
+    version = re.search(r"\bversion\s*[:#]?\s*(?:v\s*)?(\d+(?:\.\d+){1,5})\b", text, re.I)
+    released = re.search(
+        r"\brelease(?:d)?\s+date\s*:?\s*(\d{4}-\d{2}-\d{2}|"
+        r"\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}|[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4})",
+        text, re.I,
+    )
+    published = None
+    if released:
+        value = released.group(1).replace(",", "")
+        for fmt in ("%Y-%m-%d", "%d %b %Y", "%d %B %Y", "%b %d %Y", "%B %d %Y"):
+            try:
+                parsed = datetime.strptime(value, fmt).date()
+                if parsed <= date.today():
+                    published = parsed.isoformat()
+                break
+            except ValueError:
+                continue
+    # Exact product tokens prevent WD19TB or WD22 from standing in for WD19.
+    model_ids = set(re.findall(r"\b[A-Za-z]{1,8}\d{2,}[A-Za-z0-9]*\b", query.lower()))
+    source_ids = set(re.findall(r"\b[A-Za-z]{1,8}\d{2,}[A-Za-z0-9]*\b",
+                                (str(item.get("title", "")) + " " + text).lower()))
+    return {"version": version.group(1) if version else None, "release_date": published,
+            "exact_product_mentioned": bool(model_ids) and model_ids <= source_ids,
+            "publisher_domain": _matches_domain(item.get("url", ""), official_domains(query))}
+
+
+def rank_public_evidence(query, results):
+    """Prioritize exact-product, official, dated evidence; retain provenance.
+
+    Release metadata is a ranking signal, not proof of global latest release
+    or compatibility with an unspecified operating system.
+    """
+    rows = []
+    for item in results:
+        if not isinstance(item, dict) or not item.get("url"):
+            continue
+        row = {**item}
+        evidence = _release_evidence(row, query)
+        row["release_evidence"] = evidence
+        row.setdefault("evidence_origin", "search_excerpt")
+        community = bool(re.search(r"/community/", row["url"], re.I))
+        key = (evidence["publisher_domain"], not community,
+               evidence["exact_product_mentioned"],
+               bool(evidence["version"] and evidence["release_date"]),
+               evidence["release_date"] or "")
+        rows.append((key, row))
+    return [row for _, row in sorted(rows, key=lambda pair: pair[0], reverse=True)]
