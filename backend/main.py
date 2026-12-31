@@ -10,7 +10,7 @@ from pydantic import BaseModel
 
 from src.agent import support_chat
 from src.observability import RequestTrace
-from src.retrieval import build_policy_index, ingest_documents
+from src.retrieval import build_policy_index, get_embedding_status, ingest_documents
 
 load_dotenv()
 
@@ -136,7 +136,8 @@ def chat(request: ChatRequest):
         request.question,
         history,
         client,
-        policies
+        policies,
+        trace=trace,
     )
 
     # Only look at tool results created during this request
@@ -146,7 +147,8 @@ def chat(request: ChatRequest):
     route = "ticket" if any("ticket" in str(m).lower() for m in current_turn) else "knowledge"
     tool_names = [call["function"]["name"] for m in current_turn for call in m.get("tool_calls", [])]
     activity = [{"tool": name, "status": "completed"} for name in tool_names]
-    trace_data = trace.finish(route, tools=tool_names)
+    trace_data = trace.finish(route, tools=tool_names, session_id=session_id,
+                              embedding_mode=get_embedding_status().get("embedding_mode"))
 
     return ChatResponse(
         response=response,
@@ -154,5 +156,5 @@ def chat(request: ChatRequest):
         source_id=source_id,
         ticket=ticket, sources=sources, route=route, tool_activity=activity,
         web_used="web_search" in tool_names or "fetch_page" in tool_names,
-        request_id=trace_data["request_id"], embedding_mode=embedding_mode, degraded=degraded
+        request_id=trace_data["request_id"], embedding_mode=embedding_mode or trace_data.get("embedding_mode"), degraded=degraded
     )

@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import re
 import threading
 from pathlib import Path
@@ -10,7 +11,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Local JSON file used as the demo ticket database.
-TICKET_FILE = BASE_DIR / "data" / "demo_tickets.json"
+TICKET_FILE = Path(os.getenv("IT_SUPPORT_TICKET_FILE", BASE_DIR / "data" / "demo_tickets.json"))
 _lock = threading.Lock()
 
 

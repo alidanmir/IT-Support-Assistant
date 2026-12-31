@@ -177,7 +177,9 @@ def search_docs(query, client=None, limit=5):
             for text, metadata, distance in zip(found["documents"][0], found["metadatas"][0], found["distances"][0]):
                 output.append({"document_id": metadata.get("document_id"), "policy_id": metadata.get("policy_id") or None, "title": metadata.get("source_filename", "").rsplit(".", 1)[0], "source_filename": metadata.get("source_filename"), "text": text, "similarity": round(max(0.0, 1.0 - float(distance)), 3), "last_updated": metadata.get("last_updated"), "source_type": "indexed", "freshness": "unknown"})
             return output
-    except (ImportError, RuntimeError, ValueError):
+    except Exception:
+        # Provider, Chroma, and dimension errors must degrade to the local
+        # SQLite search rather than fail an MCP protocol request.
         pass
     with sqlite3.connect(KNOWLEDGE_DB) as db:
         rows = db.execute("""SELECT c.document_id,c.text,d.policy_id,d.title,d.source_filename,

@@ -1,0 +1,2 @@
+# Optional evaluation-only dependencies; never install these for production serving.
+deepeval>=2.0,<3.0

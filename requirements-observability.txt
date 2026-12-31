@@ -1,0 +1,2 @@
+# Optional tracing-only dependency; the application gracefully degrades without it.
+langsmith>=0.3,<1.0

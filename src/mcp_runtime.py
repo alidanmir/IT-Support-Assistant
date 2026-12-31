@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import sys
 from contextlib import AsyncExitStack
 from pathlib import Path
@@ -18,8 +19,6 @@ SERVER_MODULES = {
 }
 
 def _decode(result):
-    if getattr(result, "isError", False):
-        raise RuntimeError("MCP tool returned an error")
     structured = getattr(result, "structuredContent", None) or getattr(result, "structured_content", None)
     if isinstance(structured, dict):
         return structured
@@ -28,13 +27,17 @@ def _decode(result):
         if value:
             try: return json.loads(value)
             except json.JSONDecodeError: pass
+    if getattr(result, "isError", False):
+        # Some MCP SDK versions expose only the isError flag for a rejected
+        # tool call. Preserve a structured result so callers can fail closed.
+        return {"error": "MCP tool returned an error"}
     raise RuntimeError("MCP response did not contain structured JSON")
 
 async def _call(module: str, name: str, arguments: dict):
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
     async with AsyncExitStack() as stack:
-        params = StdioServerParameters(command=sys.executable, args=["-m", module], cwd=str(ROOT))
+        params = StdioServerParameters(command=sys.executable, args=["-m", module], cwd=str(ROOT), env=os.environ.copy())
         read, write = await stack.enter_async_context(stdio_client(params))
         session = await stack.enter_async_context(ClientSession(read, write))
         await session.initialize()

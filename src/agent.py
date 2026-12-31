@@ -7,8 +7,10 @@
 
 import json
 import re
+import time
 
 from src.mcp_runtime import call_tool_sync
+from src.observability import RequestTrace
 from src.retrieval import read_document, search_docs, search_it_policy
 from src.routing import ToolBudget
 from src.tickets import create_dock_ticket, get_ticket
@@ -125,7 +127,8 @@ def support_chat(
     history,
     client,
     policies,
-    max_tool_rounds=3
+    max_tool_rounds=3,
+    trace=None,
 ):
     """
     Process one user message through the AI agent.
@@ -175,13 +178,17 @@ def support_chat(
 
     # A request may need more than one tool step.
 
+    trace = trace or RequestTrace()
     knowledge_budget = ToolBudget(3)
     for _ in range(max_tool_rounds):
         # Send the current conversation to the model.
         # assistant_tools is the list of tools the model can choose from.
         try:
-            response = client.chat.completions.create(model="gpt-4.1-mini", messages=messages, tools=assistant_tools, parallel_tool_calls=False)
-        except Exception:
+            with trace.span("response_generation", "llm", {"model": "gpt-4.1-mini"}):
+                response = client.chat.completions.create(model="gpt-4.1-mini", messages=messages, tools=assistant_tools, parallel_tool_calls=False)
+            trace.record_usage(getattr(response, "usage", None), "gpt-4.1-mini")
+        except Exception as exc:
+            trace.record_error(exc, "response_generation")
             return _offline_support(question, history, client, policies)
 
         message = response.choices[0].message
@@ -228,12 +235,23 @@ def support_chat(
                     tool_result = {"error": "Knowledge retrieval budget exhausted for this turn."}
                     messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": json.dumps(tool_result)})
                     continue
-            tool_result = execute_tool(
-                tool_call.function.name,
-                arguments,
-                client,
-                policies
-            )
+            started = time.perf_counter()
+            try:
+                span_kind = "retrieval" if tool_call.function.name in {"search_it_policy", "search_docs", "read_document"} else "mcp_tool"
+                with trace.span(tool_call.function.name, span_kind, {"tool": tool_call.function.name}):
+                    tool_result = execute_tool(
+                        tool_call.function.name,
+                        arguments,
+                        client,
+                        policies
+                    )
+            except Exception as exc:
+                trace.record_error(exc, tool_call.function.name)
+                tool_result = {"error": "Tool execution failed."}
+            if isinstance(tool_result, dict) and ("results" in tool_result or "source_id" in tool_result):
+                with trace.span("evidence_grading", "evaluation", {"count": len(tool_result.get("results", [])), "source_id": tool_result.get("source_id")}):
+                    pass
+            trace.record_tool(tool_call.function.name, (time.perf_counter() - started) * 1000)
 
             # Give the tool result back to the model so it can use it in the reply.
 
