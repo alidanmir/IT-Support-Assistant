@@ -87,6 +87,7 @@ button:disabled { cursor: not-allowed; opacity: 0.65; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 78px; padding: 16px clamp(22px, 4vw, 56px); border-bottom: 1px solid #e5eaf0; background: rgba(255, 255, 255, 0.92); }
 .topbar h2 { margin: 4px 0 0; font-size: 18px; letter-spacing: -0.02em; }
 .topbar-actions { display: flex; align-items: center; gap: 16px; }
+.session-badge { border: 1px solid #d7e4fb; border-radius: 999px; padding: 8px 12px; background: #f7faff; color: #3569b8; font-size: 12px; font-weight: 700; }
 .logout-button { border: 1px solid #d7dee8; border-radius: 9px; padding: 9px 13px; background: #fff; color: #475467; font-size: 13px; font-weight: 650; }
 .logout-button:hover { border-color: #aab7c8; color: #1d2939; }
 

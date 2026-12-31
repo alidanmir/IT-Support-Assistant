@@ -17,7 +17,6 @@ from src.citations import validate_sources
 from src.demo_auth import (
     AuthenticationError,
     AuthenticationRateLimited,
-    AuthenticationUnavailable,
     DemoAuth,
 )
 from src.demo_limits import DemoLimitExceeded, InMemoryBudget, estimate_tokens
@@ -111,11 +110,7 @@ class ChatRequest(BaseModel):
     session_id: str | None = Field(default=None, max_length=128)
 
 
-class DemoAuthRequest(BaseModel):
-    access_code: str = Field(min_length=1, max_length=256)
-
-
-class DemoAuthResponse(BaseModel):
+class AnonymousSessionResponse(BaseModel):
     access_token: str
     session_id: str
     expires_at: int
@@ -239,23 +234,19 @@ def _client_key(request: Request) -> str:
 
 def _session_from_credentials(credentials: HTTPAuthorizationCredentials | None) -> str:
     if credentials is None or credentials.scheme.lower() != "bearer":
-        raise HTTPException(status_code=401, detail="Demo authentication required.")
+        raise HTTPException(status_code=401, detail="Anonymous demo session required.")
     try:
         return auth.verify(credentials.credentials)
     except AuthenticationError as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from None
 
 
-@app.post("/auth/demo", response_model=DemoAuthResponse)
-def authenticate_demo(request: Request, payload: DemoAuthRequest):
+@app.post("/auth/anonymous", response_model=AnonymousSessionResponse)
+def create_anonymous_session(request: Request):
     try:
-        return auth.authenticate(payload.access_code, _client_key(request))
+        return auth.issue_anonymous_session(_client_key(request))
     except AuthenticationRateLimited as exc:
         raise HTTPException(status_code=429, detail=str(exc)) from None
-    except AuthenticationUnavailable as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from None
-    except AuthenticationError as exc:
-        raise HTTPException(status_code=401, detail=str(exc)) from None
 
 
 @app.post("/conversation/reset")

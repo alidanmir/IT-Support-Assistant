@@ -23,4 +23,5 @@ question characters, 128-character session IDs, 40 retained messages per
 session, 30 chat requests per minute per process/IP, a 1,000-session in-memory
 cap, 30-second OpenAI timeouts, and 15-second MCP tool timeouts. The rate limit
 is per-process; a public multi-instance deployment still needs an edge/API
-gateway limit and authentication.
+gateway limit. In-memory session, IP and application limits reset after restart
+or redeploy and cannot guarantee a provider billing cap.

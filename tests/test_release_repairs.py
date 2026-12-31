@@ -4,7 +4,6 @@ from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 
-os.environ.setdefault("DEMO_ACCESS_CODE", "test-demo-code")
 os.environ.setdefault("IT_SUPPORT_SKIP_STARTUP_INGEST", "1")
 
 import backend.main as backend
@@ -156,7 +155,7 @@ def test_sources_are_deduplicated_and_must_be_retrieved():
 def test_authenticated_reset_preserves_session_identity_and_clears_history():
     client = TestClient(backend.app)
     backend.auth._attempts.clear()
-    token_data = client.post("/auth/demo", json={"access_code": "test-demo-code"}).json()
+    token_data = client.post("/auth/anonymous").json()
     session_id = token_data["session_id"]
     backend.sessions[session_id] = [{"role": "user", "content": "old"}]
     response = client.post(
@@ -166,6 +165,21 @@ def test_authenticated_reset_preserves_session_identity_and_clears_history():
     assert response.status_code == 200
     assert response.json()["session_id"] == session_id
     assert backend.sessions[session_id] == []
+
+
+def test_provider_quota_is_returned_as_a_friendly_message():
+    class RateLimitError(Exception):
+        pass
+
+    class QuotaChat:
+        def create(self, **kwargs):
+            del kwargs
+            raise RateLimitError("You exceeded your current quota.")
+
+    quota_client = SimpleNamespace(chat=SimpleNamespace(completions=QuotaChat()))
+    response = agent.support_chat("How do I reset my password?", [], quota_client, [])
+    assert "usage limit" in response.lower()
+    assert "quota" not in response.lower()
 
 
 def test_ticket_creation_requires_user_confirmation_not_model_flag(monkeypatch):

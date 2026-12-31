@@ -1,4 +1,4 @@
-"""Lightweight signed demo sessions for the public portfolio deployment."""
+"""Lightweight signed anonymous sessions for the public portfolio deployment."""
 from __future__ import annotations
 
 import base64
@@ -17,10 +17,6 @@ class AuthenticationError(Exception):
     status_code = 401
 
 
-class AuthenticationUnavailable(AuthenticationError):
-    status_code = 503
-
-
 class AuthenticationRateLimited(AuthenticationError):
     status_code = 429
 
@@ -35,22 +31,18 @@ class DemoAuth:
         return max(300, min(int(os.getenv("DEMO_SESSION_TTL_SECONDS", "3600")), 86400))
 
     @property
-    def max_attempts_per_minute(self) -> int:
-        return max(1, int(os.getenv("DEMO_AUTH_ATTEMPTS_PER_MINUTE", "5")))
+    def max_issues_per_minute(self) -> int:
+        return max(1, int(os.getenv("DEMO_SESSION_ISSUES_PER_MINUTE", "5")))
 
-    def authenticate(self, access_code: str, client_key: str) -> dict[str, str | int]:
-        configured_code = os.getenv("DEMO_ACCESS_CODE", "")
-        if not configured_code:
-            raise AuthenticationUnavailable("Demo access is not configured.")
+    def issue_anonymous_session(self, client_key: str) -> dict[str, str | int]:
+        """Issue a signed, expiring session without exposing provider credentials."""
         now = time.time()
         attempts = self._attempts[client_key]
         while attempts and now - attempts[0] >= 60:
             attempts.popleft()
-        if len(attempts) >= self.max_attempts_per_minute:
-            raise AuthenticationRateLimited("Too many authentication attempts.")
+        if len(attempts) >= self.max_issues_per_minute:
+            raise AuthenticationRateLimited("Too many demo sessions requested. Please try again shortly.")
         attempts.append(now)
-        if not isinstance(access_code, str) or not hmac.compare_digest(access_code, configured_code):
-            raise AuthenticationError("Invalid demo access code.")
         session_id = str(uuid.uuid4())
         expires_at = int(now + self.ttl_seconds)
         payload = self._encode({"sid": session_id, "exp": expires_at})

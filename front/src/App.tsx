@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
@@ -154,36 +154,45 @@ function App() {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
-  const [accessCode, setAccessCode] = useState("");
   const [authToken, setAuthToken] = useState<string | null>(() => sessionStorage.getItem("demo_access_token"));
   const [authError, setAuthError] = useState("");
+  const [isInitializing, setIsInitializing] = useState(() => !sessionStorage.getItem("demo_access_token"));
   const activeRequest = useRef<AbortController | null>(null);
 
-  async function authenticate(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function initializeAnonymousSession() {
+    setIsInitializing(true);
     setAuthError("");
     try {
-      const response = await fetch(`${API_BASE_URL}/auth/demo`, {
+      const response = await fetch(`${API_BASE_URL}/auth/anonymous`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ access_code: accessCode }),
       });
       if (!response.ok) {
         const detail = await response.json().catch(() => ({}));
-        throw new Error(detail.detail || "The access code was not accepted.");
+        throw new Error(detail.detail || "The public demo session could not be started.");
       }
       const data: AuthResponse = await response.json();
       sessionStorage.setItem("demo_access_token", data.access_token);
       sessionStorage.setItem("demo_session_id", data.session_id);
       setAuthToken(data.access_token);
       setSessionId(data.session_id);
-      setAccessCode("");
     } catch (error) {
-      setAuthError(error instanceof Error ? error.message : "Unable to authenticate.");
+      setAuthError(error instanceof Error ? error.message : "Unable to start the public demo.");
+    } finally {
+      setIsInitializing(false);
     }
   }
 
-  function logout(message = "") {
+  useEffect(() => {
+    if (authToken) {
+      setSessionId(sessionStorage.getItem("demo_session_id"));
+      setIsInitializing(false);
+      return;
+    }
+    void initializeAnonymousSession();
+  }, [authToken]);
+
+  function clearSession(message = "") {
     activeRequest.current?.abort();
     sessionStorage.removeItem("demo_access_token");
     sessionStorage.removeItem("demo_session_id");
@@ -217,14 +226,14 @@ function App() {
       if (!response.ok) {
         const detail = await response.json().catch(() => ({}));
         if (response.status === 401) {
-          logout("Your demo session expired. Please enter the access code again.");
+          clearSession("Your session expired. Starting a new anonymous session.");
           return;
         }
         if (response.status === 429) {
           throw new Error(detail.detail || "The demo usage limit was reached. Please wait and try again.");
         }
         if (response.status === 503) {
-          throw new Error(detail.detail || "The provider is temporarily unavailable.");
+          throw new Error(detail.detail || "The AI provider is temporarily unavailable. Please try again later.");
         }
         throw new Error(detail.detail || "The server returned an error.");
       }
@@ -267,7 +276,7 @@ function App() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         if (response.status === 401) {
-          logout("Your demo session expired. Please enter the access code again.");
+          clearSession("Your session expired. Starting a new anonymous session.");
           return;
         }
         throw new Error(data.detail || "Unable to reset the conversation.");
@@ -283,20 +292,31 @@ function App() {
     }
   }
 
-  if (!authToken) {
+  if (!authToken && isInitializing) {
     return (
       <div className="auth-screen">
-        <form className="auth-card" onSubmit={authenticate}>
+        <div className="auth-card">
           <div className="brand-mark">IT</div>
           <p className="eyebrow">IT SUPPORT ASSISTANT</p>
           <h1>Get help without the wait.</h1>
-          <p>Ask about company policies, support tickets and device troubleshooting.</p>
-          <label htmlFor="access-code">Demo access code</label>
-          <input id="access-code" type="password" value={accessCode} onChange={(event) => setAccessCode(event.target.value)} autoComplete="current-password" required />
-          {authError && <p className="error-message">{authError}</p>}
-          <button type="submit">Enter demo</button>
+          <p>Starting a secure anonymous session…</p>
           <p className="auth-note">Portfolio demonstration · No production tickets are created</p>
-        </form>
+        </div>
+      </div>
+    );
+  }
+
+  if (!authToken) {
+    return (
+      <div className="auth-screen">
+        <div className="auth-card">
+          <div className="brand-mark">IT</div>
+          <p className="eyebrow">IT SUPPORT ASSISTANT</p>
+          <h1>The demo is temporarily unavailable.</h1>
+          <p>{authError || "A secure anonymous session could not be started."}</p>
+          <button type="button" onClick={() => void initializeAnonymousSession()}>Try again</button>
+          <p className="auth-note">Portfolio demonstration · No production tickets are created</p>
+        </div>
       </div>
     );
   }
@@ -325,7 +345,7 @@ function App() {
           <div><p className="eyebrow">IT OPERATIONS</p><h2>Support Assistant</h2></div>
           <div className="topbar-actions">
             {authError && <span className="inline-error">{authError}</span>}
-            <button className="logout-button" onClick={() => logout()}>Log out</button>
+            <span className="session-badge">Anonymous demo</span>
           </div>
         </header>
 
@@ -385,7 +405,7 @@ function App() {
 
         <div className="input-container">
           <form className="chat-form" onSubmit={sendMessage}>
-            <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask an IT support question…" disabled={isLoading} />
+            <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask an IT support question…" disabled={isLoading || !authToken} />
             <button type="submit" disabled={isLoading || !input.trim()}>Send</button>
           </form>
           <p className="disclaimer">Demo assistant · Tickets are stored locally and are not sent to a real IT department.</p>

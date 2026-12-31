@@ -8,7 +8,7 @@ This is a portfolio demonstration, not a production ITSM system. Tickets are sto
 
 ## Project overview
 
-Traditional static chatbots can repeat a knowledge article, but they struggle with incomplete evidence, freshness-sensitive questions, privacy boundaries, and actions that require authorization. This application treats support as a controlled workflow: retrieve internal evidence first, grade relevance, completeness and freshness, research public sources only when eligible, and return a response with provenance. Ticket creation stays human-in-the-loop and ticket ownership is enforced by the authenticated session.
+Traditional static chatbots can repeat a knowledge article, but they struggle with incomplete evidence, freshness-sensitive questions, privacy boundaries, and actions that require authorization. This application treats support as a controlled workflow: retrieve internal evidence first, grade relevance, completeness and freshness, research public sources only when eligible, and return a response with provenance. Ticket creation stays human-in-the-loop and ticket ownership is enforced by the signed anonymous session.
 
 ## Application demonstration
 
@@ -21,7 +21,7 @@ The repository contains representative screenshots of the actual application:
 | Ticket lookup | [ticket-lookup.png](docs/images/ticket-lookup.png) |
 | Ticket creation | [ticket-creation.png](docs/images/ticket-creation.png) |
 
-The hosted demo requires a private access code. No credentials are published in this repository. Refreshed screenshots of the final UI polish are a manual follow-up when an authenticated preview session is available; the checked-in images remain valid representative application screenshots.
+The hosted demo starts a signed, expiring anonymous session automatically. No provider credentials are sent to the browser. Refreshed screenshots of the final UI polish are a manual follow-up; the checked-in images remain valid representative application screenshots.
 
 ## Core capabilities
 
@@ -32,7 +32,7 @@ The hosted demo requires a private access code. No credentials are published in 
 - Six MCP tools across Knowledge, Web and Ticket server surfaces.
 - Source-grounded answers with validated, deduplicated internal and external citations.
 - Human-in-the-loop docking ticket creation with explicit confirmation, deduplication and authenticated ownership.
-- Signed demo sessions, conversation reset, history bounds, request limits, token budgets and SSRF/public URL protections.
+- Signed anonymous sessions, conversation reset, history bounds, request limits, token budgets and SSRF/public URL protections.
 - Metadata-only LangSmith tracing for retrieval, grading, routing, tool execution, usage, cost, latency and errors.
 
 ## System architecture
@@ -76,7 +76,7 @@ flowchart TD
     AB --> R
 ~~~
 
-Ticket creation is separate: collect device and issue details, request explicit confirmation immediately before creation, then create a ticket owned by the authenticated session.
+Ticket creation is separate: collect device and issue details, request explicit confirmation immediately before creation, then create a ticket owned by the signed anonymous session.
 
 ## MCP tools
 
@@ -117,14 +117,14 @@ DeepEval is an optional evaluation-only integration. Its verified scope covers r
 
 ## Security and governance
 
-- Access-code authentication issues signed, expiring demo sessions.
-- Conversations are isolated by authenticated session and can be reset without logging out or resetting cumulative usage budgets.
+- The backend issues signed, expiring anonymous sessions automatically; provider credentials remain backend-only.
+- Conversations are isolated by anonymous session and can be reset without resetting cumulative usage budgets.
 - Created tickets retain session ownership; other sessions receive a not-found response.
 - Ticket creation requires explicit confirmation independently of model flags.
 - External queries reject credentials, identifiers, ticket IDs, private hosts, internal language and other confidential patterns.
 - Public URLs are checked for allowed schemes, private/reserved IPs, DNS resolution and unsafe redirects.
 - Request size, question length, request rate, concurrency, tool rounds, input tokens and cumulative tokens are bounded.
-- Tickets and session state are process-local and may disappear on restart. This demo does not provide an enterprise identity provider, durable database, shared distributed limiter or production ITSM integration.
+- Tickets, sessions and usage counters are process-local and may disappear on restart. In-memory limits reset after restarts/redeploys and cannot guarantee a provider billing cap. This demo does not provide an enterprise identity provider, durable database, shared distributed limiter or production ITSM integration.
 
 ## Technology stack
 
@@ -157,7 +157,7 @@ npm ci
 npm run dev
 ~~~
 
-Required or optional variables are documented in [.env.example](.env.example): OPENAI_API_KEY, TAVILY_API_KEY, LANGSMITH_API_KEY, LANGSMITH_TRACING, LANGSMITH_PROJECT, DEMO_ACCESS_CODE, DEMO_SESSION_SECRET, DEMO_ALLOWED_ORIGINS and the DEMO_* request, token, concurrency and search limits.
+Required or optional variables are documented in [.env.example](.env.example): OPENAI_API_KEY, TAVILY_API_KEY, LANGSMITH_API_KEY, LANGSMITH_TRACING, LANGSMITH_PROJECT, DEMO_SESSION_SECRET, DEMO_ALLOWED_ORIGINS and the DEMO_* request, token, concurrency and search limits. The public demo does not require an access code. In-memory session, IP and application limits reset on server restart and are protective estimates rather than a guaranteed provider billing cap.
 
 Run the verification suite:
 

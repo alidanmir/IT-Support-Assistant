@@ -25,6 +25,25 @@ from src.tickets import create_dock_ticket, get_ticket
 from src.tools import assistant_tools
 from src.web import fetch_page, web_search
 
+PROVIDER_QUOTA_MESSAGE = (
+    "The AI provider has temporarily reached its usage limit. "
+    "Please try again later."
+)
+
+
+def _is_provider_quota_error(error: Exception) -> bool:
+    """Recognize provider quota/rate failures without exposing provider details."""
+    error_name = type(error).__name__.lower()
+    message = str(error).lower()
+    return (
+        "ratelimit" in error_name
+        or "quota" in message
+        or "insufficient_quota" in message
+        or "billing" in message
+        or "rate limit" in message
+        or "exceeded your current limit" in message
+    )
+
 # Instructions the model follows
 SYSTEM_PROMPT = """
 You are an IT support assistant.
@@ -220,6 +239,8 @@ def support_chat(
             trace.record_usage(getattr(response, "usage", None), "gpt-4.1-mini")
         except Exception as exc:
             trace.record_error(exc, "response_generation")
+            if _is_provider_quota_error(exc):
+                return PROVIDER_QUOTA_MESSAGE
             return _offline_support(question, history, client, policies, owner_session_id=owner_session_id)
 
         message = response.choices[0].message

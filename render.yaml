@@ -17,15 +17,13 @@ services:
         value: "false"
       - key: LANGSMITH_PROJECT
         value: "it-support-assistant"
-      - key: DEMO_ACCESS_CODE
-        sync: false
       - key: DEMO_SESSION_SECRET
         sync: false
       - key: DEMO_ALLOWED_ORIGINS
         value: "https://it-support-assistant-theta.vercel.app"
       - key: DEMO_SESSION_TTL_SECONDS
         value: "3600"
-      - key: DEMO_AUTH_ATTEMPTS_PER_MINUTE
+      - key: DEMO_SESSION_ISSUES_PER_MINUTE
         value: "5"
       - key: DEMO_MAX_REQUESTS_PER_SESSION
         value: "40"
