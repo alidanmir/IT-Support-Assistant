@@ -101,3 +101,33 @@ def test_missing_citation_does_not_resurrect_unrelated_source():
     source_id, _, sources, *_ = get_latest_tool_data(history, answer)
     assert source_id is None
     assert not sources
+
+
+def test_current_release_uses_remaining_budget_for_top_publisher_page(monkeypatch):
+    from src.observability import RequestTrace
+    from src.routing import ToolBudget
+
+    older = {"title": "Dell WD19 firmware", "url": "https://dell.com/support/old",
+             "content": "Version: 01.00.14 Release Date: 31 March 2022"}
+    newer = {"title": "Dell WD19 firmware", "url": "https://dell.com/support/new",
+             "content": "Version: 01.01.11.01 Release Date: 19 Apr 2026"}
+    calls = []
+
+    def execute(name, arguments, *args, **kwargs):
+        calls.append((name, arguments))
+        if name == "web_search":
+            return {"results": [older, newer], "_execution": {"mode": "mcp"}}
+        assert name == "fetch_page"
+        return {**newer, "_execution": {"mode": "mcp"}}
+
+    monkeypatch.setattr(agent, "execute_tool", execute)
+    budget = ToolBudget(3)
+    budget.consume("search_docs")
+    messages = []
+    state = {}
+    agent._maybe_append_web_fallback("What is the latest Dell WD19 firmware version?",
+                                    messages, None, [], budget, RequestTrace(), None, state)
+    assert budget.calls == ["search_docs", "web_search", "fetch_page"]
+    assert calls[-1] == ("fetch_page", {"url": newer["url"]})
+    assert json.loads(messages[-1]["content"])["results"][0]["evidence_origin"] == "publisher_page"
+    assert state["web_used"] and not state["external_unavailable"]
