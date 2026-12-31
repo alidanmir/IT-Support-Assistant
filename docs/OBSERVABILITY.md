@@ -13,8 +13,10 @@ emails, and private URLs are not sent to logs or LangSmith. Set
 key, or service is unavailable, the application continues with local traces.
 
 Run `python scripts/benchmark.py --limit 5 --dry-run` for an offline pilot and
-`python scripts/evaluate.py` for deterministic metrics. LangSmith is installed
-only from `requirements-observability.txt`, never from production requirements.
+`python scripts/evaluate.py` for deterministic metrics. LangSmith is included
+in the production requirements and Render installs it through
+`requirements.txt`; the observability requirements file remains useful for
+standalone evaluation environments.
 
 The API applies lightweight deployment guards: 64 KiB request bodies, 4,000
 question characters, 128-character session IDs, 40 retained messages per
