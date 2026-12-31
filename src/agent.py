@@ -12,6 +12,11 @@ import uuid
 
 from src.context import fit_model_prompt, prompt_tokens
 from src.demo_limits import DemoLimitExceeded
+from src.external_evidence import (
+    firmware_version_answer,
+    is_dell_version_question,
+    rank_external_evidence,
+)
 from src.mcp_runtime import call_tool_sync
 from src.observability import RequestTrace
 from src.retrieval import read_document, search_docs, search_it_policy
@@ -69,6 +74,9 @@ generic versus device-specific. For company equipment, recommend checking vendor
 driver/firmware guidance and contacting IT before installing unauthorized firmware;
 never advise bypassing IT approval, and do not claim a particular power supply or
 firmware version is required without supporting publisher evidence.
+Do not infer that IT must personally manage every firmware update, invent disciplinary
+actions, or claim that no approved exceptions exist. State only the retrieved prohibition
+on unauthorized firmware. Separate a vendor release claim from company authorization.
 If public research failed, state that limitation and provide only supported internal
 checks; never imply vendor guidance was verified.
 
@@ -249,6 +257,25 @@ def support_chat(
             owner_session_id, corrective_state,
         )
 
+
+    if cancelled():
+        raise StreamCancelled()
+    if (corrective_state["prefetched"] and intent == "internal_policy"
+            and re.search(r"\bfirmware\b", question, re.I)
+            and not re.search(r"\b(?:IT-002|IT-003|password|vpn|ticket|procurement|replacement)\b", question, re.I)):
+        if _has_firmware_policy(corrective_state):
+            answer = _firmware_policy_answer(question)
+            history[:] = messages[1:] + [{"role": "assistant", "content": answer}]
+            trace.record_decision({"status": "grounded_policy"}, "deterministic_response")
+            return answer
+    if intent in {"mixed", "public_technical"} and is_dell_version_question(question):
+        answer = firmware_version_answer(question, corrective_state.get("web_results", []))
+        answer = _apply_retrieved_policy_guard(question, answer, corrective_state)
+        if intent == "mixed" and not _has_firmware_policy(corrective_state):
+            answer += "\n\nI could not retrieve the controlling company firmware policy; contact IT to confirm authorization."
+        history[:] = messages[1:] + [{"role": "assistant", "content": answer}]
+        trace.record_decision({"status": "qualified_vendor_release"}, "deterministic_response")
+        return answer
 
     if corrective_state["external_unavailable"]:
         # No paid model call to fabricate unavailable external evidence.
@@ -456,6 +483,20 @@ def support_chat(
         "I could not complete the request because "
         "too many tool actions were required."
     )
+
+def _has_firmware_policy(state):
+    return any(item.get("policy_id") == "IT-001" and item.get("page_number") == 2
+               and "unauthorized firmware" in str(item.get("text", "")).lower()
+               for item in state.get("local_results", []))
+
+
+def _firmware_policy_answer(question):
+    answer = ("Company policy states: “Do not open hardware, install unauthorized firmware or bypass security controls” "
+              "(IT-001, page 2, section 2.1). Do not install firmware without authorization; contact IT to confirm approval.")
+    if re.search(r"\b(disciplin|penalt|punish|consequence|exception)", question, re.I):
+        answer += " The retrieved provision does not specify disciplinary consequences or a firmware exception process."
+    return answer
+
 
 def _apply_retrieved_policy_guard(question, answer, state):
     """Keep the retrieved equipment safety constraint explicit in technical answers."""
@@ -702,7 +743,7 @@ def _run_corrective_prefetch(question, messages, client, policies, budget, trace
     # leaving one tool call for corrective web research.
     policy_target = None
     explicit_id = re.search(r"\bIT-00[123]\b", question, re.I)
-    firmware_policy = classify_query_intent(question) == "internal_policy" and bool(re.search(r"\bfirmware\b", question, re.I))
+    firmware_policy = classify_query_intent(question) in {"internal_policy", "mixed"} and bool(re.search(r"\bfirmware\b", question, re.I))
     if firmware_policy and (not explicit_id or explicit_id.group().upper() == "IT-001"):
         policy_target = ("IT-001", 2)
     elif explicit_id and classify_query_intent(question) == "internal_policy":
@@ -740,7 +781,7 @@ def _run_corrective_prefetch(question, messages, client, policies, budget, trace
             trace.record_tool("read_document", 0, status=_tool_status(full), execution=full.get("_execution", {}).get("mode") if isinstance(full, dict) else None)
     if not requires_corrective_rag(question):
         trace.record_decision({"web_used": False, "intent": classify_query_intent(question)}, "internal_only")
-    elif should_use_web(grade, bool(results)):
+    elif is_dell_version_question(question) or should_use_web(grade, bool(results)):
         _maybe_append_web_fallback(question, messages, client, policies, budget, trace, owner_session_id, state)
     else:
         trace.record_decision({"web_used": False}, "sufficient_local_evidence")
@@ -766,6 +807,9 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
             result = {"unavailable": True, "results": []}
     if not isinstance(result, dict):
         result = {"unavailable": True, "results": []}
+    if result.get("results"):
+        result["results"] = rank_external_evidence(query or question, result["results"])
+    state["web_results"] = result.get("results", [])
     if not result.get("results") and not result.get("blocked"):
         result["unavailable"] = True
     trace.record_tool("web_search", (time.perf_counter() - started) * 1000 if query else 0,

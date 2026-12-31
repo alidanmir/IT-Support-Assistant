@@ -19,49 +19,18 @@ Browse or search the full authored demo policies directly from the sidebar, open
 
 Traditional static chatbots can repeat a knowledge article, but they struggle with incomplete evidence, freshness-sensitive questions, privacy boundaries, and actions that require authorization. This application treats support as a controlled workflow: retrieve internal evidence first, grade relevance, completeness and freshness, research public sources only when eligible, and return a response with provenance. Ticket creation stays human-in-the-loop and ticket ownership is enforced by the signed anonymous session.
 
-## Application showcase
+## Application demonstration
 
-Screenshots captured from the [live production demo](https://it-support-assistant-theta.vercel.app) on December 31, 2026. All questions, policy documents and ticket details are synthetic demonstration data.
+The repository contains representative screenshots of the actual application:
 
-### Welcome screen and company policy library
+| Workflow | Screenshot |
+| --- | --- |
+| Home and conversation start | [home.png](docs/images/home.png) |
+| Internal policy retrieval | [policy-search.png](docs/images/policy-search.png) |
+| Ticket lookup | [ticket-lookup.png](docs/images/ticket-lookup.png) |
+| Ticket creation | [ticket-creation.png](docs/images/ticket-creation.png) |
 
-The dark interface opens directly into a signed anonymous session, with searchable company policies and suggested questions.
-
-![Deployed welcome screen and company policy sidebar](docs/images/home.jpg)
-
-### Internal knowledge retrieval and page-level citations
-
-The assistant summarizes the relevant policy rather than reproducing the full document. Citation cards identify the exact PDF pages.
-
-![Grounded answer with internal policy citations](docs/images/policy-search.jpg)
-
-Clicking a citation or a sidebar policy opens the document viewer with page navigation, full PDF download and an Ask AI action.
-
-![Enterprise PDF policy viewer](docs/images/policy-viewer.jpg)
-
-### Corrective RAG and external research
-
-For a Dell WD19 troubleshooting question, the assistant combines internal policy with public Dell guidance and displays publisher-branded web source cards separately from internal documentation.
-
-![Corrective RAG response with Dell web source cards and internal PDF citation](docs/images/web-fallback.jpg)
-
-### Human-in-the-loop ticket creation
-
-The assistant collects the required equipment, issue and troubleshooting details, then asks the user to confirm before creating a local demo ticket.
-
-![Explicit confirmation before ticket creation](docs/images/ticket-confirmation.jpg)
-
-After confirmation, the ticket is created through the support workflow and displayed with its ID, status and structured details.
-
-![Confirmed synthetic support ticket](docs/images/ticket-creation.jpg)
-
-### Session-owned ticket lookup
-
-The assistant retrieves the same demo ticket by ID, including its current status, in the owning anonymous session.
-
-![Session-owned ticket status and details](docs/images/ticket-lookup.jpg)
-
-No provider credentials are sent to the browser, and no tickets are submitted to a real IT department.
+The hosted demo starts a signed, expiring anonymous session automatically. No provider credentials are sent to the browser. Refreshed screenshots of the final UI polish are a manual follow-up; the checked-in images remain valid representative application screenshots.
 
 ## Core capabilities
 
@@ -121,7 +90,7 @@ Ticket creation is separate: collect device and issue details, request explicit 
 
 ### Streaming responses
 
-The frontend sends an authenticated POST to `/chat/stream` and reads newline-delimited JSON (NDJSON). The existing `/chat` JSON endpoint remains available. OpenAI text deltas are received at provider speed and displayed through a client-side buffer at approximately 35 characters per second, with brief paragraph pauses and reduced-motion support; the final event supplies the authoritative answer, validated sources, ticket metadata and request ID. Citations and ticket cards appear after visual playback finishes. Tool argument fragments are never shown, and a provisional draft is cleared if a tool call follows. Ticket-related conversations and unavailable public evidence are buffered until finalized so provisional action claims or unverified guidance are not displayed. No additional model call is required for streaming.
+The frontend sends an authenticated POST to `/chat/stream` and reads newline-delimited JSON (NDJSON). The existing `/chat` JSON endpoint remains available. OpenAI text deltas are displayed as they arrive; the final event supplies the authoritative answer, validated sources, ticket metadata and request ID. Tool argument fragments are never shown, and a provisional draft is cleared if a tool call follows. Ticket-related conversations and unavailable public evidence are buffered until finalized so provisional action claims or unverified guidance are not displayed. No additional model call is required for streaming.
 
 Resetting a conversation aborts the client stream and prevents stale history from being saved. An already-running provider/tool call may finish before cancellation is detected; concurrency reservations remain held until that worker exits.
 
@@ -154,6 +123,8 @@ The following are historical results from the 93-response live benchmark run bef
 Across the benchmark, 48 of 57 attempted web searches succeeded. Records also contain latency, token estimates, cost estimates, faithfulness, relevancy, citation validity, abstention and deterministic safety metrics. These descriptive results do not establish that agentic corrective RAG outperformed the alternatives.
 
 A separate five-question pilot recorded 15 provider-generated responses, 6,657 provider-reported tokens, estimated generation cost of US$0.004007, average latency of 2,014.10 ms and 6 successful external evidence consumptions from 8 attempts. See [the sanitized pilot summary](data/evaluations/live_pilot_summary.md) and [quality report](data/evaluations/live_pilot_quality_report.md).
+
+A separate [offline retrieval optimization experiment](evaluation/README.md) compares fallback dense retrieval, lexical overlap, BM25 and hybrid RRF on 50 labelled questions, with a fixed 30/20 train/holdout split. It reports page-level retrieval, routing, latency and context-size metrics, not model-judged answer quality. The production retrieval defaults remain unchanged.
 
 ## Observability and LLMOps
 
