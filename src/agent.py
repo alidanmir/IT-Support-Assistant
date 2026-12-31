@@ -53,8 +53,8 @@ You are an IT support assistant.
 When requesting a tool, return only the tool call, without preliminary answer text.
 
 POLICY QUESTIONS:
-For company IT policy questions, use search_it_policy.
-Base policy claims only on information returned by that tool.
+For company IT policy questions, retrieve internal evidence.
+Base policy claims only on retrieved internal evidence.
 Cite the returned source_id and actual page_number and section for policy claims (for example, IT-001, page 3). Never invent a page number. Use the individual retrieved page text as evidence, not merely the filename.
 If the returned policy does not contain the answer, say so.
 Do not invent policies, links, procedures, timelines, or approvals.
@@ -101,7 +101,7 @@ If no ticket ID can be determined, ask the user for it.
 Never invent a ticket ID or ticket status.
 
 CORRECTIVE RETRIEVAL:
-Use search_docs first for policy and troubleshooting questions; it can return
+Use search_docs or search_it_policy for policy questions and search_docs first for troubleshooting; search_docs can return
 multiple documents and policy pages. Cite retrieved page numbers for policy claims. Grade relevance, completeness and freshness. Use thresholds
 0.60, 0.65 and 0.65. Use at most three knowledge retrieval calls per turn.
 Use web_search only for safe public technical information when internal evidence
@@ -593,21 +593,23 @@ def _tool_status(result):
 
 def _has_explicit_confirmation(question, history):
     text = str(question or "").strip().lower()
-    recent_user_text = " ".join(
-        str(message.get("content", ""))
-        for message in history[-8:]
-        if message.get("role") == "user"
-    ).lower()
-    combined = f"{recent_user_text} {text}"
-    confirmation_requested = any(
-        message.get("role") == "assistant"
-        and "confirm" in str(message.get("content", "")).lower()
-        and "ticket" in str(message.get("content", "")).lower()
-        for message in history[-6:]
-    )
-    affirmative = re.search(r"\b(yes|y|confirm|confirmed|go ahead|proceed|do it|please do)\b", text)
-    direct_create = re.search(r"\b(create|submit|open)\s+(?:the\s+)?(?:support\s+)?ticket\b", text)
-    return bool(affirmative and re.search(r"\b(ticket|it|that)\b", combined)) or bool(direct_create and confirmation_requested)
+    # Only the immediately preceding assistant turn may request confirmation.
+    # Do not treat an unrelated "yes" or a first-turn imperative as consent.
+    previous = next((message for message in reversed(history)
+                     if message.get("role") in {"user", "assistant"}
+                     and message.get("content")), {})
+    prompt = str(previous.get("content", "")).lower()
+    if previous.get("role") != "assistant" or "confirm" not in prompt or "ticket" not in prompt:
+        return False
+    if re.search(r"\b(?:no|not|never|don't|do not|cancel|stop|wait|unless|if)\b", text):
+        return False
+    return bool(re.fullmatch(
+        r"(?:yes|y|confirm|confirmed|go ahead|proceed|do it|please do)"
+        r"(?:[,. ]+(?:please )?(?:create|submit|open)(?: another| the| a| this)?"
+        r"(?: support)? ticket(?: (?:now|please|with the exact same details))?)?[.! ]*"
+        r"|(?:please )?(?:create|submit|open) (?:the|this|a|another) (?:support )?ticket(?: now| please)?[.! ]*",
+        text,
+    ))
 
 
 def _tool_call_message(name, arguments, call_id=None):
@@ -693,11 +695,13 @@ def _run_corrective_prefetch(question, messages, client, policies, budget, trace
             _append_tool_exchange(messages, "read_document", {"document_id": document_id}, full)
             if isinstance(full, dict) and full.get("pages"):
                 state["local_results"] = results + [
-                    {"policy_id": full.get("policy_id"), "page_number": page.get("page_number"), "text": page.get("content", "")}
+                    {"policy_id": full.get("policy_id"), "page_number": page.get("page_number"), "text": page.get("content", ""), "last_updated": full.get("last_updated")}
                     for page in full["pages"]
                 ]
             trace.record_tool("read_document", 0, status=_tool_status(full), execution=full.get("_execution", {}).get("mode") if isinstance(full, dict) else None)
-    if should_use_web(grade, bool(results)):
+    grade = grade_evidence(question, state["local_results"])
+    state["grade"] = grade
+    if should_use_web(grade, bool(state["local_results"])):
         _maybe_append_web_fallback(question, messages, client, policies, budget, trace, owner_session_id, state)
 
 
