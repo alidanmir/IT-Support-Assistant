@@ -33,3 +33,18 @@ test("policies validate shape, deduplicate IDs by rejection and exclude extra fi
 test("ask AI creates editable question with exact source ID and title", () => {
   assert.equal(policyQuestion(policies[1]), "Explain the Password Reset Policy (IT-002) and how it applies to employees.");
 });
+
+test("PDF page metadata resolves the exact citation and preserves distinct pages", async () => {
+  const { citedPolicyPage } = await import("../src/policies.ts");
+  const { uniqueSources } = await import("../src/sources.ts");
+  const pdf = parsePolicies([{ ...policies[0], version: "1.0", last_updated: "2026-12-31",
+    source_filename: "IT-001.pdf", pages: [
+      { page_number: 1, section: "1. Scope", content: "Scope" },
+      { page_number: 2, section: "2. Approval", content: "Approval" },
+    ] }])[0];
+  assert.equal(citedPolicyPage({ policy_id: "IT-001", page_number: 2 }, pdf).section, "2. Approval");
+  assert.equal(citedPolicyPage({ policy_id: "IT-001", page_number: 99 }, pdf), undefined);
+  assert.equal(uniqueSources([{ policy_id: "IT-001", page_number: 1 },
+    { policy_id: "IT-001", page_number: 2 }, { policy_id: "IT-001", page_number: 2 }]).length, 2);
+  assert.throws(() => parsePolicies([{ ...pdf, pages: [{ page_number: 2, section: "Invalid", content: "x" }] }]));
+});

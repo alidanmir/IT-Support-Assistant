@@ -9,7 +9,11 @@ This is a portfolio demonstration, not a production ITSM system. Tickets are sto
 
 ### Company policy library
 
-Browse or search the full authored demo policies directly from the sidebar, open internal policy citation cards, or select **Ask AI about this policy** to draft an editable question. The viewer uses the authenticated, read-only `GET /policies` endpoint, backed by the same `data/policies.json` records as retrieval. Browsing and search do not call OpenAI or Tavily or consume chat tokens. The policy drawer preserves the active conversation and closes on Escape.
+Browse or search the full authored demo policies directly from the sidebar, open internal policy citation cards, or select **Ask AI about this policy** to draft an editable question. The viewer uses the authenticated, read-only `GET /policies` endpoint, backed by the same three version-controlled PDFs in `data/policies/` as retrieval. Browsing and search do not call OpenAI or Tavily or consume chat tokens. The policy drawer preserves the active conversation and closes on Escape. Each four-page Northbridge Systems demonstration policy has version and effective-date metadata, numbered sections, procedures and cases. Chunks preserve physical PDF page provenance; citation cards open the matching page. The authenticated PDF download returns the original bytes. Only the PDFs are authoritative: the old JSON policy corpus was removed, and SQLite/Chroma are derived indexes. The fictional policies are not real company instructions.
+
+- [IT-001 - IT Equipment Support](data/policies/IT-001.pdf)
+- [IT-002 - Password Reset](data/policies/IT-002.pdf)
+- [IT-003 - VPN Access](data/policies/IT-003.pdf)
 
 ## Project overview
 
@@ -53,7 +57,7 @@ flowchart LR
     A --> T[Ticket MCP]
     A --> O[OpenAI<br/>gpt-4.1-mini + embeddings]
     K --> S[(SQLite knowledge index)]
-    K --> D[data/policies.json<br/>synthetic docs<br/>Markdown/text/PDF]
+    K --> D[data/policies/*.pdf<br/>synthetic docs<br/>Markdown/text/PDF]
     W --> TV[Tavily]
     W --> P[Validated public pages]
     T --> J[(Local JSON tickets)]
