@@ -40,13 +40,55 @@ type ChatResponse = {
   tool_activity?: { tool: string; status: string }[];
 };
 
-const API_URL = `${import.meta.env.VITE_API_URL || "https://it-support-assistant-kmkm.onrender.com"}/chat`;
+type AuthResponse = {
+  access_token: string;
+  session_id: string;
+  expires_at: number;
+};
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || "https://it-support-assistant-kmkm.onrender.com";
 
 function App() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [accessCode, setAccessCode] = useState("");
+  const [authToken, setAuthToken] = useState<string | null>(() => sessionStorage.getItem("demo_access_token"));
+  const [authError, setAuthError] = useState("");
+
+  async function authenticate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAuthError("");
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/demo`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ access_code: accessCode }),
+      });
+      if (!response.ok) {
+        const detail = await response.json().catch(() => ({}));
+        throw new Error(detail.detail || "The access code was not accepted.");
+      }
+      const data: AuthResponse = await response.json();
+      sessionStorage.setItem("demo_access_token", data.access_token);
+      sessionStorage.setItem("demo_session_id", data.session_id);
+      setAuthToken(data.access_token);
+      setSessionId(data.session_id);
+      setAccessCode("");
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : "Unable to authenticate.");
+    }
+  }
+
+  function logout(message = "") {
+    sessionStorage.removeItem("demo_access_token");
+    sessionStorage.removeItem("demo_session_id");
+    setAuthToken(null);
+    setSessionId(null);
+    setMessages([]);
+    setAuthError(message);
+  }
 
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -69,10 +111,11 @@ function App() {
     setIsLoading(true);
 
     try {
-      const response = await fetch(API_URL, {
+      const response = await fetch(`${API_BASE_URL}/chat`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${authToken}`,
         },
         body: JSON.stringify({
           question,
@@ -81,7 +124,18 @@ function App() {
       });
 
       if (!response.ok) {
-        throw new Error("The server returned an error.");
+        const detail = await response.json().catch(() => ({}));
+        if (response.status === 401) {
+          logout("Your demo session expired. Please enter the access code again.");
+          return;
+        }
+        if (response.status === 429) {
+          throw new Error(detail.detail || "The demo usage limit was reached. Please wait and try again.");
+        }
+        if (response.status === 503) {
+          throw new Error(detail.detail || "The provider is temporarily unavailable.");
+        }
+        throw new Error(detail.detail || "The server returned an error.");
       }
 
       const data: ChatResponse = await response.json();
@@ -100,14 +154,14 @@ function App() {
         },
       ]);
     } catch (error) {
-      console.error(error);
-
       setMessages((currentMessages) => [
         ...currentMessages,
         {
           role: "assistant",
           content:
-            "I couldn't connect to the IT support server. Please try again.",
+            error instanceof Error
+              ? error.message
+              : "I couldn't connect to the IT support server. Please try again.",
         },
       ]);
     } finally {
@@ -119,6 +173,29 @@ function App() {
     setMessages([]);
     setSessionId(null);
     setInput("");
+  }
+
+  if (!authToken) {
+    return (
+      <div className="auth-screen">
+        <form className="auth-card" onSubmit={authenticate}>
+          <div className="brand-icon">IT</div>
+          <h1>IT Support Demo</h1>
+          <p>Enter the demo access code to continue.</p>
+          <label htmlFor="access-code">Access code</label>
+          <input
+            id="access-code"
+            type="password"
+            value={accessCode}
+            onChange={(event) => setAccessCode(event.target.value)}
+            autoComplete="current-password"
+            required
+          />
+          {authError && <p className="error-message">{authError}</p>}
+          <button type="submit">Enter demo</button>
+        </form>
+      </div>
+    );
   }
 
   return (
@@ -168,6 +245,7 @@ function App() {
             <h2>Support Assistant</h2>
             <p>Company IT help desk</p>
           </div>
+          <button className="logout-button" onClick={() => logout()}>Log out</button>
         </header>
 
         <section className="chat-area">

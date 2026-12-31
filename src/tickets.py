@@ -43,7 +43,8 @@ def create_dock_ticket(
     laptop_model,
     docking_station_model,
     issue_description,
-    troubleshooting_steps
+    troubleshooting_steps,
+    owner_session_id=None,
 ):
     """
     Create a new local demo support ticket.
@@ -70,10 +71,13 @@ def create_dock_ticket(
 
     with _lock:
         saved_tickets = load_tickets()
-        fingerprint = hashlib.sha256(json.dumps(details, sort_keys=True).encode()).hexdigest()
+        fingerprint_input = {**details, "owner_session_id": owner_session_id or "public-demo"}
+        fingerprint = hashlib.sha256(json.dumps(fingerprint_input, sort_keys=True).encode()).hexdigest()
         for existing in saved_tickets:
-            if existing.get("request_fingerprint") == fingerprint:
-                return {**existing, "duplicate": True}
+            existing_owner = existing.get("owner_session_id") or "public-demo"
+            if (existing.get("request_fingerprint") == fingerprint
+                    and existing_owner == (owner_session_id or "public-demo")):
+                return {key: value for key, value in {**existing, "duplicate": True}.items() if key != "owner_session_id"}
 
     # Use the highest existing ticket number to create the next ID.
     # Example: "DEMO-0007" -> "0007" -> 7, so the next number is 8.
@@ -89,7 +93,8 @@ def create_dock_ticket(
         ticket = {
         "ticket_id": f"DEMO-{next_number:04d}",
         "status": "open",
-            **details, "request_fingerprint": fingerprint
+            **details, "request_fingerprint": fingerprint,
+            "owner_session_id": owner_session_id,
         }
 
     # Add it to the current ticket list.
@@ -99,12 +104,12 @@ def create_dock_ticket(
         TICKET_FILE.write_text(json.dumps(saved_tickets, indent=2), encoding="utf-8")
 
     # Return the ticket so the agent can show the new ID and status.
-    return ticket
+    return {key: value for key, value in ticket.items() if key != "owner_session_id"}
 
 
 # Look up a ticket
 
-def get_ticket(ticket_id):
+def get_ticket(ticket_id, owner_session_id=None):
     """
     Find a saved ticket using its ticket ID.
     """
@@ -121,7 +126,10 @@ def get_ticket(ticket_id):
     for ticket in tickets:
 
         if ticket["ticket_id"] == normalized_id:
-            return ticket
+            owner = ticket.get("owner_session_id")
+            if owner and owner != owner_session_id:
+                return {"error": f"Ticket {normalized_id} was not found."}
+            return {key: value for key, value in ticket.items() if key != "owner_session_id"}
 
     # If nothing matches, return an error.
     return {

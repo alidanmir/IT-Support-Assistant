@@ -253,9 +253,10 @@ DeepEval remains evaluation-only. See
 `data/evaluations/live_pilot_summary.md` and
 `data/evaluations/live_pilot_quality_report.md` for sanitized results and the
 root-cause analysis. The API also enforces bounded request bodies and inputs,
-per-process request limiting, session/history caps, and upstream tool
-timeouts. These safeguards do not replace production authentication,
-per-user authorization, or an edge rate limiter.
+per-process request limiting, signed demo sessions, session/history caps, and
+upstream tool timeouts. These safeguards are suitable for a portfolio demo but
+do not replace a production identity provider, shared edge rate limiter, or
+durable authorization store.
 
 Approval-gated full benchmark command:
 
@@ -283,8 +284,9 @@ not an approval to execute paid workloads.
 Public queries are deterministically screened for credentials, identifiers,
 private hosts, internal URLs and ticket data. Web pages are untrusted evidence,
 not instructions. Internal policy takes precedence over public guidance. The
-demo has no production authentication, per-user authorization or durable hosted
-database; local SQLite/JSON storage may be ephemeral on Render unless a
+demo uses lightweight access-code authentication and per-session ticket
+authorization, but it has no enterprise identity provider or durable hosted
+database. Local SQLite/JSON storage may be ephemeral on Render unless a
 persistent disk is configured. Pricing and API cost are not claimed unless a
 run records them.
 
@@ -833,7 +835,21 @@ The local `.env` file is excluded through:
 
 Production uses the `OPENAI_API_KEY` environment variable configured directly in Render.
 
-CORS restricts API requests to approved frontend origins.
+CORS restricts API requests to approved frontend origins. The public demo uses
+a backend-only `DEMO_ACCESS_CODE` to issue an expiring signed session token;
+the code and signing secret are never sent to the frontend bundle. `/` remains
+available for health checks, while `/chat` requires the bearer token.
+
+The backend applies conservative process-local limits for session/client/
+application requests, estimated input and cumulative tokens, output tokens,
+concurrency, tool rounds, Tavily searches, request size, and conversation
+history. Failed access-code attempts are rate-limited. These limits protect a
+demo but are not guaranteed provider billing caps and reset on restart.
+
+Created demo tickets are associated with the authenticated session. A ticket
+created by one demo session cannot be looked up by another session; the seeded
+synthetic records are demonstration fixtures. Ticket storage remains local and
+ephemeral.
 
 ---
 
@@ -852,6 +868,9 @@ This works locally, but the deployed Render filesystem is not intended to act as
 Tickets created in the public demo may disappear after a server restart or redeployment.
 
 A production version would replace JSON storage with a persistent database such as PostgreSQL.
+
+See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for environment variables,
+deployment steps, smoke tests, and rollback instructions.
 
 ---
 
@@ -888,7 +907,7 @@ This project gave me practical experience with:
 Potential improvements include:
 
 - PostgreSQL ticket storage
-- authentication
+- durable authentication and user accounts
 - individual user accounts
 - technician assignment
 - ticket priority

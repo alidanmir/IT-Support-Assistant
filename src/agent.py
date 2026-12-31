@@ -80,7 +80,8 @@ def execute_tool(
         tool_name,
         arguments,
         client,
-        policies
+        policies,
+        owner_session_id=None,
 ):
 
     """
@@ -111,9 +112,11 @@ def execute_tool(
         confirmed = arguments.pop("user_confirmed", False)
         if not confirmed:
             return {"error": "Explicit user confirmation is required before ticket creation."}
+        arguments["owner_session_id"] = owner_session_id
         return call_tool_sync("create_dock_ticket", {**arguments, "user_confirmed": True}, lambda: create_dock_ticket(**arguments))
 
     if tool_name == "get_ticket":
+        arguments["owner_session_id"] = owner_session_id
         return call_tool_sync("get_ticket", arguments, lambda: get_ticket(**arguments))
 
     return {
@@ -129,6 +132,8 @@ def support_chat(
     policies,
     max_tool_rounds=3,
     trace=None,
+    owner_session_id=None,
+    max_output_tokens=None,
 ):
     """
     Process one user message through the AI agent.
@@ -185,7 +190,13 @@ def support_chat(
         # assistant_tools is the list of tools the model can choose from.
         try:
             with trace.span("response_generation", "llm", {"model": "gpt-4.1-mini"}):
-                response = client.chat.completions.create(model="gpt-4.1-mini", messages=messages, tools=assistant_tools, parallel_tool_calls=False)
+                request_args = {
+                    "model": "gpt-4.1-mini", "messages": messages,
+                    "tools": assistant_tools, "parallel_tool_calls": False,
+                }
+                if max_output_tokens is not None:
+                    request_args["max_tokens"] = max_output_tokens
+                response = client.chat.completions.create(**request_args)
             trace.record_usage(getattr(response, "usage", None), "gpt-4.1-mini")
         except Exception as exc:
             trace.record_error(exc, "response_generation")
@@ -243,7 +254,8 @@ def support_chat(
                         tool_call.function.name,
                         arguments,
                         client,
-                        policies
+                        policies,
+                        owner_session_id=owner_session_id,
                     )
             except Exception as exc:
                 trace.record_error(exc, tool_call.function.name)
