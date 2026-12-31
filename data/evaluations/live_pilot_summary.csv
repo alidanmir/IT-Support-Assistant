@@ -1,0 +1,4 @@
+approach,sample_size,answer_correctness,answer_relevancy,faithfulness,citation_validity,abstention,tokens,estimated_cost_usd,web_attempts,web_successes
+traditional,5,1.000,0.581,0.682,0.800,1.000,2146,0.001269,0,0
+always_web,5,1.000,0.552,0.584,0.800,1.000,2285,0.001407,5,4
+agentic,5,1.000,0.638,0.640,0.800,1.000,2226,0.001331,3,2

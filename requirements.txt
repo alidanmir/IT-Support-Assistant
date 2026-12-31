@@ -4,3 +4,11 @@ numpy
 pytest
 fastapi
 uvicorn
+httpx
+beautifulsoup4
+pypdf
+ruff
+chromadb
+tavily-python
+mcp>=1.20.0,<2.0.0
+langsmith>=0.3,<1.0

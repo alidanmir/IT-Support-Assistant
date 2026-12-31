@@ -1,34 +1,43 @@
 import json
 import os
-import uuid
+import threading
+import time
+from collections import defaultdict, deque
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from openai import OpenAI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from src.agent import support_chat
-from src.retrieval import build_policy_index
-
+from src.citations import validate_sources
+from src.demo_auth import (
+    AuthenticationError,
+    AuthenticationRateLimited,
+    DemoAuth,
+)
+from src.demo_limits import DemoLimitExceeded, InMemoryBudget, estimate_tokens
+from src.observability import RequestTrace
+from src.retrieval import build_policy_index, get_embedding_status, ingest_documents
 
 load_dotenv()
 
 api_key = os.getenv("OPENAI_API_KEY")
 
-if not api_key:
-    raise ValueError(
-        "OPENAI_API_KEY was not found in the .env file."
-    )
-
-
 client = OpenAI(
     api_key=api_key,
-    default_headers={"Accept-Encoding": "identity"}
-)
+    default_headers={"Accept-Encoding": "identity"},
+    timeout=30.0,
+    max_retries=1,
+) if api_key else None
 
 
 policies = build_policy_index(client)
+if os.getenv("IT_SUPPORT_SKIP_STARTUP_INGEST") != "1":
+    ingest_documents(client)
 
 
 app = FastAPI(
@@ -36,22 +45,80 @@ app = FastAPI(
 )
 
 
+allowed_origins = [origin.strip() for origin in os.getenv(
+    "DEMO_ALLOWED_ORIGINS",
+    "http://localhost:5173,https://it-support-assistant-theta.vercel.app",
+).split(",") if origin.strip()]
+allowed_origin_regex = os.getenv(
+    "DEMO_ALLOWED_ORIGIN_REGEX",
+    r"^https://it-support-assistant-[a-z0-9-]+-it-support-assistant\.vercel\.app$",
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "https://it-support-assistant-theta.vercel.app"],
+    allow_origins=allowed_origins,
+    allow_origin_regex=allowed_origin_regex,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
+@app.middleware("http")
+async def request_safety_guard(request: Request, call_next):
+    """Best-effort per-instance abuse and request-size protection."""
+    if request.url.path == "/chat":
+        content_length = request.headers.get("content-length")
+        if content_length and content_length.isdigit() and int(content_length) > MAX_BODY_BYTES:
+            return JSONResponse({"detail": "Request body is too large."}, status_code=413)
+        now = time.monotonic()
+        bucket = request_windows[request.client.host if request.client else "unknown"]
+        while bucket and now - bucket[0] >= 60:
+            bucket.popleft()
+        if len(bucket) >= MAX_REQUESTS_PER_MINUTE:
+            return JSONResponse({"detail": "Rate limit exceeded."}, status_code=429)
+        bucket.append(now)
+    return await call_next(request)
+
+
 # Stores conversation history for each browser session
 sessions = {}
+session_generations = defaultdict(int)
+session_locks = defaultdict(threading.RLock)
+request_windows = defaultdict(deque)
+MAX_BODY_BYTES = 64 * 1024
+MAX_QUESTION_CHARS = 4000
+MAX_HISTORY_MESSAGES = int(os.getenv("DEMO_MAX_HISTORY_MESSAGES", "40"))
+MAX_REQUESTS_PER_MINUTE = int(os.getenv("DEMO_MAX_REQUESTS_PER_MINUTE", "30"))
+MAX_SESSION_REQUESTS = int(os.getenv("DEMO_MAX_REQUESTS_PER_SESSION", "40"))
+MAX_CLIENT_REQUESTS = int(os.getenv("DEMO_MAX_REQUESTS_PER_CLIENT", "60"))
+MAX_APPLICATION_REQUESTS = int(os.getenv("DEMO_MAX_APPLICATION_REQUESTS", "500"))
+MAX_INPUT_TOKENS = int(os.getenv("DEMO_MAX_INPUT_TOKENS", "1200"))
+MAX_OUTPUT_TOKENS = int(os.getenv("DEMO_MAX_OUTPUT_TOKENS", "800"))
+MAX_CUMULATIVE_TOKENS = int(os.getenv("DEMO_MAX_CUMULATIVE_TOKENS", "20000"))
+MAX_CONCURRENT_REQUESTS = int(os.getenv("DEMO_MAX_CONCURRENT_REQUESTS", "4"))
+MAX_TOOL_CALLS = int(os.getenv("DEMO_MAX_TOOL_CALLS", "3"))
+budget = InMemoryBudget(
+    session_requests=MAX_SESSION_REQUESTS,
+    client_requests=MAX_CLIENT_REQUESTS,
+    application_requests=MAX_APPLICATION_REQUESTS,
+    input_tokens=MAX_INPUT_TOKENS,
+    cumulative_tokens=MAX_CUMULATIVE_TOKENS,
+    concurrent_requests=MAX_CONCURRENT_REQUESTS,
+)
+auth = DemoAuth()
+bearer = HTTPBearer(auto_error=False)
 
 
 class ChatRequest(BaseModel):
-    question: str
-    session_id: str | None = None
+    question: str = Field(min_length=1, max_length=MAX_QUESTION_CHARS)
+    session_id: str | None = Field(default=None, max_length=128)
+
+
+class AnonymousSessionResponse(BaseModel):
+    access_token: str
+    session_id: str
+    expires_at: int
 
 
 class ChatResponse(BaseModel):
@@ -59,6 +126,13 @@ class ChatResponse(BaseModel):
     session_id: str
     source_id: str | None = None
     ticket: dict | None = None
+    sources: list[dict] = []
+    route: str | None = None
+    tool_activity: list[dict] = []
+    web_used: bool = False
+    request_id: str | None = None
+    embedding_mode: str | None = None
+    degraded: bool = False
 
 
 def get_latest_tool_data(history):
@@ -69,6 +143,11 @@ def get_latest_tool_data(history):
 
     source_id = None
     ticket = None
+    source_candidates = []
+    retrieved_sources = []
+    activity = []
+    embedding_mode = None
+    degraded = False
 
     for message in reversed(history):
 
@@ -85,11 +164,66 @@ def get_latest_tool_data(history):
 
         if ticket is None and result.get("ticket_id"):
             ticket = result
+        if result.get("embedding_mode"):
+            embedding_mode = result["embedding_mode"]
+            degraded = bool(result.get("degraded", False))
+        for item in result.get("results", []):
+            if not isinstance(item, dict):
+                continue
+            retrieved_sources.append(item)
+            if item.get("document_id") or item.get("source_filename") or item.get("url"):
+                source_candidates.append(item)
+
+        if result.get("source_id"):
+            source_candidates.append({
+                "document_id": result.get("source_id"),
+                "policy_id": result.get("source_id"),
+                "title": result.get("title"),
+                "source_filename": "policies.json",
+                "source_type": "internal_policy",
+            })
 
         if source_id is not None and ticket is not None:
             break
 
-    return source_id, ticket
+    return source_id, ticket, validate_sources(source_candidates, retrieved_sources + source_candidates), activity, embedding_mode, degraded
+
+
+def _history_for_model(history):
+    """Keep whole conversation turns and never start with a tool response."""
+    if len(history) <= MAX_HISTORY_MESSAGES:
+        return list(history)
+    start = max(0, len(history) - MAX_HISTORY_MESSAGES)
+    while start < len(history) and history[start].get("role") != "user":
+        start += 1
+    return list(history[start:])
+
+
+def _tool_activity(history):
+    results = {
+        message.get("tool_call_id"): message
+        for message in history
+        if message.get("role") == "tool"
+    }
+    activity = []
+    for message in history:
+        if message.get("role") != "assistant":
+            continue
+        for call in message.get("tool_calls", []):
+            tool_result = results.get(call.get("id"))
+            try:
+                result = json.loads(tool_result.get("content", "{}")) if tool_result else {"error": "Tool result missing."}
+            except (TypeError, json.JSONDecodeError):
+                result = {"error": "Tool result was invalid."}
+            if result.get("blocked"):
+                status = "blocked"
+            elif result.get("error") or result.get("unavailable") or result.get("rate_limited"):
+                status = "failed"
+            else:
+                status = "completed"
+            execution = result.get("_execution", {}).get("mode", "unknown")
+            activity.append({"tool": call.get("function", {}).get("name", "unknown"), "status": status, "execution": execution})
+    return activity
 
 
 @app.get("/")
@@ -99,34 +233,104 @@ def root():
     }
 
 
-@app.post("/chat", response_model=ChatResponse)
-def chat(request: ChatRequest):
+def _client_key(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
 
-    session_id = request.session_id or str(uuid.uuid4())
 
-    if session_id not in sessions:
+def _session_from_credentials(credentials: HTTPAuthorizationCredentials | None) -> str:
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        raise HTTPException(status_code=401, detail="Anonymous demo session required.")
+    try:
+        return auth.verify(credentials.credentials)
+    except AuthenticationError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from None
+
+
+@app.post("/auth/anonymous", response_model=AnonymousSessionResponse)
+def create_anonymous_session(request: Request):
+    try:
+        return auth.issue_anonymous_session(_client_key(request))
+    except AuthenticationRateLimited as exc:
+        raise HTTPException(status_code=429, detail=str(exc)) from None
+
+
+@app.post("/conversation/reset")
+def reset_conversation(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
+    session_id = _session_from_credentials(credentials)
+    lock = session_locks[session_id]
+    with lock:
         sessions[session_id] = []
+        session_generations[session_id] += 1
+    return {"session_id": session_id, "reset": True}
 
-    history = sessions[session_id]
 
-    # Remember where this request starts in the history
-    history_start = len(history)
+@app.post("/chat", response_model=ChatResponse)
+def chat(request: ChatRequest, http_request: Request,
+         credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
+    session_id = _session_from_credentials(credentials)
+    if request.session_id and request.session_id != session_id:
+        raise HTTPException(status_code=403, detail="Session does not own this conversation.")
+    if client is None:
+        raise HTTPException(status_code=503, detail="OpenAI provider is not configured.")
+    try:
+        with session_locks[session_id]:
+            bounded_history = _history_for_model(sessions.get(session_id, []))
+            generation = session_generations[session_id]
+        history_tokens = sum(estimate_tokens(str(message.get("content", ""))) for message in bounded_history)
+        input_tokens = estimate_tokens(request.question) + history_tokens
+        budget.reserve(
+            session_id,
+            _client_key(http_request),
+            input_tokens,
+            input_tokens + MAX_OUTPUT_TOKENS * (MAX_TOOL_CALLS + 1),
+        )
+    except DemoLimitExceeded as exc:
+        raise HTTPException(status_code=429, detail=str(exc)) from None
+    try:
+        trace = RequestTrace()
 
-    response = support_chat(
-        request.question,
-        history,
-        client,
-        policies
-    )
+        with session_locks[session_id]:
+            if session_id not in sessions:
+                if len(sessions) >= 1000:
+                    sessions.pop(next(iter(sessions)))
+                sessions[session_id] = []
+            history = _history_for_model(sessions[session_id])
+            generation = session_generations[session_id]
 
-    # Only look at tool results created during this request
-    current_turn = history[history_start:]
+        history_start = len(history)
 
-    source_id, ticket = get_latest_tool_data(current_turn)
+        response = support_chat(
+            request.question,
+            history,
+            client,
+            policies,
+            max_tool_rounds=MAX_TOOL_CALLS,
+            max_output_tokens=MAX_OUTPUT_TOKENS,
+            owner_session_id=session_id,
+            trace=trace,
+        )
 
-    return ChatResponse(
-        response=response,
-        session_id=session_id,
-        source_id=source_id,
-        ticket=ticket
-    )
+        with session_locks[session_id]:
+            if generation != session_generations[session_id]:
+                raise HTTPException(status_code=409, detail="Conversation was reset while the request was in flight.")
+            sessions[session_id] = _history_for_model(history)
+        current_turn = history[history_start:]
+        source_id, ticket, sources, activity, embedding_mode, degraded = get_latest_tool_data(current_turn)
+        activity = _tool_activity(current_turn)
+        tool_names = [item["tool"] for item in activity]
+        route = "ticket" if any(name in {"create_dock_ticket", "get_ticket"} for name in tool_names) else (
+            "web" if any(item["tool"] in {"web_search", "fetch_page"} and item["status"] == "completed" for item in activity) else "knowledge"
+        )
+        trace_data = trace.finish(route, tools=tool_names, session_id=session_id,
+                                  embedding_mode=get_embedding_status().get("embedding_mode"))
+
+        return ChatResponse(
+            response=response,
+            session_id=session_id,
+            source_id=source_id,
+            ticket=ticket, sources=sources, route=route, tool_activity=activity,
+            web_used="web_search" in tool_names or "fetch_page" in tool_names,
+            request_id=trace_data["request_id"], embedding_mode=embedding_mode or trace_data.get("embedding_mode"), degraded=degraded
+        )
+    finally:
+        budget.release()

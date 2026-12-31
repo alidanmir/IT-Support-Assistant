@@ -1,0 +1,49 @@
+services:
+  - type: web
+    name: it-support-assistant-api
+    runtime: python
+    plan: free
+    buildCommand: python -m pip install -r requirements.txt -r requirements-observability.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: LANGSMITH_API_KEY
+        sync: false
+      - key: LANGSMITH_TRACING
+        value: "false"
+      - key: LANGSMITH_PROJECT
+        value: "it-support-assistant"
+      - key: DEMO_SESSION_SECRET
+        sync: false
+      - key: DEMO_ALLOWED_ORIGINS
+        value: "https://it-support-assistant-theta.vercel.app"
+      - key: DEMO_ALLOWED_ORIGIN_REGEX
+        value: '^https://it-support-assistant-[a-z0-9-]+-it-support-assistant\.vercel\.app$'
+      - key: DEMO_SESSION_TTL_SECONDS
+        value: "3600"
+      - key: DEMO_SESSION_ISSUES_PER_MINUTE
+        value: "5"
+      - key: DEMO_MAX_REQUESTS_PER_SESSION
+        value: "40"
+      - key: DEMO_MAX_REQUESTS_PER_CLIENT
+        value: "60"
+      - key: DEMO_MAX_APPLICATION_REQUESTS
+        value: "500"
+      - key: DEMO_MAX_INPUT_TOKENS
+        value: "1200"
+      - key: DEMO_MAX_OUTPUT_TOKENS
+        value: "800"
+      - key: DEMO_MAX_CUMULATIVE_TOKENS
+        value: "20000"
+      - key: DEMO_MAX_CONCURRENT_REQUESTS
+        value: "4"
+      - key: DEMO_MAX_TOOL_CALLS
+        value: "3"
+      - key: DEMO_TAVILY_MAX_SEARCHES_PER_MINUTE
+        value: "10"
+      - key: DEMO_TAVILY_MAX_RESULTS
+        value: "3"

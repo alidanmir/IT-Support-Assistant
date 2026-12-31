@@ -1,27 +1,19 @@
-# Python environment variables
 .env
-
-# Python virtual environments
-.venv/
-venv/
-
-# Python cache files
-__pycache__/
-*.pyc
-
-# Pytest cache
-.pytest_cache/
-
-# Jupyter temporary files
-.ipynb_checkpoints/
-
-# VS Code settings
-.vscode/
-
-# macOS files
 .DS_Store
 
-# React / Node
-front/node_modules/
+.venv/
+venv/
+.ipynb_checkpoints/
+.vscode/
+
+*.sqlite3
+*.db
+__pycache__/
+.pytest_cache/
+*.pyc
+data/evaluations/results*
+data/knowledge/
+data/chroma/
 front/dist/
+front/node_modules/
 front/.vite/

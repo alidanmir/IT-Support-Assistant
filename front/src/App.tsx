@@ -1,6 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import ReactMarkdown from "react-markdown";
+import rehypeSanitize from "rehype-sanitize";
+import remarkGfm from "remark-gfm";
 
+import { canonicalSourceKey, sourcePresentation, uniqueSources } from "./sources";
+import type { Source } from "./sources";
 import "./App.css";
 
 type Ticket = {
@@ -17,6 +22,7 @@ type Message = {
   content: string;
   sourceId?: string | null;
   ticket?: Ticket | null;
+  sources?: Source[];
 };
 
 type ChatResponse = {
@@ -24,279 +30,349 @@ type ChatResponse = {
   session_id: string;
   source_id: string | null;
   ticket: Ticket | null;
+  sources?: Source[];
+  // Kept in the API contract for telemetry consumers; intentionally not rendered.
+  tool_activity?: { tool: string; status: string; execution?: string }[];
 };
 
-const API_URL = "https://it-support-assistant-kmkm.onrender.com/chat";
+type AuthResponse = {
+  access_token: string;
+  session_id: string;
+  expires_at: number;
+};
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || "https://it-support-assistant-kmkm.onrender.com";
+
+function MarkdownResponse({ content }: { content: string }) {
+  return (
+    <div className="markdown-content">
+      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}>
+        {content}
+      </ReactMarkdown>
+    </div>
+  );
+}
+
+function SourceLogo({ favicon, label }: { favicon: string | null; label: string }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <span className="source-logo" aria-hidden="true">
+      <span>{label.slice(0, 1).toUpperCase()}</span>
+      {favicon && !failed && (
+        <img src={favicon} alt="" width={24} height={24} loading="lazy"
+          referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+      )}
+    </span>
+  );
+}
+
+function SourceList({ sources, sourceId }: { sources: Source[]; sourceId?: string | null }) {
+  const items = uniqueSources(sources, sourceId);
+  const web = items.filter((source) => source.url);
+  const internal = items.filter((source) => !source.url);
+  if (!items.length) return null;
+
+  return (
+    <section className="sources" aria-label="Sources">
+      {web.length > 0 && (
+        <div className="source-group">
+          <div className="sources-heading">
+            <span>Web sources</span>
+            <span className="source-count">{web.length}</span>
+          </div>
+          <div className="source-list web-source-list">
+            {web.map((source) => {
+              const display = sourcePresentation(source);
+              if (!display.url) return null;
+              return (
+                <a className="source-card web-source-card" href={display.url}
+                  key={canonicalSourceKey(source)} rel="noopener noreferrer" target="_blank"
+                  aria-label={display.title + " — " + display.domain + " (opens in a new tab)"}>
+                  <span className="source-card-top">
+                    <SourceLogo key={display.favicon || display.domain}
+                      favicon={display.favicon} label={display.publisher || "W"} />
+                    <span className="source-publisher">{display.publisher}</span>
+                    <span className="source-external" aria-hidden="true">↗</span>
+                  </span>
+                  <span className="source-title" title={display.title}>{display.title}</span>
+                  <span className="source-meta">{display.domain}</span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      {internal.length > 0 && (
+        <div className="source-group">
+          <div className="sources-heading">
+            <span>Internal documentation</span>
+            <span className="source-count">{internal.length}</span>
+          </div>
+          <div className="source-list">
+            {internal.map((source) => (
+              <div className="source-card internal-source-card" key={canonicalSourceKey(source)}>
+                <span className="source-logo internal-source-logo" aria-hidden="true">▤</span>
+                <span className="source-copy">
+                  <span className="source-title">{sourcePresentation(source).title}</span>
+                  <span className="source-meta">Company knowledge base{source.policy_id ? " · " + source.policy_id : ""}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
 
 function App() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
+  const [authToken, setAuthToken] = useState<string | null>(() => sessionStorage.getItem("demo_access_token"));
+  const [authError, setAuthError] = useState("");
+  const [isInitializing, setIsInitializing] = useState(() => !sessionStorage.getItem("demo_access_token"));
+  const activeRequest = useRef<AbortController | null>(null);
+
+  async function initializeAnonymousSession() {
+    setIsInitializing(true);
+    setAuthError("");
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/anonymous`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+      if (!response.ok) {
+        const detail = await response.json().catch(() => ({}));
+        throw new Error(detail.detail || "The public demo session could not be started.");
+      }
+      const data: AuthResponse = await response.json();
+      sessionStorage.setItem("demo_access_token", data.access_token);
+      sessionStorage.setItem("demo_session_id", data.session_id);
+      setAuthToken(data.access_token);
+      setSessionId(data.session_id);
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : "Unable to start the public demo.");
+    } finally {
+      setIsInitializing(false);
+    }
+  }
+
+  useEffect(() => {
+    if (authToken) {
+      setSessionId(sessionStorage.getItem("demo_session_id"));
+      setIsInitializing(false);
+      return;
+    }
+    void initializeAnonymousSession();
+  }, [authToken]);
+
+  function clearSession(message = "") {
+    activeRequest.current?.abort();
+    sessionStorage.removeItem("demo_access_token");
+    sessionStorage.removeItem("demo_session_id");
+    setAuthToken(null);
+    setSessionId(null);
+    setMessages([]);
+    setAuthError(message);
+  }
 
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
     const question = input.trim();
-
     if (!question || isLoading) {
       return;
     }
 
-    setMessages((currentMessages) => [
-      ...currentMessages,
-      {
-        role: "user",
-        content: question,
-      },
-    ]);
-
+    setMessages((currentMessages) => [...currentMessages, { role: "user", content: question }]);
     setInput("");
     setIsLoading(true);
+    const controller = new AbortController();
+    activeRequest.current = controller;
 
     try {
-      const response = await fetch(API_URL, {
+      const response = await fetch(`${API_BASE_URL}/chat`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          question,
-          session_id: sessionId,
-        }),
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${authToken}` },
+        signal: controller.signal,
+        body: JSON.stringify({ question, session_id: sessionId }),
       });
 
       if (!response.ok) {
-        throw new Error("The server returned an error.");
+        const detail = await response.json().catch(() => ({}));
+        if (response.status === 401) {
+          clearSession("Your session expired. Starting a new anonymous session.");
+          return;
+        }
+        if (response.status === 429) {
+          throw new Error(detail.detail || "The demo usage limit was reached. Please wait and try again.");
+        }
+        if (response.status === 503) {
+          throw new Error(detail.detail || "The AI provider is temporarily unavailable. Please try again later.");
+        }
+        throw new Error(detail.detail || "The server returned an error.");
       }
 
       const data: ChatResponse = await response.json();
-
       setSessionId(data.session_id);
-
-      setMessages((currentMessages) => [
-        ...currentMessages,
-        {
-          role: "assistant",
-          content: data.response,
-          sourceId: data.source_id,
-          ticket: data.ticket,
-        },
-      ]);
+      setMessages((currentMessages) => [...currentMessages, {
+        role: "assistant",
+        content: data.response,
+        sourceId: data.source_id,
+        ticket: data.ticket,
+        sources: data.sources || [],
+      }]);
     } catch (error) {
-      console.error(error);
-
-      setMessages((currentMessages) => [
-        ...currentMessages,
-        {
-          role: "assistant",
-          content:
-            "I couldn't connect to the IT support server. Please try again.",
-        },
-      ]);
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return;
+      }
+      setMessages((currentMessages) => [...currentMessages, {
+        role: "assistant",
+        content: error instanceof Error ? error.message : "I couldn't connect to the IT support server. Please try again.",
+      }]);
     } finally {
-      setIsLoading(false);
+      if (activeRequest.current === controller) {
+        activeRequest.current = null;
+        setIsLoading(false);
+      }
     }
   }
 
-  function startNewChat() {
-    setMessages([]);
-    setSessionId(null);
-    setInput("");
+  async function startNewChat() {
+    activeRequest.current?.abort();
+    activeRequest.current = null;
+    setIsLoading(false);
+    setIsResetting(true);
+    try {
+      const response = await fetch(`${API_BASE_URL}/conversation/reset`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (response.status === 401) {
+          clearSession("Your session expired. Starting a new anonymous session.");
+          return;
+        }
+        throw new Error(data.detail || "Unable to reset the conversation.");
+      }
+      setMessages([]);
+      setSessionId(data.session_id);
+      setInput("");
+      setAuthError("");
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : "Unable to reset the conversation.");
+    } finally {
+      setIsResetting(false);
+    }
+  }
+
+  if (!authToken && isInitializing) {
+    return (
+      <div className="auth-screen">
+        <div className="auth-card">
+          <div className="brand-mark">IT</div>
+          <p className="eyebrow">IT SUPPORT ASSISTANT</p>
+          <h1>Get help without the wait.</h1>
+          <p>Starting a secure anonymous session…</p>
+          <p className="auth-note">Portfolio demonstration · No production tickets are created</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!authToken) {
+    return (
+      <div className="auth-screen">
+        <div className="auth-card">
+          <div className="brand-mark">IT</div>
+          <p className="eyebrow">IT SUPPORT ASSISTANT</p>
+          <h1>The demo is temporarily unavailable.</h1>
+          <p>{authError || "A secure anonymous session could not be started."}</p>
+          <button type="button" onClick={() => void initializeAnonymousSession()}>Try again</button>
+          <p className="auth-note">Portfolio demonstration · No production tickets are created</p>
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="app">
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-icon">IT</div>
-
-          <div>
-            <h1>IT Support</h1>
-            <p>AI Assistant</p>
-          </div>
+          <div className="brand-mark">IT</div>
+          <div><h1>IT Support</h1><p>AI Assistant</p></div>
         </div>
-
-        <button className="new-chat-button" onClick={startNewChat}>
-          + New conversation
+        <button className="new-chat-button" disabled={isResetting} onClick={startNewChat}>
+          <span aria-hidden="true">＋</span> {isResetting ? "Starting fresh…" : "New conversation"}
         </button>
-
         <div className="sidebar-section">
-          <p className="sidebar-label">Capabilities</p>
-
-          <div className="capability">
-            <span>📘</span>
-            <p>IT policy questions</p>
-          </div>
-
-          <div className="capability">
-            <span>🎫</span>
-            <p>Ticket lookup</p>
-          </div>
-
-          <div className="capability">
-            <span>🛠️</span>
-            <p>Create support tickets</p>
-          </div>
+          <p className="sidebar-label">What I can help with</p>
+          <div className="capability"><span aria-hidden="true">▣</span><p>Company IT policies</p></div>
+          <div className="capability"><span aria-hidden="true">◫</span><p>Ticket status and details</p></div>
+          <div className="capability"><span aria-hidden="true">＋</span><p>Docking station issues</p></div>
         </div>
-
-        <div className="sidebar-footer">
-          <span className="status-dot"></span>
-          Demo environment
-        </div>
+        <div className="sidebar-footer"><span className="status-dot" /> Demo environment</div>
       </aside>
 
       <main className="main">
         <header className="topbar">
-          <div>
-            <h2>Support Assistant</h2>
-            <p>Company IT help desk</p>
+          <div><p className="eyebrow">IT OPERATIONS</p><h2>Support Assistant</h2></div>
+          <div className="topbar-actions">
+            {authError && <span className="inline-error">{authError}</span>}
+            <span className="session-badge">Anonymous demo</span>
           </div>
         </header>
 
         <section className="chat-area">
           {messages.length === 0 ? (
             <div className="welcome">
-              <div className="welcome-icon">✦</div>
-
-              <h2>How can I help?</h2>
-
-              <p>
-                Ask about company IT policies, check an existing ticket,
-                or report a docking station issue.
-              </p>
-
+              <div className="welcome-icon" aria-hidden="true">✦</div>
+              <p className="eyebrow">YOUR DIGITAL IT DESK</p>
+              <h2>How can I help today?</h2>
+              <p>Get a grounded answer from company documentation, check a ticket, or work through a docking station issue.</p>
               <div className="suggestions">
-                <button
-                  onClick={() =>
-                    setInput(
-                      "Can I buy my own replacement docking station?"
-                    )
-                  }
-                >
-                  Can I buy my own replacement dock?
-                </button>
-
-                <button
-                  onClick={() =>
-                    setInput("What is the status of ticket DEMO-0010?")
-                  }
-                >
-                  Check DEMO-0010
-                </button>
-
-                <button
-                  onClick={() =>
-                    setInput(
-                      "Create a support ticket. My external monitor keeps disconnecting."
-                    )
-                  }
-                >
-                  Report a monitor issue
-                </button>
+                <button onClick={() => setInput("Can I buy my own replacement docking station?")}>Can I buy my own replacement dock?</button>
+                <button onClick={() => setInput("What is the status of ticket DEMO-0010?")}>Check a ticket status</button>
+                <button onClick={() => setInput("Create a support ticket. My external monitor keeps disconnecting.")}>Report a monitor issue</button>
               </div>
             </div>
           ) : (
             <div className="messages">
               {messages.map((message, index) => (
-                <div
-                  className={`message-row ${message.role}`}
-                  key={index}
-                >
-                  <div className="message-avatar">
-                    {message.role === "user" ? "U" : "IT"}
-                  </div>
-
+                <div className={`message-row ${message.role}`} key={index}>
+                  <div className="message-avatar">{message.role === "user" ? "U" : "IT"}</div>
                   <div className="message-content">
-                    <span className="message-name">
-                      {message.role === "user"
-                        ? "You"
-                        : "IT Support Assistant"}
-                    </span>
-
+                    <span className="message-name">{message.role === "user" ? "You" : "IT Support Assistant"}</span>
                     <div className="message-bubble">
-                      {message.content}
-
-                      {message.sourceId && (
-                        <div className="source-section">
-                          <span className="source-label">
-                            Policy source
-                          </span>
-
-                          <span className="source-badge">
-                            {message.sourceId}
-                          </span>
-                        </div>
-                      )}
+                      {message.role === "assistant" ? <MarkdownResponse content={message.content} /> : message.content}
+                      {message.role === "assistant" && <SourceList sources={message.sources || []} sourceId={message.sourceId} />}
                     </div>
-
                     {message.ticket && (
                       <div className="ticket-card">
                         <div className="ticket-header">
-                          <div>
-                            <span className="ticket-label">
-                              Support ticket
-                            </span>
-
-                            <h3>{message.ticket.ticket_id}</h3>
-                          </div>
-
-                          <span
-                            className={`ticket-status ${message.ticket.status.toLowerCase()}`}
-                          >
-                            {message.ticket.status}
-                          </span>
+                          <div><span className="ticket-label">Support ticket</span><h3>{message.ticket.ticket_id}</h3></div>
+                          <span className={`ticket-status ${message.ticket.status.toLowerCase()}`}>{message.ticket.status}</span>
                         </div>
-
                         <div className="ticket-grid">
-                          <div className="ticket-field">
-                            <span>Laptop</span>
-                            <strong>
-                              {message.ticket.laptop_model}
-                            </strong>
-                          </div>
-
-                          <div className="ticket-field">
-                            <span>Docking station</span>
-                            <strong>
-                              {message.ticket.docking_station_model}
-                            </strong>
-                          </div>
-
-                          <div className="ticket-field full-width">
-                            <span>Issue</span>
-                            <strong>
-                              {message.ticket.issue_description}
-                            </strong>
-                          </div>
-
-                          <div className="ticket-field full-width">
-                            <span>Troubleshooting</span>
-                            <strong>
-                              {message.ticket.troubleshooting_steps}
-                            </strong>
-                          </div>
+                          <div className="ticket-field"><span>Laptop</span><strong>{message.ticket.laptop_model}</strong></div>
+                          <div className="ticket-field"><span>Docking station</span><strong>{message.ticket.docking_station_model}</strong></div>
+                          <div className="ticket-field full-width"><span>Issue</span><strong>{message.ticket.issue_description}</strong></div>
+                          <div className="ticket-field full-width"><span>Troubleshooting</span><strong>{message.ticket.troubleshooting_steps}</strong></div>
                         </div>
                       </div>
                     )}
                   </div>
                 </div>
               ))}
-
               {isLoading && (
                 <div className="message-row assistant">
                   <div className="message-avatar">IT</div>
-
                   <div className="message-content">
-                    <span className="message-name">
-                      IT Support Assistant
-                    </span>
-
-                    <div className="message-bubble loading">
-                      <span className="loading-dot"></span>
-                      <span className="loading-dot"></span>
-                      <span className="loading-dot"></span>
-                    </div>
+                    <span className="message-name">IT Support Assistant</span>
+                    <div className="message-bubble loading" role="status" aria-live="polite"><span className="loading-dot" /><span>Processing your request…</span></div>
                   </div>
                 </div>
               )}
@@ -306,25 +382,10 @@ function App() {
 
         <div className="input-container">
           <form className="chat-form" onSubmit={sendMessage}>
-            <input
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              placeholder="Ask an IT support question..."
-              disabled={isLoading}
-            />
-
-            <button
-              type="submit"
-              disabled={isLoading || !input.trim()}
-            >
-              Send
-            </button>
+            <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask an IT support question…" disabled={isLoading || !authToken} />
+            <button type="submit" disabled={isLoading || !input.trim()}>Send</button>
           </form>
-
-          <p className="disclaimer">
-            Demo assistant — tickets are stored locally and are not sent
-            to a real IT department.
-          </p>
+          <p className="disclaimer">Demo assistant · Tickets are stored locally and are not sent to a real IT department.</p>
         </div>
       </main>
     </div>

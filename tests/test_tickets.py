@@ -1,5 +1,4 @@
-from src.tickets import load_tickets, get_ticket
-
+from src.tickets import get_ticket, load_tickets
 
 # Basic tests for the local ticket functions.
 
