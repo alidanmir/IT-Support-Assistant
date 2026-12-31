@@ -1,6 +1,7 @@
 import asyncio
 import json
 import os
+import re
 import threading
 import time
 from collections import defaultdict, deque
@@ -138,9 +139,10 @@ class ChatResponse(BaseModel):
     request_id: str | None = None
     embedding_mode: str | None = None
     degraded: bool = False
+    generation_degraded: bool = False
 
 
-def get_latest_tool_data(history):
+def get_latest_tool_data(history, answer=None, *, generation_degraded=False):
     """
     Get any policy source or ticket returned
     by a tool during the current request.
@@ -204,7 +206,26 @@ def get_latest_tool_data(history):
         if source_id is not None and ticket is not None:
             break
 
-    return source_id, ticket, validate_sources(source_candidates, retrieved_sources), activity, embedding_mode, degraded
+    sources = validate_sources(source_candidates, retrieved_sources)
+    if answer is not None:
+        # When the response explicitly cites policy pages, do not display every
+        # retrieved page as if it were used. Keep actual public search links
+        # available in degraded mode (the answer labels them as unsynthesized).
+        cited_pages = {(policy_id.upper(), int(page)) for policy_id, page in re.findall(
+            r"\b(IT-\d{3})\s*[,;·:]?\s*page\s+(\d+)\b", answer, re.I)}
+        cited_docs = set(re.findall(r"\bSYN-[A-Z0-9-]+\b", answer))
+        if cited_pages or cited_docs or generation_degraded:
+            sources = [item for item in sources if (
+                item.get("url")
+                or (item.get("policy_id") or item.get("document_id"), item.get("page_number")) in cited_pages
+                or item.get("document_id") in cited_docs
+                or (not generation_degraded and not item.get("page_number") and item.get("document_id") in answer)
+            )]
+            # The frontend's legacy source-ID fallback must not resurrect a
+            # policy that was not cited in the current response.
+            if source_id and not any(source_id in (item.get("policy_id"), item.get("document_id")) for item in sources):
+                source_id = next((item.get("policy_id") or item.get("document_id") for item in sources if not item.get("url")), None)
+    return source_id, ticket, sources, activity, embedding_mode, degraded
 
 
 
@@ -239,6 +260,14 @@ def _tool_activity(history):
 def root():
     return {
         "message": "IT Support Assistant API is running",
+        "release": os.getenv("RENDER_GIT_COMMIT"),
+        "provider_configuration": {
+            "openai_configured": client is not None,
+            "tavily_configured": bool(os.getenv("TAVILY_API_KEY")),
+            "langsmith_tracing_configured": bool(os.getenv("LANGSMITH_API_KEY")) and
+                (os.getenv("LANGSMITH_TRACING", "").lower() in {"1", "true", "yes"}
+                 or os.getenv("LANGCHAIN_TRACING_V2", "").lower() in {"1", "true", "yes"}),
+        },
         "token_limits": {
             "input": MAX_INPUT_TOKENS,
             "output": MAX_OUTPUT_TOKENS,
@@ -371,7 +400,7 @@ def _run_chat(request, prepared, *, stream_event=None, cancelled=lambda: False):
         )
 
         current_turn = history[history_start:]
-        source_id, ticket, sources, activity, embedding_mode, degraded = get_latest_tool_data(current_turn)
+        source_id, ticket, sources, activity, embedding_mode, degraded = get_latest_tool_data(current_turn, response, generation_degraded=trace.generation_degraded)
         with session_locks[session_id]:
             if cancelled():
                 raise StreamCancelled()
@@ -397,7 +426,7 @@ def _run_chat(request, prepared, *, stream_event=None, cancelled=lambda: False):
             source_id=source_id,
             ticket=ticket, sources=sources, route=route, tool_activity=activity,
             web_used="web_search" in tool_names or "fetch_page" in tool_names,
-            request_id=trace_data["request_id"], embedding_mode=embedding_mode or trace_data.get("embedding_mode"), degraded=degraded
+            request_id=trace_data["request_id"], embedding_mode=embedding_mode or trace_data.get("embedding_mode"), degraded=degraded or trace.generation_degraded, generation_degraded=trace.generation_degraded
         )
     finally:
         reservation.finish()

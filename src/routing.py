@@ -8,7 +8,7 @@ from src.security import sanitize_external_query
 def freshness_score(documents, query, now=None, current_info_days=30, general_info_days=365):
     if not documents: return 0.0
     now = now or datetime.now(UTC)
-    threshold = current_info_days if re.search(r"\b(current|latest|recent|today|now)\b", query, re.IGNORECASE) else general_info_days
+    threshold = current_info_days if re.search(r"\b(current|latest|recent|today|now|updates?|updated|release|firmware version)\b", query, re.IGNORECASE) else general_info_days
     scores = []
     for doc in documents:
         value = doc.get("last_updated")
@@ -21,14 +21,43 @@ def freshness_score(documents, query, now=None, current_info_days=30, general_in
         except (ValueError, TypeError): scores.append(0.2)
     return round(max(scores), 3)
 
+_STOP_WORDS = set("a an the my our i we you it is are was were how can could should do does did to of in on for and or with after before not this that what which me fix help".split())
+
+def _terms(value):
+    return set(re.findall(r"[a-z0-9]+", str(value).lower())) - _STOP_WORDS
+
+# Distinct device/version/platform identifiers matter even when generic
+# troubleshooting guidance is relevant and recently updated.
+_TECH_IDENTIFIERS = re.compile(
+    r"\b(?:[a-z]{1,8}[- ]?\d{2,}[a-z0-9-]*|windows\s+\d+|macos|linux|dell|lenovo|hp|microsoft)\b",
+    re.IGNORECASE,
+)
+
 def grade_evidence(query, results, now=None):
-    terms = set(re.findall(r"[a-z0-9]+", query.lower()))
-    relevance = max((len(terms & set(re.findall(r"[a-z0-9]+", str(r.get('text', '')).lower()))) / max(1, len(terms)) for r in results), default=0.0)
-    completeness = min(1.0, len(results) / 3) if results else 0.0
-    freshness = freshness_score(results, query, now=now)
+    terms = _terms(query)
+    texts = [_terms(item.get("text") or item.get("content") or "") for item in results]
+    covered = set().union(*texts) if texts else set()
+    overlaps = [len(terms & words) for words in texts]
+    maximum = max(overlaps, default=0)
+    relevance = maximum / max(1, len(terms))
+    completeness = len(terms & covered) / max(1, len(terms))
+    # An unrelated fresh policy must not make stale technical documentation
+    # appear current. Assess the strongest matching evidence only.
+    supporting = [item for item, overlap in zip(results, overlaps) if overlap and overlap == maximum]
+    freshness = freshness_score(supporting, query, now=now)
+    # A generic PDF cannot establish model/OS-specific update guidance.
+    # Do not let repetition or page count stand in for technical coverage.
+    public_query = requires_corrective_rag(query)
+    identifiers = {re.sub(r"[-\s]+", "", match.group().lower()) for match in _TECH_IDENTIFIERS.finditer(query)}
+    evidence_text = " ".join(str(item.get("text") or item.get("content") or "") for item in results)
+    evidence_ids = {re.sub(r"[-\s]+", "", match.group().lower()) for match in _TECH_IDENTIFIERS.finditer(evidence_text)}
+    missing_identifiers = public_query and bool(identifiers - evidence_ids)
+    if missing_identifiers:
+        completeness = min(completeness, 0.5)
+    needs_web = relevance < .60 or completeness < .65 or freshness < .65
     return {"relevance": round(relevance, 3), "completeness": round(completeness, 3), "freshness": freshness,
-            "needs_web": relevance < .60 or completeness < .65 or freshness < .65,
-            "needs_full_document": bool(results) and completeness < .65}
+            "needs_web": needs_web, "needs_full_document": bool(results) and completeness < .65,
+            "missing_technical_identifiers": missing_identifiers}
 
 def should_use_web(grade, has_local_results):
     return not has_local_results or grade.get("needs_web", False) or grade.get("relevance", 0) < .60 or grade.get("completeness", 0) < .65 or grade.get("freshness", 0) < .65
@@ -36,7 +65,7 @@ def should_use_web(grade, has_local_results):
 
 FRESHNESS_TERMS = re.compile(r"\b(latest|current|recent|newest|today|now|up[- ]to[- ]date|202[0-9]|firmware version|release)\b", re.IGNORECASE)
 PUBLIC_TECHNICAL_TERMS = re.compile(
-    r"\b(firmware|driver|bios|dock(?:ing)? station|wd19|dell|lenovo|hp|microsoft|"
+    r"\b(firmware|drivers?|bios|dock(?:ing)? station|wd19|dell|lenovo|hp|microsoft|"
     r"macos|windows|linux|release notes|compatib(?:ility|le)|official)\b",
     re.IGNORECASE,
 )
@@ -47,29 +76,59 @@ INTERNAL_TERMS = re.compile(
 )
 
 
+TECHNICAL_INTENT = re.compile(
+    r"\b(firmware|drivers?|bios|release notes|compatib(?:ility|le)|update[ds]?|troubleshoot(?:ing)?|fix|"
+    r"not (?:detecting|working|connecting|recognized)|stopped working|disconnect(?:s|ed|ing)?|"
+    r"black (?:screen|monitor)|error|latest|current|official)\b", re.IGNORECASE,
+)
+TICKET_ACTION = re.compile(
+    r"\b(?:status (?:of|for)|look up|lookup|check|track)\b.{0,35}\bticket\b|"
+    r"\b(?:create|submit|open|confirm)\b.{0,30}\bticket\b|\bDEMO-\d+\b",
+    re.IGNORECASE,
+)
+POLICY_ONLY = re.compile(
+    r"\b(?:buy|purchase|reimburse(?:ment)?|procurement|replacement|approval|approved|allowed|"
+    r"permitted|policy|password reset|vpn access)\b", re.IGNORECASE,
+)
+
 def requires_corrective_rag(query: str) -> bool:
-    """Return true for questions that need backend-enforced public research.
+    """Identify public technical intent even in mixed technical/policy questions.
 
-    Ordinary company-policy questions stay on the existing policy path. Public
-    technical and freshness-sensitive questions are routed through local
-    evidence grading before the model gets a chance to answer.
+    Pure policy, private infrastructure and ticket actions remain local.
+    A technical question with independent troubleshooting/current-product signals
+    is not suppressed just because it also mentions company policy.
     """
-    if not isinstance(query, str) or not query.strip() or INTERNAL_TERMS.search(query):
+    if not isinstance(query, str) or not query.strip() or TICKET_ACTION.search(query):
         return False
-    if not FRESHNESS_TERMS.search(query) and re.search(
-        r"\b(can i|may i|buy|purchase|replacement|reimburse|company policy|approved)\b",
-        query,
-        re.IGNORECASE,
-    ):
+    if re.search(r"\b(?:internal|company|our)\s+(?:vpn\s+)?(?:server|hostname|address|credentials|password)\b", query, re.I):
         return False
-    return bool(FRESHNESS_TERMS.search(query) or PUBLIC_TECHNICAL_TERMS.search(query))
-
+    public = bool(PUBLIC_TECHNICAL_TERMS.search(query))
+    technical = bool(TECHNICAL_INTENT.search(query))
+    # Freshness language alone in an internal-policy question is not a
+    # request for current public technical guidance.
+    if INTERNAL_TERMS.search(query) or POLICY_ONLY.search(query):
+        specific = bool(re.search(r"\b(firmware|drivers?|bios|release notes|compatib(?:ility|le)|"
+                                  r"update[ds]?|troubleshoot(?:ing)?|fix|not detecting|not working|"
+                                  r"stopped working|disconnect(?:s|ed|ing)?|black (?:screen|monitor)|error)\b", query, re.I))
+        return public and specific
+    if public and technical:
+        return True
+    return bool(public or FRESHNESS_TERMS.search(query))
 
 def rewrite_external_query(query: str):
     """Create a short, privacy-safe public research query."""
     safe, reason = sanitize_external_query(query)
     if not safe:
         return None, reason
+    # Never transmit the policy part of a mixed request. Check the entire input
+    # for sensitive content first, then keep only independently technical clauses.
+    if INTERNAL_TERMS.search(query) or POLICY_ONLY.search(query):
+        clauses = re.split(r"[?;.!]\s+|,\s+and\s+|\s+and\s+(?=am I|can I|may I|what is our|what does|is it)", safe, flags=re.I)
+        technical = [clause for clause in clauses if PUBLIC_TECHNICAL_TERMS.search(clause) and TECHNICAL_INTENT.search(clause)]
+        if technical:
+            safe = " ".join(technical)
+        safe = re.sub(r"\b(?:company|internal|private|employee|my|our)\b", "", safe, flags=re.I)
+        safe = re.sub(r"\s+", " ", safe).strip()
     # Keep the public query focused and make the source requirement explicit.
     safe = re.sub(r"\b(latest|current|recent|newest)\b", "latest", safe, flags=re.IGNORECASE)
     if "official" not in safe.lower():
