@@ -1,36 +1,8 @@
 # Agent integration tests
 
-# These tests run through the full agent flow and make real API calls.
 import json
-import os
-
-from dotenv import load_dotenv
-from openai import OpenAI
 
 from src.agent import support_chat
-from src.retrieval import build_policy_index
-
-# Test setup
-
-load_dotenv()
-
-api_key = os.getenv("OPENAI_API_KEY")
-
-if not api_key:
-    raise ValueError(
-        "OPENAI_API_KEY was not found in the .env file."
-    )
-
-
-client = OpenAI(
-    api_key=api_key,
-    default_headers={"Accept-Encoding": "identity"}
-)
-
-
-# Build the policy embeddings once before the tests run.
-policies = build_policy_index(client)
-
 
 # Helpers for reading tool calls and tool results from the saved history.
 
@@ -72,7 +44,7 @@ def get_tool_results(history):
 
 # Policy questions should use policy search.
 
-def test_agent_uses_policy_search():
+def test_agent_uses_policy_search(client, policies):
     history = []
 
     response = support_chat(
@@ -96,7 +68,7 @@ def test_agent_uses_policy_search():
 
 # Ticket status questions should use ticket lookup.
 
-def test_agent_uses_ticket_lookup():
+def test_agent_uses_ticket_lookup(client, policies):
     history = []
 
     response = support_chat(
@@ -114,7 +86,7 @@ def test_agent_uses_ticket_lookup():
 
 # Without a ticket ID, the agent should ask for one.
 
-def test_agent_asks_for_missing_ticket_id():
+def test_agent_asks_for_missing_ticket_id(client, policies):
     history = []
 
     response = support_chat(
