@@ -102,6 +102,24 @@ def requires_corrective_rag(query: str) -> bool:
         return False
     if re.search(r"\b(?:internal|company|our)\s+(?:vpn\s+)?(?:server|hostname|address|credentials|password)\b", query, re.I):
         return False
+    # Authorization or policy wording is not itself a public research request.
+    # A mixed question remains eligible when it independently asks for current
+    # product information or describes a technical symptom.
+    policy_intent = bool(re.search(
+        r"\b(?:company policy|internal policy|policy|approval|allowed|permitted|authorization)\b",
+        query, re.I,
+    ))
+    independent_technical = bool(re.search(
+        r"\b(?:latest|newest|release notes|firmware version|compatibility|"
+        r"troubleshoot(?:ing)?|how (?:can|do|to) (?:i )?fix|not (?:detecting|working|connecting|recognized)|"
+        r"stopped working|black (?:screen|monitor)|error)\b", query, re.I,
+    ))
+    if policy_intent and not independent_technical:
+        return False
+    # A follow-up that only reports completed or unattempted checks isn't a
+    # request for research. The agent can continue the existing ticket flow.
+    if re.search(r"\b(?:already|haven't|have not|i tried|i restarted)\b", query, re.I) and not independent_technical:
+        return False
     public = bool(PUBLIC_TECHNICAL_TERMS.search(query))
     technical = bool(TECHNICAL_INTENT.search(query))
     # Freshness language alone in an internal-policy question is not a

@@ -3,8 +3,10 @@
 
 import hashlib
 import json
+import math
 import re
 import sqlite3
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -153,10 +155,43 @@ def ingest_documents(client=None, root: Path | None = None):
         db.commit()
     return {"documents": len(docs), "database": str(KNOWLEDGE_DB), **get_embedding_status()}
 
+_QUERY_STOP_WORDS = set(
+    "a an the my our i we you it is are was were how can could should do does did "
+    "to of in on for and or with after before not this that what which me about "
+    "say tells tell company policy please".split()
+)
+
+
+def _query_terms(text):
+    return set(re.findall(r"[a-z0-9]+", text.lower())) - _QUERY_STOP_WORDS
+
+
 def _lexical_score(query, text):
-    terms = set(re.findall(r"[a-z0-9]+", query.lower()))
-    words = set(re.findall(r"[a-z0-9]+", text.lower()))
+    terms = _query_terms(query)
+    words = _query_terms(text)
     return len(terms & words) / max(1, len(terms))
+
+
+def _rank_chunks(query, rows, dense_scores, limit):
+    """Fuse rare-term coverage and dense similarity over the authoritative rows.
+
+    Exact distinctive matches can recover evidence absent from the dense top-k.
+    Score is a ranking signal, not a calibrated probability of correctness.
+    """
+    terms = _query_terms(query)
+    tokens = [_query_terms(row[1] + " " + (row[9] or "")) for row in rows]
+    counts = Counter(term for words in tokens for term in terms & words)
+    weights = {term: math.log(1 + (len(rows) + 1) / (1 + counts[term]))
+               for term in terms}
+    total = sum(weights.values()) or 1.0
+    ranked = []
+    for row, words in zip(rows, tokens):
+        lexical = sum(weights[term] for term in terms & words) / total
+        dense = dense_scores.get(row[10], 0.0)
+        score = 0.65 * lexical + 0.35 * dense if dense_scores else lexical
+        ranked.append((score, row))
+    return sorted(ranked, key=lambda item: (-item[0], item[1][10]))[:limit]
+
 
 def cosine_similarity(vector_a, vector_b):
     a = np.array(vector_a)
@@ -189,35 +224,28 @@ def _fallback_embedding(text, dimensions=64):
 def search_docs(query, client=None, limit=5):
     """Knowledge MCP search_docs-compatible result, with multiple evidence chunks."""
     _ensure_index(client)
+    dense_scores = {}
     try:
         import chromadb
         mode, dimensions, reason = _select_embedding_mode(client)
         _embedding_status.update({"embedding_mode": mode, "degraded": mode != "openai", "reason": reason})
-        collection = chromadb.PersistentClient(path=str(CHROMA_DIR)).get_or_create_collection(f"{CHROMA_COLLECTION_PREFIX}_{mode}", metadata={"hnsw:space": "cosine", "embedding_mode": mode})
+        collection = chromadb.PersistentClient(path=str(CHROMA_DIR)).get_or_create_collection(
+            f"{CHROMA_COLLECTION_PREFIX}_{mode}", metadata={"hnsw:space": "cosine", "embedding_mode": mode})
         if collection.count():
-            vector = None
-            if mode == "openai" and client is not None:
-                vector = client.embeddings.create(model=EMBEDDING_MODEL, input=query).data[0].embedding
-            else:
-                vector = _fallback_embedding(query, dimensions)
-            found = collection.query(query_embeddings=[vector], n_results=min(limit, collection.count()), include=["documents", "metadatas", "distances"])
-            output = []
-            for text, metadata, distance in zip(found["documents"][0], found["metadatas"][0], found["distances"][0]):
-                output.append({"document_id": metadata.get("document_id"), "policy_id": metadata.get("policy_id") or None,
-                               "title": metadata.get("title"), "source_filename": metadata.get("source_filename"),
-                               "text": text, "similarity": round(max(0.0, 1.0 - float(distance)), 3),
-                               "last_updated": metadata.get("last_updated"), "source_type": metadata.get("source_type", "indexed"),
-                               "freshness": metadata.get("freshness", "unknown"),
-                               "page_number": metadata.get("page_number") or None, "section": metadata.get("section") or None})
-            return output
+            vector = (client.embeddings.create(model=EMBEDDING_MODEL, input=query).data[0].embedding
+                      if mode == "openai" and client is not None else _fallback_embedding(query, dimensions))
+            found = collection.query(query_embeddings=[vector],
+                                     n_results=min(max(limit * 4, 20), collection.count()),
+                                     include=["distances"])
+            dense_scores = {chunk_id: min(1.0, max(0.0, 1.0 - float(distance)))
+                            for chunk_id, distance in zip(found["ids"][0], found["distances"][0])}
     except Exception:
-        # Provider, Chroma, and dimension errors must degrade to the local
-        # SQLite search rather than fail an MCP protocol request.
-        pass
+        _embedding_status.update({"embedding_mode": "fallback", "degraded": True,
+                                  "reason": "Dense retrieval unavailable; using lexical retrieval"})
     with sqlite3.connect(KNOWLEDGE_DB) as db:
         rows = db.execute("""SELECT c.document_id,c.text,d.policy_id,d.title,d.source_filename,
-                   d.last_updated,d.source_type,d.freshness,c.page_number,c.section FROM chunks c JOIN documents d ON d.document_id=c.document_id""").fetchall()
-    scored = sorted(((_lexical_score(query, row[1]), row) for row in rows), key=lambda x: x[0], reverse=True)
+                   d.last_updated,d.source_type,d.freshness,c.page_number,c.section,c.chunk_id FROM chunks c JOIN documents d ON d.document_id=c.document_id""").fetchall()
+    scored = _rank_chunks(query, rows, dense_scores, limit)
     return [{"document_id": r[0], "policy_id": r[2], "title": r[3], "source_filename": r[4],
              "text": r[1], "similarity": round(float(score), 3), "last_updated": r[5],
              "source_type": r[6], "freshness": r[7], "page_number": r[8], "section": r[9]} for score, r in scored[:limit]]
@@ -271,6 +299,15 @@ def search_it_policy(client, policies, query):
         dimensions = len(policies[0].get("embedding", [])) if policies else 64
         query_embedding = _fallback_embedding(query, dimensions or 64)
 
+    # Rare terms (such as a specific procedure) carry more weight than boilerplate.
+    terms = _query_terms(query)
+    corpus = [_query_terms(page["content"]) for p in policies for page in p.get("pages", [])]
+    weights = {term: math.log(1 + (len(corpus) + 1) / (1 + sum(term in words for words in corpus)))
+               for term in terms}
+
+    def coverage(text):
+        return sum(weights[term] for term in terms & _query_terms(text)) / (sum(weights.values()) or 1)
+
     # Start with no match and keep the highest score we find.
     best_policy = None
     best_score = -float("inf")
@@ -280,7 +317,7 @@ def search_it_policy(client, policies, query):
         score = cosine_similarity(query_embedding, policy["embedding"]) if len(query_embedding) == len(policy["embedding"]) else 0.0
         # Deterministic lexical signal stabilizes the offline fallback and
         # complements embeddings for short, domain-specific policy questions.
-        score += 0.35 * _lexical_score(query, policy["title"] + " " + policy["content"])
+        score = 0.35 * score + 0.65 * coverage(policy["title"] + " " + policy["content"])
 
         # Replace the current match when this policy scores higher.
         if score > best_score:
@@ -308,10 +345,10 @@ def search_it_policy(client, policies, query):
 
     def page_score(page):
         # The lexical score remains useful when an embedding service is unavailable.
-        lexical = _lexical_score(query, page["content"])
+        lexical = coverage(page["content"])
         embedding = page.get("embedding")
         semantic = float(cosine_similarity(query_embedding, embedding)) if embedding and len(embedding) == len(query_embedding) else 0.0
-        return lexical + 0.5 * semantic
+        return 0.65 * lexical + 0.35 * semantic
 
     pages = best_policy.get("pages", [])
     ranked = sorted(pages, key=page_score, reverse=True)
