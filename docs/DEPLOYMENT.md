@@ -13,6 +13,7 @@ Configure these in Render, never in committed files:
 - `LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT` — optional metadata-only tracing.
 - `DEMO_SESSION_SECRET` — long random secret used to sign session tokens.
 - `DEMO_ALLOWED_ORIGINS` — comma-separated frontend origins; production should contain only the Vercel URL.
+- `DEMO_ALLOWED_ORIGIN_REGEX` — narrowly scoped Vercel preview-origin pattern; keep it restricted to this project slug.
 - `DEMO_SESSION_ISSUES_PER_MINUTE` — anonymous session issuance limit per client.
 
 The remaining `DEMO_*` variables in `.env.example` configure conservative

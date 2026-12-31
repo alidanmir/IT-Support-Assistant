@@ -21,6 +21,8 @@ services:
         sync: false
       - key: DEMO_ALLOWED_ORIGINS
         value: "https://it-support-assistant-theta.vercel.app"
+      - key: DEMO_ALLOWED_ORIGIN_REGEX
+        value: '^https://it-support-assistant-[a-z0-9-]+-it-support-assistant\.vercel\.app$'
       - key: DEMO_SESSION_TTL_SECONDS
         value: "3600"
       - key: DEMO_SESSION_ISSUES_PER_MINUTE

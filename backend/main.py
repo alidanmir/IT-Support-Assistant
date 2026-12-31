@@ -49,10 +49,15 @@ allowed_origins = [origin.strip() for origin in os.getenv(
     "DEMO_ALLOWED_ORIGINS",
     "http://localhost:5173,https://it-support-assistant-theta.vercel.app",
 ).split(",") if origin.strip()]
+allowed_origin_regex = os.getenv(
+    "DEMO_ALLOWED_ORIGIN_REGEX",
+    r"^https://it-support-assistant-[a-z0-9-]+-it-support-assistant\.vercel\.app$",
+)
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
+    allow_origin_regex=allowed_origin_regex,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

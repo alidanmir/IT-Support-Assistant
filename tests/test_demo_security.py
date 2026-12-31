@@ -24,6 +24,19 @@ def test_health_is_public_but_chat_requires_anonymous_session():
     assert client.post("/chat", json={"question": "hello"}).status_code == 401
 
 
+def test_project_vercel_preview_origin_is_allowed_by_cors():
+    origin = "https://it-support-assistant-preview123-it-support-assistant.vercel.app"
+    response = client.options(
+        "/chat",
+        headers={
+            "Origin": origin,
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == origin
+
+
 def test_anonymous_sessions_are_signed_isolated_and_expire(monkeypatch):
     auth._attempts.clear()
     first = _anonymous_token()
