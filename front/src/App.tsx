@@ -7,6 +7,7 @@ import remarkGfm from "remark-gfm";
 import { canonicalSourceKey, sourcePresentation, uniqueSources } from "./sources";
 import type { Source } from "./sources";
 import { readChatStream } from "./stream";
+import { createPacedStream } from "./pacedStream";
 import { citedPolicy, citedPolicyPage, parsePolicies, policyQuestion } from "./policies";
 import type { CompanyPolicy } from "./policies";
 import { PolicyLibrary, PolicyViewer } from "./PolicyLibrary";
@@ -159,6 +160,7 @@ function App() {
   const [isInitializing, setIsInitializing] = useState(() => !sessionStorage.getItem("demo_access_token"));
   const activeRequest = useRef<AbortController | null>(null);
   const composer = useRef<HTMLInputElement>(null);
+  useEffect(() => () => { activeRequest.current?.abort(); activeRequest.current = null; }, []);
   const [catalog, setCatalog] = useState<{ token: string; attempt: number; policies: CompanyPolicy[]; error: boolean } | null>(null);
   const [catalogAttempt, setCatalogAttempt] = useState(0);
   const [activePolicy, setActivePolicy] = useState<{ policy: CompanyPolicy; page: number } | null>(null);
@@ -280,6 +282,11 @@ function App() {
     setDraft("");
     const controller = new AbortController();
     activeRequest.current = controller;
+    const playback = createPacedStream((text) => {
+      if (activeRequest.current === controller) setDraft(text);
+    }, { reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches });
+    const cancelPlayback = () => playback.cancel();
+    controller.signal.addEventListener("abort", cancelPlayback, { once: true });
 
     try {
       const options: RequestInit = {
@@ -298,6 +305,7 @@ function App() {
 
       if (!response.ok) {
         const detail = await response.json().catch(() => ({}));
+        if (activeRequest.current !== controller) return;
         if (response.status === 401) {
           clearSession("Your session expired. Starting a new anonymous session.");
           return;
@@ -314,10 +322,14 @@ function App() {
       const data: ChatResponse = response.headers.get("content-type")?.includes("application/x-ndjson")
         ? await readChatStream<ChatResponse>(response, (event) => {
           if (activeRequest.current !== controller) return;
-          if (event.type === "delta") setDraft((current) => current + event.text);
-          if (event.type === "reset") setDraft("");
+          if (event.type === "delta") playback.append(event.text);
+          if (event.type === "reset") playback.reset();
         })
         : await response.json();
+      if (activeRequest.current !== controller) return;
+      // The complete response and its metadata stay together. Drain the visual
+      // buffer before rendering citations/tickets or accepting the next turn.
+      await playback.finish(data.response);
       if (activeRequest.current !== controller) return;
       setDraft("");
       setSessionId(data.session_id);
@@ -337,6 +349,8 @@ function App() {
         content: error instanceof Error ? error.message : "I couldn't connect to the IT support server. Please try again.",
       }]);
     } finally {
+      controller.signal.removeEventListener("abort", cancelPlayback);
+      playback.cancel();
       if (activeRequest.current === controller) {
         activeRequest.current = null;
         setDraft("");
