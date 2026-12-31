@@ -1,0 +1,18 @@
+# Evaluation and benchmark methodology
+
+The 50-scenario JSONL corpus covers internal policy, troubleshooting, ticket
+authorization, privacy, web fallback, injection resistance, freshness, and MCP
+failure handling. `scripts/evaluate.py` reports answer relevancy, faithfulness,
+contextual precision/recall, answer correctness, abstention correctness, plus
+deterministic privacy, citation, routing, and authorization checks.
+
+The benchmark compares three fixed approaches: traditional local-only RAG,
+always-web RAG, and agentic corrective RAG. Each record includes the answer,
+contexts, web-use flag, latency, token estimate, cost estimate, metrics, and
+configuration. The default is offline and reproducible. A limited live pilot
+requires explicit `--live-pilot` and an approved, non-compromised credential;
+the full paid benchmark is intentionally not run.
+
+DeepEval support is optional. Install `requirements-evaluation.txt` in an
+evaluation-only environment and use the adapter in `src/evaluation.py`; serving
+does not import or require DeepEval.

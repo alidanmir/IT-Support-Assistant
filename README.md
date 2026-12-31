@@ -197,6 +197,34 @@ Run `pytest`, `ruff check backend src scripts tests`, `cd front && npm run lint 
 input is kept outside the searchable corpus and defaults to offline retrieval;
 live paid runs require explicit approval.
 
+### Portfolio verification
+
+Use the isolated Python 3.11 environment `it-support-mcp` for backend commands:
+
+```bash
+conda run -n it-support-mcp python -m pytest -q
+conda run -n it-support-mcp python -m ruff check backend src scripts tests
+conda run -n it-support-mcp python scripts/benchmark.py --limit 10 --dry-run
+conda run -n it-support-mcp python scripts/evaluate.py
+cd front && npm ci && npm run lint && npx tsc -b --pretty false && npm run build
+```
+
+Start the backend with `conda run -n it-support-mcp uvicorn backend.main:app --reload`
+and the frontend with `cd front && npm run dev`. Tickets are local demo records;
+use synthetic data for demonstrations and never enter real credentials or
+private identifiers in web-research prompts.
+
+Deployment configuration is prepared in `render.yaml`, `front/vercel.json`, and
+`.github/workflows/ci.yml`; no public deployment is performed by local CI.
+Observability and evaluation details are in `docs/OBSERVABILITY.md` and
+`docs/EVALUATION.md`.
+
+### Resume bullet suggestions
+
+- Built an MCP-enabled IT support copilot with policy retrieval, privacy-safe web fallback, ticket authorization, duplicate prevention, and React/FastAPI delivery.
+- Added metadata-only request tracing with MCP spans, token/cost accounting, request correlation, and graceful optional LangSmith integration.
+- Created a reproducible 50-scenario evaluation and three-way RAG benchmark covering correctness, faithfulness, citation validity, abstention, latency, tokens, and estimated cost.
+
 ### Security and limitations
 
 Public queries are deterministically screened for credentials, identifiers,
