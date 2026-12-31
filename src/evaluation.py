@@ -45,7 +45,9 @@ def deepeval_available():
     try:
         import deepeval  # noqa: F401
         return True
-    except ImportError:
+    except Exception:
+        # Optional evaluator imports can fail because of an evaluator-only
+        # dependency conflict; serving and deterministic metrics must survive.
         return False
 
 

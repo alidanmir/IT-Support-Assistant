@@ -219,6 +219,34 @@ Deployment configuration is prepared in `render.yaml`, `front/vercel.json`, and
 Observability and evaluation details are in `docs/OBSERVABILITY.md` and
 `docs/EVALUATION.md`.
 
+### Final live-verification status
+
+The local regression suite and offline 30-record comparison pilot pass. Live
+LangSmith and model-judged DeepEval calls remain manual steps because no
+LangSmith credential or explicit provider budget was available during the
+verification run. Optional packages are isolated from serving requirements;
+the current `deepeval` release has a known `click` constraint conflict with the
+existing Chroma/Hugging Face stack, so `pip check` must be rerun in a dedicated
+evaluation environment after pinning compatible versions.
+
+Do not claim statistical improvement from the five-question pilot. Run paid
+comparisons only after approving a budget, rotating/replacing the exposed
+Tavily credential, and configuring LangSmith separately.
+
+Approval-gated full benchmark command:
+
+```bash
+conda run -n it-support-mcp python scripts/benchmark.py \
+  --limit 50 --live-pilot --output data/evaluations/full-live.jsonl
+```
+
+For planning, reserve at least US$5 for OpenAI evaluation calls plus the
+Tavily plan's charge for up to 100 web-search attempts. Using this repository's
+configured `gpt-4.1-mini` accounting rates, 150 generated answers at a
+conservative 3,000 input and 500 output tokens each are approximately US$0.30;
+the remaining allowance covers embeddings, retries, and provider-specific web
+charges. Confirm the actual provider budget before running the command.
+
 ### Resume bullet suggestions
 
 - Built an MCP-enabled IT support copilot with policy retrieval, privacy-safe web fallback, ticket authorization, duplicate prevention, and React/FastAPI delivery.
