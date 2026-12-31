@@ -4,6 +4,8 @@ import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 
+import { canonicalSourceKey, sourcePresentation, uniqueSources } from "./sources";
+import type { Source } from "./sources";
 import "./App.css";
 
 type Ticket = {
@@ -13,16 +15,6 @@ type Ticket = {
   docking_station_model: string;
   issue_description: string;
   troubleshooting_steps: string;
-};
-
-type Source = {
-  document_id?: string;
-  policy_id?: string | null;
-  title?: string;
-  source_filename?: string;
-  url?: string;
-  source_type?: string;
-  last_updated?: string | null;
 };
 
 type Message = {
@@ -51,51 +43,6 @@ type AuthResponse = {
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "https://it-support-assistant-kmkm.onrender.com";
 
-function canonicalSourceKey(source: Source) {
-  if (source.url) {
-    try {
-      const url = new URL(source.url);
-      url.hash = "";
-      return `url:${url.toString()}`;
-    } catch {
-      return `url:${source.url}`;
-    }
-  }
-  return `document:${source.document_id || source.policy_id || source.title || "internal"}`;
-}
-
-function sourceTitle(source: Source) {
-  return source.title || source.policy_id || "Internal support document";
-}
-
-function sourceDomain(source: Source) {
-  if (!source.url) {
-    return null;
-  }
-  try {
-    return new URL(source.url).hostname.replace(/^www\./, "");
-  } catch {
-    return null;
-  }
-}
-
-function uniqueSources(sources: Source[], sourceId?: string | null) {
-  const candidates = sources.length > 0
-    ? sources
-    : sourceId
-      ? [{ policy_id: sourceId, title: "Internal policy", source_type: "internal_policy" }]
-      : [];
-  const seen = new Set<string>();
-  return candidates.filter((source) => {
-    const key = canonicalSourceKey(source);
-    if (seen.has(key)) {
-      return false;
-    }
-    seen.add(key);
-    return true;
-  });
-}
-
 function MarkdownResponse({ content }: { content: string }) {
   return (
     <div className="markdown-content">
@@ -106,44 +53,74 @@ function MarkdownResponse({ content }: { content: string }) {
   );
 }
 
+function SourceLogo({ favicon, label }: { favicon: string | null; label: string }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <span className="source-logo" aria-hidden="true">
+      <span>{label.slice(0, 1).toUpperCase()}</span>
+      {favicon && !failed && (
+        <img src={favicon} alt="" width={24} height={24} loading="lazy"
+          referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+      )}
+    </span>
+  );
+}
+
 function SourceList({ sources, sourceId }: { sources: Source[]; sourceId?: string | null }) {
   const items = uniqueSources(sources, sourceId);
-  if (items.length === 0) {
-    return null;
-  }
+  const web = items.filter((source) => source.url);
+  const internal = items.filter((source) => !source.url);
+  if (!items.length) return null;
 
   return (
     <section className="sources" aria-label="Sources">
-      <div className="sources-heading">
-        <span className="sources-icon" aria-hidden="true">⌁</span>
-        <span>Sources</span>
-      </div>
-      <div className="source-list">
-        {items.map((source) => {
-          const external = Boolean(source.url);
-          const domain = sourceDomain(source);
-          const content = (
-            <>
-              <span className="source-icon" aria-hidden="true">{external ? "↗" : "▣"}</span>
-              <span className="source-copy">
-                <span className="source-title">{sourceTitle(source)}</span>
-                <span className="source-meta">
-                  {external ? `External source${domain ? ` · ${domain}` : ""}` : "Internal source"}
+      {web.length > 0 && (
+        <div className="source-group">
+          <div className="sources-heading">
+            <span>Web sources</span>
+            <span className="source-count">{web.length}</span>
+          </div>
+          <div className="source-list web-source-list">
+            {web.map((source) => {
+              const display = sourcePresentation(source);
+              if (!display.url) return null;
+              return (
+                <a className="source-card web-source-card" href={display.url}
+                  key={canonicalSourceKey(source)} rel="noopener noreferrer" target="_blank"
+                  aria-label={display.title + " — " + display.domain + " (opens in a new tab)"}>
+                  <span className="source-card-top">
+                    <SourceLogo key={display.favicon || display.domain}
+                      favicon={display.favicon} label={display.publisher || "W"} />
+                    <span className="source-publisher">{display.publisher}</span>
+                    <span className="source-external" aria-hidden="true">↗</span>
+                  </span>
+                  <span className="source-title" title={display.title}>{display.title}</span>
+                  <span className="source-meta">{display.domain}</span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      {internal.length > 0 && (
+        <div className="source-group">
+          <div className="sources-heading">
+            <span>Internal documentation</span>
+            <span className="source-count">{internal.length}</span>
+          </div>
+          <div className="source-list">
+            {internal.map((source) => (
+              <div className="source-card internal-source-card" key={canonicalSourceKey(source)}>
+                <span className="source-logo internal-source-logo" aria-hidden="true">▤</span>
+                <span className="source-copy">
+                  <span className="source-title">{sourcePresentation(source).title}</span>
+                  <span className="source-meta">Company knowledge base{source.policy_id ? " · " + source.policy_id : ""}</span>
                 </span>
-              </span>
-            </>
-          );
-          return external ? (
-            <a className="source-card" href={source.url} key={canonicalSourceKey(source)} rel="noreferrer" target="_blank">
-              {content}
-            </a>
-          ) : (
-            <div className="source-card" key={canonicalSourceKey(source)}>
-              {content}
-            </div>
-          );
-        })}
-      </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
