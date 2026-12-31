@@ -9,6 +9,7 @@ import json
 import re
 import time
 import uuid
+from datetime import date
 
 from src.context import fit_model_prompt, prompt_tokens
 from src.demo_limits import DemoLimitExceeded
@@ -27,7 +28,14 @@ from src.security import sanitize_external_query
 from src.streaming import StreamCancelled, collect_completion
 from src.tickets import create_dock_ticket, get_ticket
 from src.tools import assistant_tools
-from src.web import fetch_page, rank_public_evidence, web_search
+from src.web import (
+    fetch_page,
+    is_release_version_query,
+    rank_public_evidence,
+    release_lookup_answer,
+    release_needs_fresher_search,
+    web_search,
+)
 
 PROVIDER_QUOTA_MESSAGE = (
     "The AI provider has temporarily reached its usage limit. "
@@ -273,6 +281,19 @@ def support_chat(
         trace.record_decision({"status": "degraded"}, "external_evidence_unavailable")
         return _offline_support(question, history, client, policies, owner_session_id=owner_session_id,
                                 messages=messages, state=corrective_state, trace=trace)
+
+    # A focused release lookup is a factual metadata task. Avoid having the
+    # model turn a retrieved candidate into an unsupported global latest claim.
+    # Other troubleshooting and policy questions continue using synthesis.
+    if (corrective_state.get("public_results") and is_release_version_query(question)
+            and not re.search(r"\b(?:troubleshoot|how (?:do|can) i (?:fix|install|update)|steps|why)\b", question, re.I)):
+        answer = release_lookup_answer(corrective_state["public_results"])
+        answer = _apply_retrieved_policy_guard(question, answer, corrective_state)
+        if re.search(r"\b(?:company policy|approval|allowed|authorized)\b", question, re.I) and "Company policy:" not in answer:
+            answer += "\n\nI could not verify your company's installation authorization from retrieved policy evidence. Contact IT before installing."
+        trace.record_decision({"status": "grounded_release_lookup"}, "release_evidence")
+        history[:] = messages[1:] + [{"role": "assistant", "content": answer}]
+        return answer
 
     # Let the model use tools if needed
 
@@ -755,29 +776,53 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
     if result.get("results"):
         result["results"] = rank_public_evidence(query, result["results"])
     _append_tool_exchange(messages, "web_search", {"query": query or "[blocked]"}, result)
-    # Use the spare third call for the highest-ranked release candidate rather
-    # than treating search snippets as equivalent to the publisher page.
-    if (result.get("results") and query and len(budget.calls) < budget.maximum
-            and re.search(r"\b(?:latest|newest|current)\b", query, re.I)
-            and re.search(r"\b(?:firmware|driver|bios|version|release)\b", query, re.I)):
-        candidate = result["results"][0]
-        url = candidate.get("url")
-        if url and candidate.get("release_evidence", {}).get("version"):
-            budget.consume("fetch_page")
-            started = time.perf_counter()
-            try:
-                with trace.span("fetch_page", "mcp_tool", {"tool": "fetch_page", "forced": True}):
-                    fetched = execute_tool("fetch_page", {"url": url}, client, policies, owner_session_id=owner_session_id)
-            except Exception as exc:
-                trace.record_error(exc, "fetch_page")
-                fetched = {"error": "Publisher page unavailable."}
-            if not isinstance(fetched, dict):
-                fetched = {"error": "Publisher page unavailable."}
-            if fetched.get("url") and fetched.get("content") and not fetched.get("error"):
-                fetched = {**fetched, "results": rank_public_evidence(query, [{**fetched, "evidence_origin": "publisher_page"}])}
-            trace.record_tool("fetch_page", (time.perf_counter() - started) * 1000,
-                              status=_tool_status(fetched), execution=fetched.get("_execution", {}).get("mode"))
-            _append_tool_exchange(messages, "fetch_page", {"url": url}, fetched)
+    public_results = list(result.get("results", []))
+    # The third tool call is allocated by evidence quality. With old or
+    # incomplete release metadata, search for newer vendor evidence rather
+    # than fetching an already stale result. Otherwise inspect the top page.
+    if public_results and query and len(budget.calls) < budget.maximum and is_release_version_query(query):
+        if release_needs_fresher_search(public_results):
+            year = date.today().year
+            retry_query = f"{query} official driver download release date {year} {year - 1}"
+            safe_retry, _ = sanitize_external_query(retry_query)
+            if safe_retry:
+                budget.consume("web_search")
+                started = time.perf_counter()
+                try:
+                    with trace.span("web_search", "mcp_tool", {"tool": "web_search", "forced": True, "retry": True}):
+                        retry = execute_tool("web_search", {"query": safe_retry}, client, policies, owner_session_id=owner_session_id)
+                except Exception as exc:
+                    trace.record_error(exc, "web_search")
+                    retry = {"unavailable": True, "results": []}
+                if not isinstance(retry, dict):
+                    retry = {"unavailable": True, "results": []}
+                retry["results"] = rank_public_evidence(query, retry.get("results", []))
+                if not retry["results"]:
+                    retry["unavailable"] = True
+                public_results.extend(retry["results"])
+                trace.record_tool("web_search", (time.perf_counter() - started) * 1000,
+                                  status=_tool_status(retry), execution=retry.get("_execution", {}).get("mode"))
+                _append_tool_exchange(messages, "web_search", {"query": safe_retry}, retry)
+        else:
+            url = public_results[0].get("url")
+            if url:
+                budget.consume("fetch_page")
+                started = time.perf_counter()
+                try:
+                    with trace.span("fetch_page", "mcp_tool", {"tool": "fetch_page", "forced": True}):
+                        fetched = execute_tool("fetch_page", {"url": url}, client, policies, owner_session_id=owner_session_id)
+                except Exception as exc:
+                    trace.record_error(exc, "fetch_page")
+                    fetched = {"error": "Publisher page unavailable."}
+                if not isinstance(fetched, dict):
+                    fetched = {"error": "Publisher page unavailable."}
+                if fetched.get("url") and fetched.get("content") and not fetched.get("error"):
+                    fetched = {**fetched, "results": rank_public_evidence(query, [{**fetched, "evidence_origin": "publisher_page"}])}
+                    public_results.extend(fetched["results"])
+                trace.record_tool("fetch_page", (time.perf_counter() - started) * 1000,
+                                  status=_tool_status(fetched), execution=fetched.get("_execution", {}).get("mode"))
+                _append_tool_exchange(messages, "fetch_page", {"url": url}, fetched)
+    state["public_results"] = public_results
     state["web_used"] = True
     state["external_unavailable"] = not bool(result.get("results"))
     trace.record_decision({"web_used": True, "web_status": _tool_status(result)}, "web_fallback")

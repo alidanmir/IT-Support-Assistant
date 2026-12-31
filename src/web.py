@@ -173,3 +173,51 @@ def rank_public_evidence(query, results):
                evidence["release_date"] or "")
         rows.append((key, row))
     return [row for _, row in sorted(rows, key=lambda pair: pair[0], reverse=True)]
+
+
+def is_release_version_query(query):
+    """Recognize a current firmware/driver/BIOS version lookup."""
+    return all(re.search(pattern, query, re.I) for pattern in (
+        r"\b(?:latest|newest|current)\b",
+        r"\bversion\b",
+        r"\b(?:firmware|drivers?|bios)\b",
+    ))
+
+
+def newest_release_candidate(results):
+    """Return the newest dated, exact-model publisher result, if available."""
+    eligible = [item for item in results
+                if all(item.get("release_evidence", {}).get(key) for key in
+                       ("publisher_domain", "exact_product_mentioned", "version", "release_date"))]
+    return max(eligible, key=lambda item: (item["release_evidence"]["release_date"],
+                                          item.get("evidence_origin") == "publisher_page"), default=None)
+
+
+def release_needs_fresher_search(results, today=None):
+    """A year-old candidate is a reason to search again, not proof it is obsolete."""
+    today = today or date.today()
+    candidate = newest_release_candidate(results)
+    if not candidate:
+        return True
+    published = date.fromisoformat(candidate["release_evidence"]["release_date"])
+    return (today - published).days > 365
+
+
+def release_lookup_answer(results):
+    """Report only the verified metadata; search results cannot prove global latest."""
+    candidate = newest_release_candidate(results)
+    if not candidate:
+        return ("I found public release information, but could not identify a dated version "
+                "for the exact product from its publisher. Check the official driver listing "
+                "for your exact model and operating system; I cannot confirm the latest version.")
+    evidence = candidate["release_evidence"]
+    origin = ("publisher page" if candidate.get("evidence_origin") == "publisher_page"
+              else "publisher search excerpt")
+    return (
+        f"The newest version I found in the retrieved {origin} evidence is "
+        f"**{evidence['version']}**, dated **{evidence['release_date']}**.\n\n"
+        f"Source: {candidate['url']}\n\n"
+        "This establishes a candidate release, not that it is the latest overall or compatible "
+        "with your exact dock variant and operating system. Check the publisher's current "
+        "driver listing before installing."
+    )

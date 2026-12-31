@@ -131,3 +131,45 @@ def test_current_release_uses_remaining_budget_for_top_publisher_page(monkeypatc
     assert calls[-1] == ("fetch_page", {"url": newer["url"]})
     assert json.loads(messages[-1]["content"])["results"][0]["evidence_origin"] == "publisher_page"
     assert state["web_used"] and not state["external_unavailable"]
+
+
+def test_stale_release_retries_search_then_reports_only_candidate(monkeypatch):
+    from src.observability import RequestTrace
+    from src.routing import ToolBudget
+    from src.web import release_lookup_answer
+
+    old = {"title": "Dell WD19 firmware", "url": "https://dell.com/support/old",
+           "content": "Version: 01.00.25 Release Date: 5 July 2022"}
+    newer = {"title": "Dell WD19 firmware", "url": "https://dell.com/support/new",
+             "content": "Version: 01.01.11.01 Release Date: 19 Apr 2026"}
+    calls = []
+
+    def execute(name, arguments, *args, **kwargs):
+        calls.append((name, arguments))
+        assert name == "web_search"
+        return {"results": [old] if len(calls) == 1 else [newer]}
+
+    monkeypatch.setattr(agent, "execute_tool", execute)
+    budget = ToolBudget(3)
+    budget.consume("search_docs")
+    state = {}
+    agent._maybe_append_web_fallback("What is the latest Dell WD19 firmware version?",
+                                    [], None, [], budget, RequestTrace(), None, state)
+    assert budget.calls == ["search_docs", "web_search", "web_search"]
+    assert "release date" in calls[-1][1]["query"]
+    result = release_lookup_answer(state["public_results"])
+    assert "01.01.11.01" in result
+    assert "not that it is the latest overall" in result
+    assert newer["url"] in result
+    assert "01.00.25" not in result
+
+
+def test_release_lookup_with_only_old_evidence_never_claims_latest():
+    rows = rank_public_evidence("latest Dell WD19 firmware version", [
+        {"title": "Dell WD19", "url": "https://dell.com/support/old",
+         "content": "Version: 01.00.25 Release date: 5 July 2022"}])
+    from src.web import release_lookup_answer
+    answer = release_lookup_answer(rows)
+    assert "01.00.25" in answer
+    assert "2022-07-05" in answer
+    assert "not that it is the latest overall" in answer
