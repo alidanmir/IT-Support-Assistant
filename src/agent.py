@@ -61,8 +61,12 @@ Do not invent policies, links, procedures, timelines, or approvals.
 Similarity is a retrieval score, not proof that the answer exists.
 Answer the user's actual question in concise prose or actionable numbered steps.
 Do not reproduce whole document pages, governance boilerplate, or unrelated cases.
-Cite specific supporting policy pages inline and include exact retrieved URLs for
-external technical claims. Explain what is generic versus device-specific.
+Cite specific supporting policy pages individually (IT-001, page 2), not page ranges,
+and include exact retrieved URLs for external technical claims. Explain what is
+generic versus device-specific. For company equipment, recommend checking vendor
+driver/firmware guidance and contacting IT before installing unauthorized firmware;
+never advise bypassing IT approval, and do not claim a particular power supply or
+firmware version is required without supporting publisher evidence.
 If public research failed, state that limitation and provide only supported internal
 checks; never imply vendor guidance was verified.
 
@@ -360,7 +364,7 @@ def support_chat(
                 return _offline_support(question, history, client, policies, owner_session_id=owner_session_id,
                                         messages=messages[:-1], state=corrective_state, trace=trace)
             if message.content and message.content.strip():
-                return message.content
+                return _apply_retrieved_policy_guard(question, message.content, corrective_state)
             trace.generation_degraded = True
             return _offline_support(question, history, client, policies, owner_session_id=owner_session_id,
                                     messages=messages[:-1], state=corrective_state, trace=trace)
@@ -447,6 +451,19 @@ def support_chat(
         "I could not complete the request because "
         "too many tool actions were required."
     )
+
+def _apply_retrieved_policy_guard(question, answer, state):
+    """Keep the retrieved equipment safety constraint explicit in technical answers."""
+    if not state.get("prefetched") or not re.search(r"\b(dock|docking|wd19|monitor)\b", question, re.I):
+        return answer
+    for item in state.get("local_results", []):
+        if (item.get("policy_id") == "IT-001" and item.get("page_number") == 2
+                and "unauthorized firmware" in str(item.get("text", "")).lower()):
+            if "unauthorized firmware" not in answer.lower():
+                return answer + "\n\n**Company policy:** Do not install unauthorized firmware or bypass security controls (IT-001, page 2). Contact IT to confirm approved updates."
+            break
+    return answer
+
 
 def _offline_support(question, history, client, policies, owner_session_id=None, *,
                      messages=None, state=None, trace=None):
@@ -653,8 +670,19 @@ def _run_corrective_prefetch(question, messages, client, policies, budget, trace
     _append_tool_exchange(messages, "search_docs", {"query": question}, local_result)
     trace.record_tool("search_docs", (time.perf_counter() - started) * 1000, status=_tool_status(local_result), execution=local.get("_execution", {}).get("mode") if isinstance(local, dict) else None)
     trace.record_decision(grade, "local_first")
-    if results and grade.get("needs_full_document") and len(results) < 3 and len(budget.calls) < budget.maximum - 1:
-        document_id = results[0].get("document_id")
+    # The semantic top-k can rank generic synthetic docs above the controlling
+    # policy. Fetch the applicable PDF when its relevant page is missing, while
+    # leaving one tool call for corrective web research.
+    policy_target = None
+    if re.search(r"\b(dock|docking|wd19|monitor)\b", question, re.I):
+        policy_target = ("IT-001", 2)
+    elif re.search(r"\bvpn\b", question, re.I):
+        policy_target = ("IT-003", 3)
+    policy_missing = (bool(policies) and policy_target and
+                      not any(item.get("policy_id") == policy_target[0] and item.get("page_number") == policy_target[1]
+                              for item in results))
+    if (policy_missing or (results and grade.get("needs_full_document") and len(results) < 3)) and len(budget.calls) < budget.maximum - 1:
+        document_id = policy_target[0] if policy_missing else results[0].get("document_id")
         if document_id:
             budget.consume("read_document")
             try:
@@ -663,6 +691,11 @@ def _run_corrective_prefetch(question, messages, client, policies, budget, trace
                 trace.record_error(exc, "read_document")
                 full = {"error": "Document retrieval unavailable."}
             _append_tool_exchange(messages, "read_document", {"document_id": document_id}, full)
+            if isinstance(full, dict) and full.get("pages"):
+                state["local_results"] = results + [
+                    {"policy_id": full.get("policy_id"), "page_number": page.get("page_number"), "text": page.get("content", "")}
+                    for page in full["pages"]
+                ]
             trace.record_tool("read_document", 0, status=_tool_status(full), execution=full.get("_execution", {}).get("mode") if isinstance(full, dict) else None)
     if should_use_web(grade, bool(results)):
         _maybe_append_web_fallback(question, messages, client, policies, budget, trace, owner_session_id, state)

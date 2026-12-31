@@ -81,7 +81,7 @@ def test_prefetch_synthesizes_once_with_valid_tool_pairs_and_real_pdf_pages(monk
     calls = _fake_tools(monkeypatch, policy_pages)
     history = []
     trace = RequestTrace()
-    answer = f"Try approved cable checks (IT-001, page 2). Review vendor guidance: {URL}"
+    answer = f"Try approved cable checks; do not install unauthorized firmware (IT-001, page 2). Review vendor guidance: {URL}"
 
     def create(**kwargs):
         messages = kwargs["messages"]
@@ -249,3 +249,41 @@ def test_fresh_unrelated_policy_cannot_mask_stale_vendor_evidence():
     ], now=datetime(2026, 12, 31, tzinfo=UTC))
     assert grade["relevance"] == grade["completeness"] == 1.0
     assert grade["freshness"] < .65 and grade["needs_web"]
+
+
+def test_plural_policy_citations_intersect_only_retrieved_pages(policy_pages):
+    retrieved = [page for page in policy_pages if page["page_number"] in (2, 4)]
+    history = [{"role": "tool", "content": json.dumps({"source_id": "IT-001", "results": retrieved})}]
+    _, _, citations, *_ = get_latest_tool_data(history, "Follow IT-001, pages 2-4.")
+    assert {item["page_number"] for item in citations} == {2, 4}
+
+
+def test_equipment_firmware_guard_is_grounded_in_actual_retrieved_pdf(monkeypatch, policy_pages):
+    _fake_tools(monkeypatch, policy_pages)
+    answer = agent.support_chat(QUESTION, [], _client(lambda **_: _success("Check the vendor driver guidance.")), [])
+    assert "Do not install unauthorized firmware" in answer
+    assert "IT-001, page 2" in answer
+
+
+def test_vendor_search_limits_results_to_real_official_domains(monkeypatch):
+    import sys
+
+    import src.web as web
+
+    calls = []
+    def search(**kwargs):
+        calls.append(kwargs)
+        return {"results": [
+            {"url": "https://support.microsoft.com/en-us/windows", "title": "Microsoft support", "content": "Display guidance."},
+            {"url": "https://dell.com/support", "title": "Dell", "content": "Dock guidance."},
+            {"url": "https://dell.com.example.org/fake", "title": "Bogus", "content": "Not official."},
+            {"url": "https://youtube.com/video", "title": "Video", "content": "Not official."},
+        ]}
+    monkeypatch.setenv("TAVILY_API_KEY", "synthetic-test-key")
+    monkeypatch.setattr(web, "_safe_url", lambda _: True)
+    monkeypatch.setattr(web, "_search_times", __import__("collections").deque())
+    monkeypatch.setitem(sys.modules, "tavily", SimpleNamespace(TavilyClient=lambda **_: SimpleNamespace(search=search)))
+    result = web.web_search(QUESTION)
+    assert calls[0]["include_domains"] == ["dell.com", "microsoft.com"]
+    assert {item["url"] for item in result["results"]} == {
+        "https://support.microsoft.com/en-us/windows", "https://dell.com/support"}

@@ -1,6 +1,7 @@
 """Web MCP-compatible tools with SSRF and extraction protections."""
 import ipaddress
 import os
+import re
 import socket
 import threading
 import time
@@ -38,6 +39,26 @@ def _safe_url(url):
     parsed = urlparse(url)
     return validate_public_url(url) and bool(parsed.hostname) and _safe_resolve(parsed.hostname)
 
+def official_domains(query: str):
+    """Recognized vendor/platform questions use publisher-controlled domains."""
+    vendors = (
+        (r"\b(?:dell|wd19[a-z]*)\b", "dell.com"),
+        (r"\b(?:windows|microsoft)\b", "microsoft.com"),
+        (r"\b(?:lenovo|thinkpad)\b", "lenovo.com"),
+        (r"\b(?:hp|elitebook|probook)\b", "hp.com"),
+        (r"\b(?:apple|macos|macbook)\b", "apple.com"),
+    )
+    return [domain for pattern, domain in vendors if re.search(pattern, query, re.I)]
+
+
+def _matches_domain(url, domains):
+    try:
+        hostname = (urlparse(url).hostname or "").lower().rstrip(".")
+        return any(hostname == domain or hostname.endswith("." + domain) for domain in domains)
+    except ValueError:
+        return False
+
+
 def web_search(query: str, max_results: int = 5):
     safe, reason = sanitize_external_query(query)
     if not safe:
@@ -55,14 +76,17 @@ def web_search(query: str, max_results: int = 5):
         _search_times.append(now)
     try:
         from tavily import TavilyClient
+        domains = official_domains(safe)
+        options = {"include_domains": domains} if domains else {}
         result = TavilyClient(api_key=key).search(
             query=safe,
             max_results=min(max_results, int(os.getenv("DEMO_TAVILY_MAX_RESULTS", "3"))),
+            **options,
         )
         results = []
         for item in result.get("results", []):
             url = item.get("url")
-            if not url or not _safe_url(url):
+            if not url or not _safe_url(url) or (domains and not _matches_domain(url, domains)):
                 continue
             results.append({
                 "title": item.get("title") or url,
@@ -70,7 +94,8 @@ def web_search(query: str, max_results: int = 5):
                 "content": item.get("content") or "",
                 "source_type": "external",
             })
-        return {"query": safe, "results": results, "source_type": "external"}
+        return {"query": safe, "results": results, "source_type": "external",
+                **({"unavailable": True, "reason": "No matching public evidence"} if not results else {})}
     except Exception as exc:
         return {"unavailable": True, "reason": type(exc).__name__, "results": []}
 
