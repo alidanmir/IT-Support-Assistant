@@ -1,6 +1,6 @@
 import json
 
-from scripts.calibrate_routing import calibrate, _load
+from scripts.calibrate_routing import _load, calibrate
 
 
 def test_calibration_prefers_recall_then_f1_and_limits_web_calls():
