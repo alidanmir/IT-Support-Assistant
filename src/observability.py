@@ -21,7 +21,7 @@ def _safe_metadata(value):
     if isinstance(value, (list, tuple)):
         return [_safe_metadata(item) for item in value[:20]]
     if isinstance(value, dict):
-        allowed = {"route", "intent", "tool", "model", "status", "source_id", "count", "mode", "error_type",
+        allowed = {"route", "tool", "model", "status", "source_id", "count", "mode", "error_type",
                    "request_id", "latency_ms", "span_count", "error_count", "estimated_cost_usd",
                    "prompt_tokens", "completion_tokens", "total_tokens", "relevance", "completeness",
                    "freshness", "needs_web", "needs_full_document", "has_local_results", "web_used",
