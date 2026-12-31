@@ -39,13 +39,14 @@ keys or session secrets in Vercel.
 
 - The chat interface appears without an access-code screen.
 - The frontend requests a signed anonymous session; chat requests include its bearer token.
-- Health works without a token, while `/chat` returns `401` without one.
-- Ask a policy question and verify a policy source is shown.
+- Health works without a token, while `/chat` and `/chat/stream` return `401` without one.
+- Ask a policy question and verify text appears incrementally, followed by the finalized policy source.
+- Check the browser network panel: `POST /chat/stream` should have content type `application/x-ndjson` and successive delta frames. Confirm the stream is not buffered by the hosting proxy.
 - Ask `What is the latest official Dell WD19 firmware guidance?`; verify the
   backend searches local evidence, automatically performs safe public fallback
   when local evidence is insufficient, and returns clickable external sources
   without asking for permission.
-- Use `+ New conversation`; verify the anonymous session ID stays the same,
+- While an answer is streaming, use `+ New conversation`; verify no stale text or sources appear and the anonymous session ID stays the same,
   the backend history is cleared, and usage counters are unchanged.
 - Create a synthetic ticket only after explicit confirmation, then look it up
   in the same session.

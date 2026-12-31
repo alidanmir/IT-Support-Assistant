@@ -203,3 +203,22 @@ a.source-card:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
   .chat-form { gap: 7px; }
   .chat-form button { padding: 0 16px; }
 }
+
+
+.streaming-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 15px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.65;
+  animation: streaming-blink 1s steps(2, start) infinite;
+}
+
+@keyframes streaming-blink {
+  50% { opacity: 0.15; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streaming-cursor { animation: none; }
+}

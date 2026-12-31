@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 import threading
@@ -7,7 +8,7 @@ from collections import defaultdict, deque
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from openai import OpenAI
 from pydantic import BaseModel, Field
@@ -22,6 +23,7 @@ from src.demo_auth import (
 from src.demo_limits import DemoLimitExceeded, InMemoryBudget, estimate_tokens
 from src.observability import RequestTrace
 from src.retrieval import build_policy_index, get_embedding_status, ingest_documents
+from src.streaming import StreamCancelled
 
 load_dotenv()
 
@@ -67,7 +69,7 @@ app.add_middleware(
 @app.middleware("http")
 async def request_safety_guard(request: Request, call_next):
     """Best-effort per-instance abuse and request-size protection."""
-    if request.url.path == "/chat":
+    if request.url.path in {"/chat", "/chat/stream"}:
         content_length = request.headers.get("content-length")
         if content_length and content_length.isdigit() and int(content_length) > MAX_BODY_BYTES:
             return JSONResponse({"detail": "Request body is too large."}, status_code=413)
@@ -264,9 +266,7 @@ def reset_conversation(credentials: HTTPAuthorizationCredentials | None = Depend
     return {"session_id": session_id, "reset": True}
 
 
-@app.post("/chat", response_model=ChatResponse)
-def chat(request: ChatRequest, http_request: Request,
-         credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
+def _prepare_chat(request, http_request, credentials):
     session_id = _session_from_credentials(credentials)
     if request.session_id and request.session_id != session_id:
         raise HTTPException(status_code=403, detail="Session does not own this conversation.")
@@ -286,17 +286,15 @@ def chat(request: ChatRequest, http_request: Request,
         )
     except DemoLimitExceeded as exc:
         raise HTTPException(status_code=429, detail=str(exc)) from None
+    return session_id, bounded_history, generation
+
+
+def _run_chat(request, prepared, *, stream_event=None, cancelled=lambda: False):
+    session_id, history, generation = prepared
     try:
         trace = RequestTrace()
-
-        with session_locks[session_id]:
-            if session_id not in sessions:
-                if len(sessions) >= 1000:
-                    sessions.pop(next(iter(sessions)))
-                sessions[session_id] = []
-            history = _history_for_model(sessions[session_id])
-            generation = session_generations[session_id]
-
+        if cancelled():
+            raise StreamCancelled()
         history_start = len(history)
 
         response = support_chat(
@@ -308,11 +306,16 @@ def chat(request: ChatRequest, http_request: Request,
             max_output_tokens=MAX_OUTPUT_TOKENS,
             owner_session_id=session_id,
             trace=trace,
+            **({"stream_event": stream_event, "cancelled": cancelled} if stream_event else {}),
         )
 
         with session_locks[session_id]:
+            if cancelled():
+                raise StreamCancelled()
             if generation != session_generations[session_id]:
                 raise HTTPException(status_code=409, detail="Conversation was reset while the request was in flight.")
+            if session_id not in sessions and len(sessions) >= 1000:
+                sessions.pop(next(iter(sessions)))
             sessions[session_id] = _history_for_model(history)
         current_turn = history[history_start:]
         source_id, ticket, sources, activity, embedding_mode, degraded = get_latest_tool_data(current_turn)
@@ -334,3 +337,64 @@ def chat(request: ChatRequest, http_request: Request,
         )
     finally:
         budget.release()
+
+
+@app.post("/chat", response_model=ChatResponse)
+def chat(request: ChatRequest, http_request: Request,
+         credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
+    return _run_chat(request, _prepare_chat(request, http_request, credentials))
+
+
+@app.post("/chat/stream")
+async def chat_stream(request: ChatRequest, http_request: Request,
+                      credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
+    # Authentication, size and quota checks occur before response headers.
+    prepared = _prepare_chat(request, http_request, credentials)
+    loop = asyncio.get_running_loop()
+    events = asyncio.Queue()
+    disconnected = threading.Event()
+
+    def cancelled():
+        return disconnected.is_set() or session_generations[prepared[0]] != prepared[2]
+
+    def emit(event):
+        if not disconnected.is_set():
+            try:
+                loop.call_soon_threadsafe(events.put_nowait, event)
+            except RuntimeError:
+                disconnected.set()
+
+    def worker():
+        try:
+            result = _run_chat(request, prepared, stream_event=emit, cancelled=cancelled)
+            emit({"type": "final", "data": result.model_dump(mode="json")})
+        except StreamCancelled:
+            emit({"type": "error", "message": "Conversation was reset or interrupted."})
+        except HTTPException as exc:
+            emit({"type": "error", "message": str(exc.detail)})
+        except Exception:
+            emit({"type": "error", "message": "The response was interrupted. Please try again."})
+
+    async def body():
+        try:
+            yield '{"type":"status"}\n'
+            while True:
+                try:
+                    event = await asyncio.wait_for(events.get(), timeout=10)
+                except TimeoutError:
+                    event = {"type": "status"}
+                yield json.dumps(event, ensure_ascii=False) + "\n"
+                if event["type"] in {"final", "error"}:
+                    break
+        finally:
+            disconnected.set()
+
+    # Start immediately so a disconnect before body iteration cannot leak a budget slot.
+    try:
+        threading.Thread(target=worker, daemon=True).start()
+    except Exception:
+        budget.release()
+        raise
+    return StreamingResponse(body(), media_type="application/x-ndjson",
+                             headers={"Cache-Control": "no-cache, no-transform",
+                                      "X-Accel-Buffering": "no"})

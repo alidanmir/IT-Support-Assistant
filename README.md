@@ -30,6 +30,7 @@ The hosted demo starts a signed, expiring anonymous session automatically. No pr
 - Automatic query rewriting and privacy sanitization before public research.
 - Conditional Tavily research through the Web MCP server, with internal policy precedence and graceful abstention when public evidence is unavailable.
 - Six MCP tools across Knowledge, Web and Ticket server surfaces.
+- Native OpenAI response streaming with incremental Markdown rendering and finalized, validated source cards.
 - Source-grounded answers with validated, deduplicated internal and external citations.
 - Human-in-the-loop docking ticket creation with explicit confirmation, deduplication and authenticated ownership.
 - Signed anonymous sessions, conversation reset, history bounds, request limits, token budgets and SSRF/public URL protections.
@@ -52,7 +53,7 @@ flowchart LR
     W --> P[Validated public pages]
     T --> J[(Local JSON tickets)]
     F --> L[LangSmith<br/>metadata-only traces]
-    F -->|structured response| R
+    F -->|NDJSON text deltas + final metadata| R
 ~~~
 
 The application uses one orchestrated agent. It does not use LangGraph, additional agents, a hosted database or paid infrastructure.
@@ -77,6 +78,13 @@ flowchart TD
 ~~~
 
 Ticket creation is separate: collect device and issue details, request explicit confirmation immediately before creation, then create a ticket owned by the signed anonymous session.
+
+### Streaming responses
+
+The frontend sends an authenticated POST to `/chat/stream` and reads newline-delimited JSON (NDJSON). The existing `/chat` JSON endpoint remains available. OpenAI text deltas are displayed as they arrive; the final event supplies the authoritative answer, validated sources, ticket metadata and request ID. Tool argument fragments are never shown, and a provisional draft is cleared if a tool call follows. Ticket-related conversations and unavailable public evidence are buffered until finalized so provisional action claims or unverified guidance are not displayed. No additional model call is required for streaming.
+
+Resetting a conversation aborts the client stream and prevents stale history from being saved. An already-running provider/tool call may finish before cancellation is detected; concurrency reservations remain held until that worker exits.
+
 
 ## MCP tools
 

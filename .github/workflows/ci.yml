@@ -36,7 +36,7 @@ jobs:
           cache: npm
           cache-dependency-path: front/package-lock.json
       - run: npm ci
-      - run: node --experimental-strip-types --test tests/sources.test.mjs
+      - run: node --experimental-strip-types --test tests/*.test.mjs
       - run: npm run lint
       - run: npx tsc -b --pretty false
       - run: npm run build
