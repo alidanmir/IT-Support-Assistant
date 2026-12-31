@@ -1,0 +1,93 @@
+"""Bound model context without deleting current-turn provenance or tool call pairs."""
+import json
+
+from src.demo_limits import DemoLimitExceeded, estimate_tokens, truncate_tokens
+
+
+def prompt_tokens(messages, tools):
+    # Count serialized messages and tool definitions, with protocol headroom.
+    return estimate_tokens(json.dumps({"messages": messages, "tools": tools}, ensure_ascii=False)) + 128
+
+
+def _turns(history):
+    turns = []
+    for message in history:
+        if message.get("role") == "user":
+            turns.append([])
+        if turns and message.get("role") in {"user", "assistant"} and not message.get("tool_calls"):
+            if isinstance(message.get("content"), str) and message["content"]:
+                turns[-1].append({"role": message["role"], "content": message["content"]})
+    return turns
+
+
+def trim_history(history, *, token_limit, max_messages=40):
+    """Choose the newest whole conversational turns; old retrieval is not replayed."""
+    kept = []
+    available = max(0, token_limit)
+    for turn in reversed(_turns(history)):
+        cost = estimate_tokens(json.dumps(turn, ensure_ascii=False)) + 8
+        if len(turn) + len(kept) > max_messages or cost > available:
+            break
+        kept = turn + kept
+        available -= cost
+    return kept
+
+
+def _compact_evidence(value, maximum):
+    if isinstance(value, dict):
+        return {
+            key: truncate_tokens(item, maximum)
+            if key in {"content", "text", "snippet", "body", "page_content", "description"}
+            and isinstance(item, str)
+            else _compact_evidence(item, maximum)
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [_compact_evidence(item, maximum) for item in value]
+    return value
+
+
+def fit_model_prompt(messages, history_count, *, max_input_tokens, tools):
+    """Retain current user/tool exchanges; shrink only a model-facing evidence copy."""
+    system = messages[:1]
+    previous = messages[1:1 + history_count]
+    current = messages[1 + history_count:]
+    fixed = system + current
+    for maximum in (None, 600, 300, 120, 40):
+        if maximum is not None:
+            fixed = []
+            for message in system + current:
+                if message.get("role") != "tool":
+                    fixed.append(message)
+                    continue
+                try:
+                    result = json.loads(message["content"])
+                    content = json.dumps(_compact_evidence(result, maximum), ensure_ascii=False)
+                except (TypeError, ValueError, KeyError):
+                    content = truncate_tokens(str(message.get("content", "")), maximum)
+                fixed.append({**message, "content": content})
+        fixed_cost = prompt_tokens(fixed, tools)
+        if fixed_cost > max_input_tokens:
+            continue
+        prior = trim_history(previous, token_limit=max_input_tokens - fixed_cost)
+        fitted = fixed[:1] + prior + fixed[1:]
+        while prompt_tokens(fitted, tools) > max_input_tokens and prior:
+            # Drop the oldest complete turn, never an orphaned tool message.
+            prior = prior[1:]
+            while prior and prior[0]["role"] != "user":
+                prior = prior[1:]
+            fitted = fixed[:1] + prior + fixed[1:]
+        if prompt_tokens(fitted, tools) <= max_input_tokens:
+            return fitted
+    raise DemoLimitExceeded("The current evidence is too large. Please ask a narrower question.")
+
+
+def stored_turn(question, answer, ticket):
+    """Keep human-facing memory and actual ticket identity, not retrieval payloads."""
+    if ticket and ticket.get("ticket_id"):
+        fact = {key: ticket[key] for key in (
+            "ticket_id", "status", "laptop_model", "docking_station_model",
+            "issue_description", "troubleshooting_steps",
+        ) if key in ticket}
+        answer += "\n\nTicket record: " + json.dumps(fact, ensure_ascii=False)
+    return [{"role": "user", "content": question}, {"role": "assistant", "content": answer}]

@@ -115,7 +115,7 @@ def test_cancel_and_truncation_close_provider_stream():
 def api(monkeypatch):
     monkeypatch.setattr(backend, "budget", InMemoryBudget(
         session_requests=5, client_requests=5, application_requests=10,
-        input_tokens=1200, cumulative_tokens=20000, concurrent_requests=1,
+        input_tokens=8000, cumulative_tokens=250000, concurrent_requests=1,
     ))
     backend.auth._attempts.clear()
     backend.request_windows.clear()
@@ -132,8 +132,10 @@ def test_stream_route_uses_agent_and_retains_final_sources_and_history(api, monk
     })
     monkeypatch.setattr(backend, "client", fake_client(
         FakeStream([chunk(calls=[tool_part("call_1", "search_it_policy", '{"query":"dock"}')]),
-                    chunk(finish="tool_calls")]),
-        FakeStream([chunk("IT approval "), chunk("required."), chunk(finish="stop")]),
+                    chunk(finish="tool_calls"),
+                    chunk(usage=SimpleNamespace(total_tokens=90, prompt_tokens=80, completion_tokens=10))]),
+        FakeStream([chunk("IT approval "), chunk("required."), chunk(finish="stop"),
+                    chunk(usage=SimpleNamespace(total_tokens=110, prompt_tokens=100, completion_tokens=10))]),
     ))
     response = http.post("/chat/stream", headers=headers, json={"question": "May I buy a dock?"})
     assert response.status_code == 200
@@ -147,6 +149,8 @@ def test_stream_route_uses_agent_and_retains_final_sources_and_history(api, monk
     assert final["sources"]
     assert final["request_id"]
     assert backend.sessions[session_id][-1]["content"] == final["response"]
+    assert backend.budget._tokens[session_id] == 200
+    assert backend.budget._reserved[session_id] == 0
     assert backend.budget._active == 0
 
 
@@ -156,12 +160,12 @@ def test_stream_route_preserves_auth_and_budget_checks(api, monkeypatch):
     assert http.post("/chat/stream", headers=headers,
                      json={"question": "hello", "session_id": "another"}).status_code == 403
     monkeypatch.setattr(backend, "client", object())
-    backend.budget.reserve("other", "other", 1)
+    reservation = backend.budget.reserve("other", "other", 1)
     try:
         assert http.post("/chat/stream", headers=headers,
                          json={"question": "hello"}).status_code == 429
     finally:
-        backend.budget.release()
+        reservation.finish()
 
 
 def test_reset_during_stream_does_not_commit_partial_history(api, monkeypatch):

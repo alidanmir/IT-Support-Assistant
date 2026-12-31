@@ -33,12 +33,14 @@ services:
         value: "60"
       - key: DEMO_MAX_APPLICATION_REQUESTS
         value: "500"
+      - key: DEMO_TOKEN_LIMITS_CONFIG_VERSION
+        value: "2"
       - key: DEMO_MAX_INPUT_TOKENS
-        value: "1200"
+        value: "8000"
       - key: DEMO_MAX_OUTPUT_TOKENS
-        value: "800"
+        value: "2000"
       - key: DEMO_MAX_CUMULATIVE_TOKENS
-        value: "20000"
+        value: "250000"
       - key: DEMO_MAX_CONCURRENT_REQUESTS
         value: "4"
       - key: DEMO_MAX_TOOL_CALLS

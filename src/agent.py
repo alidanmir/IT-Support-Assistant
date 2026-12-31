@@ -10,6 +10,8 @@ import re
 import time
 import uuid
 
+from src.context import fit_model_prompt, prompt_tokens
+from src.demo_limits import DemoLimitExceeded
 from src.mcp_runtime import call_tool_sync
 from src.observability import RequestTrace
 from src.retrieval import read_document, search_docs, search_it_policy
@@ -170,6 +172,8 @@ def support_chat(
     max_output_tokens=None,
     stream_event=None,
     cancelled=lambda: False,
+    max_input_tokens=None,
+    usage_reservation=None,
 ):
     """
     Process one user message through the AI agent.
@@ -204,6 +208,7 @@ def support_chat(
 
     trace = trace or RequestTrace()
     knowledge_budget = ToolBudget(3)
+    history_count = len(history)
     messages = [
         {
             "role": "system",
@@ -241,24 +246,41 @@ def support_chat(
         # assistant_tools is the list of tools the model can choose from.
         try:
             with trace.span("response_generation", "llm", {"model": "gpt-4.1-mini"}):
+                model_messages = (
+                    fit_model_prompt(messages, history_count, max_input_tokens=max_input_tokens,
+                                     tools=assistant_tools)
+                    if max_input_tokens is not None else messages
+                )
                 request_args = {
-                    "model": "gpt-4.1-mini", "messages": messages,
+                    "model": "gpt-4.1-mini", "messages": model_messages,
                     "tools": assistant_tools, "parallel_tool_calls": False,
                 }
                 if max_output_tokens is not None:
                     request_args["max_tokens"] = max_output_tokens
-                if stream_event is None:
-                    response = client.chat.completions.create(**request_args)
-                    message = response.choices[0].message
-                    usage = getattr(response, "usage", None)
-                else:
-                    message, usage = collect_completion(
-                        client, request_args, stream_event, cancelled,
-                        show_draft=not ticket_context and not corrective_state["external_unavailable"],
-                    )
-            trace.record_usage(usage, "gpt-4.1-mini")
+                usage = None
+                if usage_reservation is not None:
+                    usage_reservation.begin_call(prompt_tokens(model_messages, assistant_tools),
+                                                 max_output_tokens)
+                try:
+                    if stream_event is None:
+                        response = client.chat.completions.create(**request_args)
+                        usage = getattr(response, "usage", None)
+                        message = response.choices[0].message
+                    else:
+                        message, usage = collect_completion(
+                            client, request_args, stream_event, cancelled,
+                            show_draft=not ticket_context and not corrective_state["external_unavailable"],
+                        )
+                finally:
+                    if usage_reservation is not None:
+                        usage_reservation.settle_call(usage)
+                    trace.record_usage(usage, "gpt-4.1-mini")
         except StreamCancelled:
             raise
+        except DemoLimitExceeded as exc:
+            # Preserve any tools already completed (including a confirmed ticket).
+            history[:] = messages[1:]
+            return str(exc)
         except Exception as exc:
             trace.record_error(exc, "response_generation")
             if _is_provider_quota_error(exc):
@@ -278,7 +300,7 @@ def support_chat(
         if not message.tool_calls:
 
             # Save the updated history without the system prompt.
-            history[:] = _compact_history(messages[1:])
+            history[:] = messages[1:]
 
             # Return the final text response.
             if corrective_state["external_unavailable"]:
@@ -355,7 +377,7 @@ def support_chat(
 
     # Stop if the model reaches the tool-use limit.
 
-    history[:] = _compact_history(messages[1:])
+    history[:] = messages[1:]
 
     if corrective_state["external_unavailable"]:
         return _external_abstention(question)
@@ -494,23 +516,6 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
     state["web_used"] = True
     state["external_unavailable"] = not bool(result.get("results"))
     trace.record_decision({"web_used": True, "web_status": _tool_status(result)}, "web_fallback")
-
-
-def _compact_history(history, max_tool_chars=4500):
-    compacted = []
-    for message in history:
-        item = dict(message)
-        if item.get("role") == "tool":
-            try:
-                result = json.loads(item.get("content", "{}"))
-                for result_item in result.get("results", []) if isinstance(result, dict) else []:
-                    if isinstance(result_item, dict) and isinstance(result_item.get("content"), str):
-                        result_item["content"] = result_item["content"][:900]
-                item["content"] = json.dumps(result)[:max_tool_chars]
-            except (TypeError, json.JSONDecodeError):
-                item["content"] = str(item.get("content", ""))[:max_tool_chars]
-        compacted.append(item)
-    return compacted
 
 
 def _external_abstention(question):
