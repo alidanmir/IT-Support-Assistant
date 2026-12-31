@@ -155,6 +155,8 @@ Across the benchmark, 48 of 57 attempted web searches succeeded. Records also co
 
 A separate five-question pilot recorded 15 provider-generated responses, 6,657 provider-reported tokens, estimated generation cost of US$0.004007, average latency of 2,014.10 ms and 6 successful external evidence consumptions from 8 attempts. See [the sanitized pilot summary](data/evaluations/live_pilot_summary.md) and [quality report](data/evaluations/live_pilot_quality_report.md).
 
+A separate [offline retrieval optimization experiment](evaluation/README.md) compares fallback dense retrieval, lexical overlap, BM25 and hybrid RRF on 50 labelled questions, with a fixed 30/20 train/holdout split. It reports page-level retrieval, routing, latency and context-size metrics, not model-judged answer quality. The production retrieval defaults remain unchanged.
+
 ## Observability and LLMOps
 
 Each request receives a UUID trace. Local and optional LangSmith traces record route and routing decisions, retrieval and evidence grading spans, MCP tool execution mode and status, provider usage and estimated cost, total latency and typed errors.

@@ -11,6 +11,7 @@ from urllib.parse import urljoin, urlparse
 import httpx
 from bs4 import BeautifulSoup
 
+from .external_evidence import rank_external_evidence
 from .security import sanitize_external_query, validate_public_url
 
 _search_lock = threading.Lock()
@@ -94,6 +95,7 @@ def web_search(query: str, max_results: int = 5):
                 "content": item.get("content") or "",
                 "source_type": "external",
             })
+        results = rank_external_evidence(safe, results)
         return {"query": safe, "results": results, "source_type": "external",
                 **({"unavailable": True, "reason": "No matching public evidence"} if not results else {})}
     except Exception as exc:
