@@ -21,6 +21,7 @@ from src.routing import (
     should_use_web,
 )
 from src.security import sanitize_external_query
+from src.streaming import StreamCancelled, collect_completion
 from src.tickets import create_dock_ticket, get_ticket
 from src.tools import assistant_tools
 from src.web import fetch_page, web_search
@@ -47,6 +48,7 @@ def _is_provider_quota_error(error: Exception) -> bool:
 # Instructions the model follows
 SYSTEM_PROMPT = """
 You are an IT support assistant.
+When requesting a tool, return only the tool call, without preliminary answer text.
 
 POLICY QUESTIONS:
 For company IT policy questions, use search_it_policy.
@@ -166,6 +168,8 @@ def support_chat(
     trace=None,
     owner_session_id=None,
     max_output_tokens=None,
+    stream_event=None,
+    cancelled=lambda: False,
 ):
     """
     Process one user message through the AI agent.
@@ -212,6 +216,12 @@ def support_chat(
         }
     ]
 
+    # Ticket conversations stay buffered: never display a provisional action claim.
+    user_context = " ".join(str(item.get("content", "")) for item in messages[1:]
+                            if item.get("role") in {"user", "assistant"})
+    ticket_context = bool(re.search(r"\b(ticket|DEMO-\d+)\b", user_context, re.IGNORECASE))
+    if cancelled():
+        raise StreamCancelled()
     corrective_state = {"web_used": False, "external_unavailable": False, "grade": None}
     if requires_corrective_rag(question):
         _run_corrective_prefetch(
@@ -225,6 +235,8 @@ def support_chat(
     # A request may need more than one tool step.
 
     for _ in range(max_tool_rounds):
+        if cancelled():
+            raise StreamCancelled()
         # Send the current conversation to the model.
         # assistant_tools is the list of tools the model can choose from.
         try:
@@ -235,16 +247,23 @@ def support_chat(
                 }
                 if max_output_tokens is not None:
                     request_args["max_tokens"] = max_output_tokens
-                response = client.chat.completions.create(**request_args)
-            trace.record_usage(getattr(response, "usage", None), "gpt-4.1-mini")
+                if stream_event is None:
+                    response = client.chat.completions.create(**request_args)
+                    message = response.choices[0].message
+                    usage = getattr(response, "usage", None)
+                else:
+                    message, usage = collect_completion(
+                        client, request_args, stream_event, cancelled,
+                        show_draft=not ticket_context and not corrective_state["external_unavailable"],
+                    )
+            trace.record_usage(usage, "gpt-4.1-mini")
+        except StreamCancelled:
+            raise
         except Exception as exc:
             trace.record_error(exc, "response_generation")
             if _is_provider_quota_error(exc):
                 return PROVIDER_QUOTA_MESSAGE
             return _offline_support(question, history, client, policies, owner_session_id=owner_session_id)
-
-        message = response.choices[0].message
-
 
         # Keep the model response in the conversation history.
 
@@ -270,6 +289,10 @@ def support_chat(
 
         # Handle each tool call from the model.
         for tool_call in message.tool_calls:
+            if cancelled():
+                raise StreamCancelled()
+            if tool_call.function.name in {"create_dock_ticket", "get_ticket"}:
+                ticket_context = True
 
             # Tool arguments arrive as JSON text.
 

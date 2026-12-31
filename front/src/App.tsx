@@ -6,6 +6,7 @@ import remarkGfm from "remark-gfm";
 
 import { canonicalSourceKey, sourcePresentation, uniqueSources } from "./sources";
 import type { Source } from "./sources";
+import { readChatStream } from "./stream";
 import "./App.css";
 
 type Ticket = {
@@ -130,6 +131,8 @@ function App() {
   const [input, setInput] = useState("");
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [draft, setDraft] = useState("");
+  const chatArea = useRef<HTMLElement | null>(null);
   const [isResetting, setIsResetting] = useState(false);
   const [authToken, setAuthToken] = useState<string | null>(() => sessionStorage.getItem("demo_access_token"));
   const [authError, setAuthError] = useState("");
@@ -169,8 +172,16 @@ function App() {
     void initializeAnonymousSession();
   }, [authToken]);
 
+  useEffect(() => {
+    const area = chatArea.current;
+    if (area) area.scrollTop = area.scrollHeight;
+  }, [messages, draft, isLoading]);
+
   function clearSession(message = "") {
     activeRequest.current?.abort();
+    activeRequest.current = null;
+    setIsLoading(false);
+    setDraft("");
     sessionStorage.removeItem("demo_access_token");
     sessionStorage.removeItem("demo_session_id");
     setAuthToken(null);
@@ -182,23 +193,31 @@ function App() {
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const question = input.trim();
-    if (!question || isLoading) {
+    if (!question || isLoading || isResetting || activeRequest.current) {
       return;
     }
 
     setMessages((currentMessages) => [...currentMessages, { role: "user", content: question }]);
     setInput("");
     setIsLoading(true);
+    setDraft("");
     const controller = new AbortController();
     activeRequest.current = controller;
 
     try {
-      const response = await fetch(`${API_BASE_URL}/chat`, {
+      const options: RequestInit = {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${authToken}` },
         signal: controller.signal,
         body: JSON.stringify({ question, session_id: sessionId }),
-      });
+      };
+      let response = await fetch(`${API_BASE_URL}/chat/stream`, options);
+      // Compatibility during staggered backend/frontend deployment; never retry an
+      // accepted stream, which could duplicate a tool action or provider charge.
+      if (response.status === 404 || response.status === 405) {
+        response = await fetch(`${API_BASE_URL}/chat`, options);
+      }
+      if (activeRequest.current !== controller) return;
 
       if (!response.ok) {
         const detail = await response.json().catch(() => ({}));
@@ -215,7 +234,15 @@ function App() {
         throw new Error(detail.detail || "The server returned an error.");
       }
 
-      const data: ChatResponse = await response.json();
+      const data: ChatResponse = response.headers.get("content-type")?.includes("application/x-ndjson")
+        ? await readChatStream<ChatResponse>(response, (event) => {
+          if (activeRequest.current !== controller) return;
+          if (event.type === "delta") setDraft((current) => current + event.text);
+          if (event.type === "reset") setDraft("");
+        })
+        : await response.json();
+      if (activeRequest.current !== controller) return;
+      setDraft("");
       setSessionId(data.session_id);
       setMessages((currentMessages) => [...currentMessages, {
         role: "assistant",
@@ -225,7 +252,7 @@ function App() {
         sources: data.sources || [],
       }]);
     } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") {
+      if (activeRequest.current !== controller || (error instanceof DOMException && error.name === "AbortError")) {
         return;
       }
       setMessages((currentMessages) => [...currentMessages, {
@@ -235,6 +262,7 @@ function App() {
     } finally {
       if (activeRequest.current === controller) {
         activeRequest.current = null;
+        setDraft("");
         setIsLoading(false);
       }
     }
@@ -244,6 +272,7 @@ function App() {
     activeRequest.current?.abort();
     activeRequest.current = null;
     setIsLoading(false);
+    setDraft("");
     setIsResetting(true);
     try {
       const response = await fetch(`${API_BASE_URL}/conversation/reset`, {
@@ -326,7 +355,7 @@ function App() {
           </div>
         </header>
 
-        <section className="chat-area">
+        <section className="chat-area" ref={chatArea}>
           {messages.length === 0 ? (
             <div className="welcome">
               <div className="welcome-icon" aria-hidden="true">✦</div>
@@ -372,7 +401,14 @@ function App() {
                   <div className="message-avatar">IT</div>
                   <div className="message-content">
                     <span className="message-name">IT Support Assistant</span>
-                    <div className="message-bubble loading" role="status" aria-live="polite"><span className="loading-dot" /><span>Processing your request…</span></div>
+                    {draft ? (
+                      <div className="message-bubble streaming-response" aria-busy="true">
+                        <MarkdownResponse content={draft} />
+                        <span className="streaming-cursor" aria-hidden="true" />
+                      </div>
+                    ) : (
+                      <div className="message-bubble loading" role="status" aria-live="polite"><span className="loading-dot" /><span>Processing your request…</span></div>
+                    )}
                   </div>
                 </div>
               )}
@@ -382,8 +418,8 @@ function App() {
 
         <div className="input-container">
           <form className="chat-form" onSubmit={sendMessage}>
-            <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask an IT support question…" disabled={isLoading || !authToken} />
-            <button type="submit" disabled={isLoading || !input.trim()}>Send</button>
+            <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask an IT support question…" disabled={isLoading || isResetting || !authToken} />
+            <button type="submit" disabled={isLoading || isResetting || !input.trim()}>Send</button>
           </form>
           <p className="disclaimer">Demo assistant · Tickets are stored locally and are not sent to a real IT department.</p>
         </div>
@@ -393,3 +429,4 @@ function App() {
 }
 
 export default App;
+
