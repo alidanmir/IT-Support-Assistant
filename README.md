@@ -209,3 +209,22 @@ front/src/App.tsx            React chat experience and citation cards
 front/src/App.css            Responsive product styling
 tests/                       Backend, MCP, security and release regressions
 ~~~
+
+
+### Corrective retrieval and provider degradation
+
+Public device troubleshooting (including mixed technical/policy questions) searches local
+evidence first. Grading uses substantive term coverage, device/platform identifiers and
+freshness rather than treating multiple PDF chunks as complete evidence. Incomplete
+public guidance triggers a privacy-filtered web search within the three-call knowledge
+budget. A pure internal policy or ticket request does not trigger public research.
+After corrective retrieval, the model synthesizes the answer in a bounded generation
+call, using the retrieved page numbers and external URLs.
+
+When external evidence is unavailable or the model cannot generate an answer, the
+application returns a clearly labelled, short extractive response, preserving retrieved
+provenance instead of dumping policy pages. A transient streaming transport failure can
+retry once without streaming; both attempts are independently accounted for by the
+existing token reservation ledger. The API exposes a separate `generation_degraded`
+flag and metadata-only trace decisions. The health endpoint exposes provider
+configuration booleans (not credentials and not a live provider health guarantee).

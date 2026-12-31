@@ -59,6 +59,12 @@ Cite the returned source_id and actual page_number and section for policy claims
 If the returned policy does not contain the answer, say so.
 Do not invent policies, links, procedures, timelines, or approvals.
 Similarity is a retrieval score, not proof that the answer exists.
+Answer the user's actual question in concise prose or actionable numbered steps.
+Do not reproduce whole document pages, governance boilerplate, or unrelated cases.
+Cite specific supporting policy pages inline and include exact retrieved URLs for
+external technical claims. Explain what is generic versus device-specific.
+If public research failed, state that limitation and provide only supported internal
+checks; never imply vendor guidance was verified.
 
 DEMO TICKETS:
 Use create_dock_ticket when the user asks to create a
@@ -133,7 +139,7 @@ def execute_tool(
         return result
 
     if tool_name == "search_docs":
-        return call_tool_sync("search_docs", arguments, lambda: {"results": search_docs(arguments["query"])})
+        return call_tool_sync("search_docs", arguments, lambda: {"results": search_docs(arguments["query"], client=client)})
 
     if tool_name == "read_document":
         return call_tool_sync("read_document", arguments, lambda: read_document(arguments["document_id"]))
@@ -227,18 +233,27 @@ def support_chat(
     ticket_context = bool(re.search(r"\b(ticket|DEMO-\d+)\b", user_context, re.IGNORECASE))
     if cancelled():
         raise StreamCancelled()
-    corrective_state = {"web_used": False, "external_unavailable": False, "grade": None}
+    corrective_state = {"web_used": False, "external_unavailable": False, "grade": None, "prefetched": False, "local_results": []}
     if requires_corrective_rag(question):
+        corrective_state["prefetched"] = True
         _run_corrective_prefetch(
             question, messages, client, policies, knowledge_budget, trace,
             owner_session_id, corrective_state,
         )
 
 
+    if corrective_state["external_unavailable"]:
+        # No paid model call to fabricate unavailable external evidence.
+        trace.generation_degraded = True
+        trace.record_decision({"status": "degraded"}, "external_evidence_unavailable")
+        return _offline_support(question, history, client, policies, owner_session_id=owner_session_id,
+                                messages=messages, state=corrective_state, trace=trace)
+
     # Let the model use tools if needed
 
     # A request may need more than one tool step.
 
+    stream_retry_used = False
     for _ in range(max_tool_rounds):
         if cancelled():
             raise StreamCancelled()
@@ -255,26 +270,52 @@ def support_chat(
                     "model": "gpt-4.1-mini", "messages": model_messages,
                     "tools": assistant_tools, "parallel_tool_calls": False,
                 }
+                # Corrective retrieval is backend-controlled. After local grading
+                # and conditional web search, generate an answer instead of
+                # letting the model repeat tools or bypass the evidence decision.
+                if corrective_state["prefetched"]:
+                    request_args["tool_choice"] = "none"
                 if max_output_tokens is not None:
                     request_args["max_tokens"] = max_output_tokens
-                usage = None
-                if usage_reservation is not None:
-                    usage_reservation.begin_call(prompt_tokens(model_messages, assistant_tools),
-                                                 max_output_tokens)
-                try:
-                    if stream_event is None:
-                        response = client.chat.completions.create(**request_args)
-                        usage = getattr(response, "usage", None)
-                        message = response.choices[0].message
-                    else:
-                        message, usage = collect_completion(
-                            client, request_args, stream_event, cancelled,
-                            show_draft=not ticket_context and not corrective_state["external_unavailable"],
-                        )
-                finally:
+                stream_enabled = stream_event is not None
+                while True:
+                    usage = None
                     if usage_reservation is not None:
-                        usage_reservation.settle_call(usage)
-                    trace.record_usage(usage, "gpt-4.1-mini")
+                        usage_reservation.begin_call(prompt_tokens(model_messages, assistant_tools),
+                                                     max_output_tokens)
+                    try:
+                        if not stream_enabled:
+                            response = client.chat.completions.create(**request_args)
+                            usage = getattr(response, "usage", None)
+                            message = response.choices[0].message
+                        else:
+                            message, usage = collect_completion(
+                                client, request_args, stream_event, cancelled,
+                                show_draft=not ticket_context,
+                            )
+                        break
+                    except Exception as exc:
+                        # Retries are restricted to one streaming transport
+                        # failure per turn, with separate usage reconciliation.
+                        # Authentication, quota and schema errors are not retried.
+                        retryable = isinstance(exc, RuntimeError) or type(exc).__name__ in {
+                            "APIConnectionError", "APITimeoutError", "ReadError", "RemoteProtocolError",
+                            "ReadTimeout", "StreamError",
+                        }
+                        if (not stream_enabled or stream_retry_used or cancelled()
+                                or isinstance(exc, (StreamCancelled, DemoLimitExceeded))
+                                or _is_provider_quota_error(exc) or not retryable):
+                            raise
+                        trace.record_error(exc, "stream_transport")
+                        trace.record_decision({"status": "retry", "error_type": type(exc).__name__}, "stream_retry")
+                        stream_event({"type": "reset"})
+                        stream_retry_used = True
+                        stream_enabled = False
+                    finally:
+                        if usage_reservation is not None:
+                            usage_reservation.settle_call(usage)
+                        trace.record_usage(usage, "gpt-4.1-mini")
+
         except StreamCancelled:
             raise
         except DemoLimitExceeded as exc:
@@ -283,9 +324,18 @@ def support_chat(
             return str(exc)
         except Exception as exc:
             trace.record_error(exc, "response_generation")
-            if _is_provider_quota_error(exc):
+            if stream_event is not None:
+                stream_event({"type": "reset"})
+            trace.generation_degraded = True
+            trace.record_decision({"status": "degraded", "error_type": type(exc).__name__,
+                                   "provider_status": getattr(exc, "status_code", None) if isinstance(getattr(exc, "status_code", None), int) else None}, "generation_fallback")
+            # Preserve the current turn and actual tool results (including web
+            # attempts and confirmed tickets). Never re-run a completed write.
+            if _is_provider_quota_error(exc) and not corrective_state["prefetched"]:
+                history[:] = messages[1:]
                 return PROVIDER_QUOTA_MESSAGE
-            return _offline_support(question, history, client, policies, owner_session_id=owner_session_id)
+            return _offline_support(question, history, client, policies, owner_session_id=owner_session_id,
+                                    messages=messages, state=corrective_state, trace=trace)
 
         # Keep the model response in the conversation history.
 
@@ -304,8 +354,16 @@ def support_chat(
 
             # Return the final text response.
             if corrective_state["external_unavailable"]:
-                return _external_abstention(question)
-            return message.content
+                # The generated draft is intentionally hidden for this state.
+                # Give locally supported checks rather than an empty refusal.
+                trace.generation_degraded = True
+                return _offline_support(question, history, client, policies, owner_session_id=owner_session_id,
+                                        messages=messages[:-1], state=corrective_state, trace=trace)
+            if message.content and message.content.strip():
+                return message.content
+            trace.generation_degraded = True
+            return _offline_support(question, history, client, policies, owner_session_id=owner_session_id,
+                                    messages=messages[:-1], state=corrective_state, trace=trace)
 
         # If a tool was requested, run it.
 
@@ -327,13 +385,20 @@ def support_chat(
             )
 
             # Run the Python function that matches the requested tool.
-            if tool_call.function.name in {"search_docs", "read_document", "web_search", "fetch_page"}:
+            if tool_call.function.name in {"search_docs", "read_document", "web_search", "fetch_page", "search_it_policy"}:
                 try:
                     knowledge_budget.consume(tool_call.function.name)
                 except RuntimeError:
                     tool_result = {"error": "Knowledge retrieval budget exhausted for this turn."}
                     messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": json.dumps(tool_result)})
                     continue
+            if tool_call.function.name in {"web_search", "fetch_page"} and (
+                not requires_corrective_rag(question) or corrective_state["web_used"]
+            ):
+                messages.append({"role": "tool", "tool_call_id": tool_call.id,
+                                 "content": json.dumps({"blocked": True, "reason": "External research is backend-controlled."})})
+                trace.record_tool(tool_call.function.name, status="blocked")
+                continue
             started = time.perf_counter()
             try:
                 span_kind = "retrieval" if tool_call.function.name in {"search_it_policy", "search_docs", "read_document"} else "mcp_tool"
@@ -358,11 +423,6 @@ def support_chat(
                     "count": len(evidence), "source_id": tool_result.get("source_id"), **grade,
                 }):
                     pass
-                if tool_call.function.name == "search_docs" and should_use_web(grade, bool(evidence)):
-                    _maybe_append_web_fallback(
-                        question, messages, client, policies, knowledge_budget, trace,
-                        owner_session_id, corrective_state,
-                    )
             execution = tool_result.get("_execution", {}) if isinstance(tool_result, dict) else {}
             status = _tool_status(tool_result)
             trace.record_tool(tool_call.function.name, (time.perf_counter() - started) * 1000, status=status, execution=execution.get("mode"))
@@ -379,28 +439,129 @@ def support_chat(
 
     history[:] = messages[1:]
 
-    if corrective_state["external_unavailable"]:
-        return _external_abstention(question)
+    if corrective_state["external_unavailable"] or corrective_state["prefetched"]:
+        trace.generation_degraded = True
+        return _offline_support(question, history, client, policies, owner_session_id=owner_session_id,
+                                messages=messages, state=corrective_state, trace=trace)
     return (
         "I could not complete the request because "
         "too many tool actions were required."
     )
 
-def _offline_support(question, history, client, policies, owner_session_id=None):
-    """Deterministic degraded mode keeps demo policy/ticket paths usable offline."""
+def _offline_support(question, history, client, policies, owner_session_id=None, *,
+                     messages=None, state=None, trace=None):
+    """Honest extractive fallback: retain provenance without a PDF dump or fake synthesis."""
+    state = state or {}
+    messages = messages if messages is not None else [
+        {"role": "system", "content": SYSTEM_PROMPT}, *history, {"role": "user", "content": question},
+    ]
+    latest_user = max((index for index, message in enumerate(messages) if message.get("role") == "user"), default=0)
+    current = messages[latest_user + 1:]
+    results = []
+    for message in current:
+        if message.get("role") == "tool":
+            try:
+                results.append(json.loads(message["content"]))
+            except (ValueError, TypeError, KeyError):
+                continue
+
+    # Confirm only real ticket results, without repeating any mutation.
+    for result in reversed(results):
+        if result.get("ticket_id") and not result.get("error"):
+            history[:] = messages[1:]
+            return f"Demo ticket **{result['ticket_id']}** is {result.get('status', 'recorded')}. AI response generation is temporarily unavailable."
     ticket_match = re.search(r"\bDEMO-\d{4,}\b", question, re.IGNORECASE)
-    if "status" in question.lower() or "ticket" in question.lower() and ticket_match:
+    if re.search(r"\b(?:status|lookup|look up)\b", question, re.I) and (ticket_match or "ticket" in question.lower()):
         if ticket_match:
+            if results and any(result.get("error") for result in results):
+                history[:] = messages[1:]
+                return "I could not verify that ticket. Check the ID and try again."
             args = {"ticket_id": ticket_match.group(0)}
-            result = get_ticket(owner_session_id=owner_session_id, **args)
-            history.extend([{"role": "assistant", "tool_calls": [{"function": {"name": "get_ticket", "arguments": json.dumps(args)}}]}, {"role": "tool", "content": json.dumps(result)}])
+            result = execute_tool("get_ticket", args, client, policies, owner_session_id=owner_session_id)
+            _append_tool_exchange(messages, "get_ticket", args, result)
+            history[:] = messages[1:]
             return f"Ticket {args['ticket_id'].upper()} is currently {result.get('status', 'unavailable')}." if "error" not in result else result["error"]
+        history[:] = messages[1:]
         return "Please provide the ticket ID so I can look it up."
-    result = search_it_policy(client, policies, question)
-    history.extend([{"role": "assistant", "tool_calls": [{"function": {"name": "search_it_policy", "arguments": json.dumps({"query": question})}}]}, {"role": "tool", "content": json.dumps(result)}])
-    if result.get("source_id"):
-        return f"Based on {result['source_id']} ({result['title']}):\n\n{result['content']}"
-    return "I could not find an internal policy that answers that question."
+
+    local = [item for result in results for item in result.get("results", [])
+             if isinstance(item, dict) and not item.get("url")]
+    # Preserve complete-page text if read_document completed. No additional
+    # retrieval if a corrective prefetch already spent its knowledge budget.
+    for result in results:
+        if result.get("pages"):
+            local.extend({**{key: result.get(key) for key in ("document_id", "policy_id", "title", "source_filename")},
+                          "page_number": page.get("page_number"), "text": page.get("content", "")}
+                         for page in result["pages"])
+    if not local and not state.get("prefetched") and not results:
+        result = execute_tool("search_it_policy", {"query": question}, client, policies)
+        _append_tool_exchange(messages, "search_it_policy", {"query": question}, result)
+        if trace:
+            trace.record_tool("search_it_policy", status=_tool_status(result), execution="local_fallback")
+        local = result.get("results", [])
+
+    history[:] = messages[1:]
+    if state.get("external_unavailable"):
+        intro = _external_abstention(question)
+    else:
+        intro = "AI response generation is temporarily unavailable. Here are the relevant retrieved excerpts; I cannot synthesize or verify additional technical advice right now."
+    # Rank short evidence sentences (not entire pages); preserve exact page IDs.
+    words = set(re.findall(r"[a-z0-9]+", question.lower())) - {
+        "the", "a", "an", "my", "i", "is", "are", "not", "how", "can", "this", "what", "do", "it", "to", "for", "and", "after",
+    }
+    candidates = []
+    for item in local:
+        # Avoid using unrelated policies just because their text matches
+        # generic IT words. Device troubleshooting can still use synthetic docs.
+        if state.get("prefetched") and re.search(r"\b(dock|docking|monitor|wd19)\b", question, re.I):
+            if item.get("policy_id") and item["policy_id"] != "IT-001":
+                continue
+        text = item.get("text") or item.get("content") or ""
+        # SQLite/vector chunks flatten newlines; don't remove an entire chunk
+        # just because it begins with a Markdown heading.
+        text = re.sub(r"(?m)^#+[^\n]*\n", "", text)
+        text = re.sub(r"^#+.*?(?=\b(?:Check|Restart|Confirm|Reseat|Disconnect|Reconnect|Test|Do not|Employees should|Report|Record)\b)", "", text)
+        text = re.sub(r"#+[^.!?]*?(?=\b(?:Check|Restart|Confirm|Reseat|Disconnect|Reconnect|Test|Do not|Employees should|Report|Record)\b)", "", text)
+        for sentence in re.split(r"(?<=[.!?])\s+|\n+", text):
+            sentence = sentence.strip()
+            if not 25 <= len(sentence) <= 360:
+                continue
+            matches = words & set(re.findall(r"[a-z0-9]+", sentence.lower()))
+            # Prefer actual checks in the IT-001 procedure, including restart
+            # and cable steps that do not repeat the user's exact terminology.
+            action = bool(re.match(r"(?:check|restart|confirm|reseat|disconnect|reconnect|test|do not|employees should|if |report|record)", sentence, re.I))
+            dock_procedure = (action and item.get("policy_id") == "IT-001" and item.get("page_number") == 2
+                              and re.search(r"\b(dock|docking|monitor|wd19)\b", question, re.I))
+            if not matches and not dock_procedure:
+                continue
+            if sentence.startswith("#") or not sentence.endswith((".", "!", "?")):
+                continue
+            score = len(matches) + (3 if action else 0) + (4 if dock_procedure else 0)
+            citation = item.get("policy_id") or item.get("document_id")
+            if citation and item.get("page_number"):
+                citation = f"{citation}, page {item['page_number']}"
+            elif not citation:
+                continue
+            candidates.append((score, sentence, citation))
+    excerpts = []
+    seen = set()
+    for _, sentence, citation in sorted(candidates, key=lambda item: item[0], reverse=True):
+        if sentence in seen:
+            continue
+        seen.add(sentence)
+        excerpts.append(f"- {sentence} ({citation})")
+        if len(excerpts) == 3:
+            break
+    if excerpts:
+        intro += "\n\n**Relevant internal guidance** (not device-specific verification):\n" + "\n".join(excerpts)
+    if state.get("web_used") and not state.get("external_unavailable"):
+        web = [item for result in results for item in result.get("results", [])
+               if isinstance(item, dict) and item.get("url")]
+        if web:
+            intro += "\n\nPublic research returned sources below, but I could not synthesize them. Refer to the linked publisher documentation."
+    if not excerpts and not state.get("web_used"):
+        intro += "\n\nI could not identify a supporting internal excerpt."
+    return intro
 
 
 def _tool_status(result):
@@ -475,22 +636,32 @@ def _run_corrective_prefetch(question, messages, client, policies, budget, trace
         state["external_unavailable"] = True
         return
     started = time.perf_counter()
-    with trace.span("search_docs", "retrieval", {"tool": "search_docs", "forced": True}):
-        local = execute_tool("search_docs", {"query": question}, client, policies, owner_session_id=owner_session_id)
+    try:
+        with trace.span("search_docs", "retrieval", {"tool": "search_docs", "forced": True}):
+            local = execute_tool("search_docs", {"query": question}, client, policies, owner_session_id=owner_session_id)
+    except Exception:
+        local = {"error": "Internal retrieval unavailable.", "results": []}
     results = local.get("results", []) if isinstance(local, dict) else []
     grade = grade_evidence(question, results)
     state["grade"] = grade
+    state["local_results"] = results
     local_result = _local_compatibility_result(results, grade)
-    if isinstance(local, dict) and local.get("_execution"):
-        local_result["_execution"] = local["_execution"]
+    if isinstance(local, dict):
+        for key in ("_execution", "embedding_mode", "degraded", "error", "unavailable"):
+            if key in local:
+                local_result[key] = local[key]
     _append_tool_exchange(messages, "search_docs", {"query": question}, local_result)
     trace.record_tool("search_docs", (time.perf_counter() - started) * 1000, status=_tool_status(local_result), execution=local.get("_execution", {}).get("mode") if isinstance(local, dict) else None)
     trace.record_decision(grade, "local_first")
-    if results and grade.get("needs_full_document") and budget.calls.__len__() < budget.maximum:
+    if results and grade.get("needs_full_document") and len(results) < 3 and len(budget.calls) < budget.maximum - 1:
         document_id = results[0].get("document_id")
         if document_id:
             budget.consume("read_document")
-            full = execute_tool("read_document", {"document_id": document_id}, client, policies, owner_session_id=owner_session_id)
+            try:
+                full = execute_tool("read_document", {"document_id": document_id}, client, policies, owner_session_id=owner_session_id)
+            except Exception as exc:
+                trace.record_error(exc, "read_document")
+                full = {"error": "Document retrieval unavailable."}
             _append_tool_exchange(messages, "read_document", {"document_id": document_id}, full)
             trace.record_tool("read_document", 0, status=_tool_status(full), execution=full.get("_execution", {}).get("mode") if isinstance(full, dict) else None)
     if should_use_web(grade, bool(results)):
@@ -510,8 +681,17 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
         result = {"blocked": True, "reason": reason, "results": []}
     else:
         started = time.perf_counter()
-        result = execute_tool("web_search", {"query": query}, client, policies, owner_session_id=owner_session_id)
-        trace.record_tool("web_search", (time.perf_counter() - started) * 1000, status=_tool_status(result), execution=result.get("_execution", {}).get("mode") if isinstance(result, dict) else None)
+        try:
+            with trace.span("web_search", "mcp_tool", {"tool": "web_search", "forced": True}):
+                result = execute_tool("web_search", {"query": query}, client, policies, owner_session_id=owner_session_id)
+        except Exception:
+            result = {"unavailable": True, "results": []}
+    if not isinstance(result, dict):
+        result = {"unavailable": True, "results": []}
+    if not result.get("results") and not result.get("blocked"):
+        result["unavailable"] = True
+    trace.record_tool("web_search", (time.perf_counter() - started) * 1000 if query else 0,
+                      status=_tool_status(result), execution=result.get("_execution", {}).get("mode"))
     _append_tool_exchange(messages, "web_search", {"query": query or "[blocked]"}, result)
     state["web_used"] = True
     state["external_unavailable"] = not bool(result.get("results"))
@@ -521,5 +701,5 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
 def _external_abstention(question):
     safe, _ = sanitize_external_query(question)
     if safe:
-        return "I could not verify current public guidance right now, so I won't guess. Please try again when public research is available."
+        return "I could not verify current public guidance right now, so I won't guess about device-specific fixes. Here is what internal documentation supports."
     return "I can't send that question to public research because it may contain private or credential-like information. I can answer from internal policy when available."
