@@ -221,23 +221,41 @@ Observability and evaluation details are in `docs/OBSERVABILITY.md` and
 
 ### Final live-verification status
 
-The final live pilot produced 15 provider-generated responses across five
-questions and three approaches. It used 4,549 provider-reported tokens and an
-application estimate of US$0.003261. Tavily was intentionally disabled, so
-five web attempts produced zero external results. These are pilot observations,
-not statistically significant improvements.
+The corrected live pilot produced 15 provider-generated responses across the
+same five questions and three approaches, with Tavily available for the
+limited free-allowance run. It used 6,657 provider-reported tokens and an
+application estimate of US$0.004007; web retrieval succeeded for 6 of 8
+attempts. The pilot is descriptive and is not evidence of a statistically
+significant improvement.
+
+The larger eligible knowledge benchmark completed 31 scenarios x 3 approaches
+(93 generated responses), excluding transactional, security, authorization,
+injection, and multi-turn scenarios from paid comparative scoring. It used
+44,216 provider-reported tokens, estimated generation cost US$0.029672, and
+48 successful web searches from 57 attempts. Descriptive correctness was
+0.790 for local-only RAG, 0.823 for always-web RAG, and 0.758 for agentic
+corrective RAG. These scores depend on the repository's deterministic metric
+definitions and must not be presented as statistically significant results.
 
 LangSmith live verification received request roots and parent-linked child
 runs in project `it-support-assistant`; root metadata included request IDs,
-latency, token totals and estimated cost, while trace inputs remained
-metadata-only. DeepEval 2.9.7 executed in the dedicated `it-support-eval`
-environment using `sentry-sdk<3`; one representative sample scored 1.0 for
-relevancy, faithfulness, contextual precision and recall, and 0.73 for GEval
-correctness.
+latency, provider token totals and estimated cost, while trace inputs remained
+metadata-only. The verified application traces covered policy retrieval,
+external research routing, evidence grading, response generation, and
+isolated ticket operations. DeepEval 2.9.7 executed in the dedicated
+`it-support-eval` environment using `sentry-sdk<3`. On one representative
+sample per approach, deterministic context metrics were valid; model-judged
+GEval correctness ranged from 0.474 to 0.908. These samples are diagnostic,
+not benchmark estimates.
 
 The application environment contains production dependencies plus LangSmith;
-DeepEval is not installed there. See
-`data/evaluations/live_pilot_summary.md` for the sanitized pilot summary.
+DeepEval remains evaluation-only. See
+`data/evaluations/live_pilot_summary.md` and
+`data/evaluations/live_pilot_quality_report.md` for sanitized results and the
+root-cause analysis. The API also enforces bounded request bodies and inputs,
+per-process request limiting, session/history caps, and upstream tool
+timeouts. These safeguards do not replace production authentication,
+per-user authorization, or an edge rate limiter.
 
 Approval-gated full benchmark command:
 
@@ -246,12 +264,13 @@ conda run -n it-support-mcp python scripts/benchmark.py \
   --limit 50 --live-pilot --output data/evaluations/full-live.jsonl
 ```
 
-For planning, reserve at least US$5 for OpenAI evaluation calls plus the
-Tavily plan's charge for up to 100 web-search attempts. Using this repository's
-configured `gpt-4.1-mini` accounting rates, 150 generated answers at a
-conservative 3,000 input and 500 output tokens each are approximately US$0.30;
-the remaining allowance covers embeddings, retries, and provider-specific web
-charges. Confirm the actual provider budget before running the command.
+For planning, reserve at least US$5 for OpenAI evaluation calls plus any Tavily
+plan charge. Using this repository's configured `gpt-4.1-mini` accounting
+rates, 150 generated answers at a conservative 3,000 input and 500 output
+tokens each are approximately US$0.30; the remaining allowance covers
+embeddings, retries, evaluator calls, and provider-specific web charges.
+Confirm the actual provider budget before running the command. The command is
+not an approval to execute paid workloads.
 
 ### Resume bullet suggestions
 

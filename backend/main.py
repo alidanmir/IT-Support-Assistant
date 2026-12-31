@@ -1,12 +1,15 @@
 import json
 import os
+import time
 import uuid
+from collections import defaultdict, deque
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from openai import OpenAI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from src.agent import support_chat
 from src.observability import RequestTrace
@@ -24,7 +27,9 @@ if not api_key:
 
 client = OpenAI(
     api_key=api_key,
-    default_headers={"Accept-Encoding": "identity"}
+    default_headers={"Accept-Encoding": "identity"},
+    timeout=30.0,
+    max_retries=1,
 )
 
 
@@ -46,13 +51,35 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def request_safety_guard(request: Request, call_next):
+    """Best-effort per-instance abuse and request-size protection."""
+    if request.url.path == "/chat":
+        content_length = request.headers.get("content-length")
+        if content_length and int(content_length) > MAX_BODY_BYTES:
+            return JSONResponse({"detail": "Request body is too large."}, status_code=413)
+        now = time.monotonic()
+        bucket = request_windows[request.client.host if request.client else "unknown"]
+        while bucket and now - bucket[0] >= 60:
+            bucket.popleft()
+        if len(bucket) >= MAX_REQUESTS_PER_MINUTE:
+            return JSONResponse({"detail": "Rate limit exceeded."}, status_code=429)
+        bucket.append(now)
+    return await call_next(request)
+
+
 # Stores conversation history for each browser session
 sessions = {}
+request_windows = defaultdict(deque)
+MAX_BODY_BYTES = 64 * 1024
+MAX_QUESTION_CHARS = 4000
+MAX_HISTORY_MESSAGES = 40
+MAX_REQUESTS_PER_MINUTE = 30
 
 
 class ChatRequest(BaseModel):
-    question: str
-    session_id: str | None = None
+    question: str = Field(min_length=1, max_length=MAX_QUESTION_CHARS)
+    session_id: str | None = Field(default=None, max_length=128)
 
 
 class ChatResponse(BaseModel):
@@ -125,9 +152,13 @@ def chat(request: ChatRequest):
     session_id = request.session_id or str(uuid.uuid4())
 
     if session_id not in sessions:
+        if len(sessions) >= 1000:
+            sessions.pop(next(iter(sessions)))
         sessions[session_id] = []
 
     history = sessions[session_id]
+    if len(history) > MAX_HISTORY_MESSAGES:
+        del history[:-MAX_HISTORY_MESSAGES]
 
     # Remember where this request starts in the history
     history_start = len(history)

@@ -43,7 +43,7 @@ def _generate_live(client, question, contexts, approach):
     response = client.chat.completions.create(
         model="gpt-4.1-mini",
         messages=[
-            {"role": "system", "content": "You are evaluating an IT support answer. Do not infer or reveal evaluation labels. Cite internal document IDs when present. " + instruction},
+            {"role": "system", "content": "You are evaluating an IT support answer. Internal policy evidence always overrides public evidence. Do not infer or reveal evaluation labels. Cite source IDs or URLs when present using a final line exactly like `Sources: IT-001, SYN-DOCK-001`; use `Sources: none` when no evidence supports the answer. " + instruction},
             {"role": "user", "content": f"Question:\n{question}\n\nEvidence:\n{evidence}"},
         ],
         temperature=0,
@@ -96,10 +96,10 @@ def main():
                     if args.live_pilot:
                         web = web_search(row["question"]).get("results", [])
                         web_used = bool(web)
-                    selected = web
+                    selected = local + web
                 elif approach == "agentic":
                     selected = local
-                    if local and float(local[0].get("similarity", 0)) < 0.20 and args.live_pilot:
+                    if local and float(local[0].get("similarity", 0)) < 0.60 and args.live_pilot:
                         web_attempted = True
                         web = web_search(row["question"]).get("results", [])
                         selected = local + web
@@ -107,7 +107,11 @@ def main():
                 else:
                     selected = local
                 if args.live_pilot:
-                    answer, usage = _generate_live(client, row["question"], [item.get("text") or item.get("content") or "" for item in selected[:5]], approach)
+                    evidence = [
+                        f"[{item.get('document_id') or item.get('policy_id') or item.get('url') or 'source'}] {item.get('text') or item.get('content') or ''}"
+                        for item in selected[:5]
+                    ]
+                    answer, usage = _generate_live(client, row["question"], evidence, approach)
                 else:
                     answer = _answer(row["question"], selected, approach, bool(web))
                     usage = _usage(answer, contexts)

@@ -15,3 +15,10 @@ key, or service is unavailable, the application continues with local traces.
 Run `python scripts/benchmark.py --limit 5 --dry-run` for an offline pilot and
 `python scripts/evaluate.py` for deterministic metrics. LangSmith is installed
 only from `requirements-observability.txt`, never from production requirements.
+
+The API applies lightweight deployment guards: 64 KiB request bodies, 4,000
+question characters, 128-character session IDs, 40 retained messages per
+session, 30 chat requests per minute per process/IP, a 1,000-session in-memory
+cap, 30-second OpenAI timeouts, and 15-second MCP tool timeouts. The rate limit
+is per-process; a public multi-instance deployment still needs an edge/API
+gateway limit and authentication.

@@ -45,7 +45,8 @@ async def _call(module: str, name: str, arguments: dict):
         names = {tool.name for tool in tools.tools}
         if name not in names:
             raise RuntimeError(f"MCP server did not advertise {name}; discovered {sorted(names)}")
-        return _decode(await session.call_tool(name, arguments=arguments))
+        result = await asyncio.wait_for(session.call_tool(name, arguments=arguments), timeout=15)
+        return _decode(result)
 
 def call_tool_sync(name: str, arguments: dict, fallback):
     """Discover and invoke the real MCP tool; fallback is used only without the SDK."""

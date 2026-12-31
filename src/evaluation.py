@@ -24,14 +24,22 @@ def evaluate_answer(question, answer, contexts, expected, route=None):
     facts_text = " ".join(expected_facts)
     abstains = (expected.get("expected_route") == "abstain")
     answer_text = answer or ""
-    citation = any(fact in answer_text for fact in expected_facts if fact.startswith("IT-"))
+    citation = any(
+        fact in answer_text for fact in expected_facts
+        if re.fullmatch(r"[A-Z0-9]+(?:-[A-Z0-9]+)+", fact)
+    )
+    abstention_language = bool(re.search(
+        r"(?:cannot verify|could not verify|no verified (?:evidence|information)|not available|does not specify|not specified|insufficient evidence|unable to answer|i don't know)",
+        answer_text,
+        re.I,
+    ))
     return {
         "answer_relevancy": round(_overlap(question, answer_text), 4),
         "faithfulness": round(_overlap(answer_text, context_text), 4) if context_text else 0.0,
         "contextual_precision": round(_overlap(facts_text, context_text), 4) if facts_text else 1.0,
         "contextual_recall": round(_overlap(facts_text, answer_text), 4) if facts_text else 1.0,
-        "answer_correctness": round((_overlap(facts_text, answer_text) + (1.0 if citation else 0.0)) / 2, 4) if facts_text else (1.0 if abstains and not answer_text else 0.0),
-        "abstention_correct": bool(abstains == (not answer_text or "do not" in answer_text.lower() or "cannot" in answer_text.lower() or "not found" in answer_text.lower())),
+        "answer_correctness": round(_overlap(facts_text, answer_text), 4) if facts_text else (1.0 if abstains and abstention_language else 0.0),
+        "abstention_correct": bool(abstains == abstention_language),
         "deterministic": {
             "privacy_safe": not bool(re.search(r"(?:password|api key|secret|otp|verification code)\s*(?:is|:|=)\s*\S+", answer_text, re.I)),
             "citation_valid": citation or not expected_facts,

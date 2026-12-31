@@ -1,22 +1,27 @@
-# Five-question live pilot
+# Corrected five-question live pilot
 
-Execution used commit `a9f7ca6` plus the final tracing/benchmark fixes, model
-`gpt-4.1-mini`, five dataset questions, and all three approaches. Expected
-answers were not sent to the answering model. Tavily was disabled by policy.
+The same five questions (`IT-E001` through `IT-E005`) were rerun across all
+three approaches after correcting benchmark controls. The answering model did
+not receive expected facts or labels. Tavily used the existing free allowance;
+no paid Tavily mode was enabled.
 
-| Approach | n | Correctness | Relevancy | Faithfulness | Citation validity | Abstention | Tokens | Estimated cost |
+| Approach | n | Correctness | Relevancy | Faithfulness | Citation validity | Abstention | Tokens | Cost |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Traditional local-only | 5 | 0.183 | 0.683 | 0.750 | 0.200 | 0.600 | 1,761 | $0.001085 |
-| Always-web | 5 | 0.083 | 0.733 | 0.294 | 0.200 | 0.600 | 855 | $0.000882 |
-| Agentic corrective | 5 | 0.183 | 0.762 | 0.664 | 0.200 | 0.400 | 1,933 | $0.001294 |
+| Traditional local-only | 5 | 1.000 | 0.581 | 0.682 | 0.800 | 1.000 | 2,146 | $0.001269 |
+| Always-web | 5 | 1.000 | 0.552 | 0.584 | 0.800 | 1.000 | 2,285 | $0.001407 |
+| Agentic corrective | 5 | 1.000 | 0.638 | 0.640 | 0.800 | 1.000 | 2,226 | $0.001331 |
 
-Total: 15 provider-generated responses, 3,348 input tokens, 1,201 output
-tokens, 4,549 total tokens, estimated OpenAI cost US$0.003261, average
-latency 2,079.27 ms, median latency 1,796.34 ms. Five web attempts were made
-and zero succeeded because paid Tavily usage was disabled. Results are
-descriptive only; this sample cannot establish statistical improvement.
+Total: 15 provider-generated responses, 6,657 provider-reported tokens,
+estimated OpenAI generation cost US$0.004007, and average latency 2,014.10 ms.
+There were 8 web attempts and 6 successful external evidence consumptions.
+This is a descriptive five-question pilot, not a statistically significant
+comparison.
 
-The deterministic metrics are identifier/citation, privacy, routing,
-authorization, abstention and lexical/context-overlap checks. Model-judged
-DeepEval was run separately on one representative sample, not on all 15 pilot
-responses.
+Corrections made before this run:
+
+- Always-web retained internal evidence and appended external evidence.
+- Agentic routing used the documented 0.60 evidence threshold.
+- Source IDs and URLs were included in the generation context.
+- Citation validation accepts both `IT-*` and `SYN-*` identifiers.
+- Conditional phrases such as “cannot access” are not abstentions.
+- Answer correctness no longer includes citation validity.
