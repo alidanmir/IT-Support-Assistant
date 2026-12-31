@@ -86,10 +86,44 @@ TICKET_ACTION = re.compile(
     r"\b(?:create|submit|open|confirm)\b.{0,30}\bticket\b|\bDEMO-\d+\b",
     re.IGNORECASE,
 )
-POLICY_ONLY = re.compile(
-    r"\b(?:buy|purchase|reimburse(?:ment)?|procurement|replacement|approval|approved|allowed|"
-    r"permitted|policy|password reset|vpn access)\b", re.IGNORECASE,
+# A policy term is not itself a request for public technical facts. For mixed
+# requests, require a separate technical clause without policy/approval wording.
+POLICY_AUTHORITY = re.compile(
+    r"\b(?:polic(?:y|ies)|IT-\d{3}|approval|approved|authorization|authorized|unauthori[sz]ed|"
+    r"allowed|permitted|permission|bypass|circumvent|buy|purchase|reimburse(?:ment)?|"
+    r"procurement|replacement|password reset|vpn access)\b", re.IGNORECASE,
 )
+PRIVATE_INFRASTRUCTURE = re.compile(
+    r"\b(?:internal|company|our)\s+(?:vpn\s+)?(?:server|hostname|address|credentials|password)\b", re.I,
+)
+PUBLIC_RESEARCH_SIGNAL = re.compile(
+    r"\b(?:how|what|which|find|check|search|latest|current|official|version|release notes|"
+    r"troubleshoot(?:ing)?|fix|not (?:detecting|working|connecting|recognized)|stopped working|"
+    r"disconnect(?:s|ed|ing)?|black (?:screen|monitor)|error)\b", re.I,
+)
+
+
+def _public_clauses(query):
+    clauses = re.split(r"[?;.!]\s+|,\s+and\s+|\s+and\s+(?=am I|can I|may I|what is|what does|is it|how do I)", query, flags=re.I)
+    return [clause for clause in clauses if not POLICY_AUTHORITY.search(clause)
+            and PUBLIC_TECHNICAL_TERMS.search(clause) and PUBLIC_RESEARCH_SIGNAL.search(clause)]
+
+
+def classify_query_intent(query: str) -> str:
+    """Separate policy authority from permission to research public facts."""
+    if not isinstance(query, str) or not query.strip():
+        return "other"
+    if TICKET_ACTION.search(query):
+        return "ticket"
+    if PRIVATE_INFRASTRUCTURE.search(query):
+        return "private"
+    if POLICY_AUTHORITY.search(query):
+        return "mixed" if _public_clauses(query) else "internal_policy"
+    if INTERNAL_TERMS.search(query):
+        return "mixed" if _public_clauses(query) else "internal_policy"
+    if PUBLIC_TECHNICAL_TERMS.search(query) or FRESHNESS_TERMS.search(query):
+        return "public_technical"
+    return "other"
 
 def requires_corrective_rag(query: str) -> bool:
     """Identify public technical intent even in mixed technical/policy questions.
@@ -98,35 +132,25 @@ def requires_corrective_rag(query: str) -> bool:
     A technical question with independent troubleshooting/current-product signals
     is not suppressed just because it also mentions company policy.
     """
-    if not isinstance(query, str) or not query.strip() or TICKET_ACTION.search(query):
-        return False
-    if re.search(r"\b(?:internal|company|our)\s+(?:vpn\s+)?(?:server|hostname|address|credentials|password)\b", query, re.I):
-        return False
-    public = bool(PUBLIC_TECHNICAL_TERMS.search(query))
-    technical = bool(TECHNICAL_INTENT.search(query))
-    # Freshness language alone in an internal-policy question is not a
-    # request for current public technical guidance.
-    if INTERNAL_TERMS.search(query) or POLICY_ONLY.search(query):
-        specific = bool(re.search(r"\b(firmware|drivers?|bios|release notes|compatib(?:ility|le)|"
-                                  r"update[ds]?|troubleshoot(?:ing)?|fix|not detecting|not working|"
-                                  r"stopped working|disconnect(?:s|ed|ing)?|black (?:screen|monitor)|error)\b", query, re.I))
-        return public and specific
-    if public and technical:
-        return True
-    return bool(public or FRESHNESS_TERMS.search(query))
+    return classify_query_intent(query) in {"public_technical", "mixed"}
 
 def rewrite_external_query(query: str):
     """Create a short, privacy-safe public research query."""
     safe, reason = sanitize_external_query(query)
     if not safe:
         return None, reason
+    intent = classify_query_intent(query)
+    if intent not in {"public_technical", "mixed"}:
+        return None, "No independent public technical intent"
     # Never transmit the policy part of a mixed request. Check the entire input
     # for sensitive content first, then keep only independently technical clauses.
-    if INTERNAL_TERMS.search(query) or POLICY_ONLY.search(query):
-        clauses = re.split(r"[?;.!]\s+|,\s+and\s+|\s+and\s+(?=am I|can I|may I|what is our|what does|is it)", safe, flags=re.I)
-        technical = [clause for clause in clauses if PUBLIC_TECHNICAL_TERMS.search(clause) and TECHNICAL_INTENT.search(clause)]
-        if technical:
-            safe = " ".join(technical)
+    if intent == "mixed":
+        technical = _public_clauses(query)
+        if not technical:
+            return None, "No independent public technical clause"
+        safe, reason = sanitize_external_query(" ".join(technical))
+        if not safe:
+            return None, reason
         safe = re.sub(r"\b(?:company|internal|private|employee|my|our)\b", "", safe, flags=re.I)
         safe = re.sub(r"\s+", " ", safe).strip()
     # Keep the public query focused and make the source requirement explicit.
