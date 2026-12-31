@@ -6,7 +6,7 @@ import time
 from collections import defaultdict, deque
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -252,6 +252,26 @@ def create_anonymous_session(request: Request):
         return auth.issue_anonymous_session(_client_key(request))
     except AuthenticationRateLimited as exc:
         raise HTTPException(status_code=429, detail=str(exc)) from None
+
+
+class CompanyPolicy(BaseModel):
+    id: str
+    title: str
+    content: str
+
+
+@app.get("/policies", response_model=list[CompanyPolicy])
+def list_company_policies(
+    response: Response,
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+):
+    """Expose only authored demo policies, from the same index used by retrieval."""
+    _session_from_credentials(credentials)
+    response.headers["Cache-Control"] = "no-store"
+    return [
+        CompanyPolicy(id=policy["id"], title=policy["title"], content=policy["content"])
+        for policy in policies
+    ]
 
 
 @app.post("/conversation/reset")
