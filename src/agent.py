@@ -17,6 +17,7 @@ from src.observability import RequestTrace
 from src.retrieval import read_document, search_docs, search_it_policy
 from src.routing import (
     ToolBudget,
+    classify_query_intent,
     grade_evidence,
     requires_corrective_rag,
     rewrite_external_query,
@@ -53,8 +54,9 @@ You are an IT support assistant.
 When requesting a tool, return only the tool call, without preliminary answer text.
 
 POLICY QUESTIONS:
-For company IT policy questions, use search_it_policy.
-Base policy claims only on information returned by that tool.
+For company IT policy questions, use the retrieved internal policy evidence.
+Base policy claims only on information returned by search_it_policy, search_docs or read_document.
+External sources cannot establish company policy. If the controlling provision is absent, say so.
 Cite the returned source_id and actual page_number and section for policy claims (for example, IT-001, page 3). Never invent a page number. Use the individual retrieved page text as evidence, not merely the filename.
 If the returned policy does not contain the answer, say so.
 Do not invent policies, links, procedures, timelines, or approvals.
@@ -238,7 +240,9 @@ def support_chat(
     if cancelled():
         raise StreamCancelled()
     corrective_state = {"web_used": False, "external_unavailable": False, "grade": None, "prefetched": False, "local_results": []}
-    if requires_corrective_rag(question):
+    intent = classify_query_intent(question)
+    trace.record_decision({"intent": intent}, "query_intent")
+    if requires_corrective_rag(question) or _requires_policy_prefetch(question, intent):
         corrective_state["prefetched"] = True
         _run_corrective_prefetch(
             question, messages, client, policies, knowledge_budget, trace,
@@ -253,6 +257,9 @@ def support_chat(
         return _offline_support(question, history, client, policies, owner_session_id=owner_session_id,
                                 messages=messages, state=corrective_state, trace=trace)
 
+    if corrective_state["prefetched"] and intent == "internal_policy" and not corrective_state["local_results"]:
+        history[:] = messages[1:]
+        return "I could not retrieve the relevant company policy. Please contact IT for confirmation; I won't infer internal rules from public sources."
     # Let the model use tools if needed
 
     # A request may need more than one tool step.
@@ -396,9 +403,7 @@ def support_chat(
                     tool_result = {"error": "Knowledge retrieval budget exhausted for this turn."}
                     messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": json.dumps(tool_result)})
                     continue
-            if tool_call.function.name in {"web_search", "fetch_page"} and (
-                not requires_corrective_rag(question) or corrective_state["web_used"]
-            ):
+            if tool_call.function.name in {"web_search", "fetch_page"}:
                 messages.append({"role": "tool", "tool_call_id": tool_call.id,
                                  "content": json.dumps({"blocked": True, "reason": "External research is backend-controlled."})})
                 trace.record_tool(tool_call.function.name, status="blocked")
@@ -454,12 +459,12 @@ def support_chat(
 
 def _apply_retrieved_policy_guard(question, answer, state):
     """Keep the retrieved equipment safety constraint explicit in technical answers."""
-    if not state.get("prefetched") or not re.search(r"\b(dock|docking|wd19|monitor)\b", question, re.I):
+    if not state.get("prefetched") or not re.search(r"\b(dock|docking|wd19|monitor|firmware)\b", question, re.I):
         return answer
     for item in state.get("local_results", []):
         if (item.get("policy_id") == "IT-001" and item.get("page_number") == 2
                 and "unauthorized firmware" in str(item.get("text", "")).lower()):
-            if "unauthorized firmware" not in answer.lower():
+            if "unauthorized firmware" not in answer.lower() or not re.search(r"\bIT-001,?\s+page\s+2\b", answer, re.I):
                 return answer + "\n\n**Company policy:** Do not install unauthorized firmware or bypass security controls (IT-001, page 2). Contact IT to confirm approved updates."
             break
     return answer
@@ -646,6 +651,28 @@ def _local_compatibility_result(results, grade):
     return result
 
 
+def _requires_policy_prefetch(question, intent):
+    # Explicit policy lookups and firmware authorization must inspect the
+    # controlling PDF before generation, rather than depend on model tool choice.
+    return intent == "internal_policy" and bool(re.search(
+        r"\b(?:firmware|IT-\d{3}|(?:company|our|internal)\s+(?:IT\s+)?polic(?:y|ies))\b", question, re.I
+    ))
+
+
+def _expanded_evidence(full):
+    if not isinstance(full, dict) or full.get("error"):
+        return []
+    metadata = {key: full.get(key) for key in (
+        "document_id", "policy_id", "title", "source_filename", "last_updated", "source_type", "freshness"
+    )}
+    if full.get("pages"):
+        return [{**metadata, "page_number": page.get("page_number"), "section": page.get("section"),
+                 "text": page.get("content", "")} for page in full["pages"]]
+    if full.get("content"):
+        return [{**metadata, "text": full["content"]}]
+    return []
+
+
 def _run_corrective_prefetch(question, messages, client, policies, budget, trace, owner_session_id, state):
     try:
         budget.consume("search_docs")
@@ -674,14 +701,27 @@ def _run_corrective_prefetch(question, messages, client, policies, budget, trace
     # policy. Fetch the applicable PDF when its relevant page is missing, while
     # leaving one tool call for corrective web research.
     policy_target = None
-    if re.search(r"\b(dock|docking|wd19|monitor)\b", question, re.I):
+    explicit_id = re.search(r"\bIT-00[123]\b", question, re.I)
+    firmware_policy = classify_query_intent(question) == "internal_policy" and bool(re.search(r"\bfirmware\b", question, re.I))
+    if firmware_policy and (not explicit_id or explicit_id.group().upper() == "IT-001"):
+        policy_target = ("IT-001", 2)
+    elif explicit_id and classify_query_intent(question) == "internal_policy":
+        policy_target = (explicit_id.group().upper(), None)
+    elif re.search(r"\b(dock|docking|wd19|monitor)\b", question, re.I):
         policy_target = ("IT-001", 2)
     elif re.search(r"\bvpn\b", question, re.I):
         policy_target = ("IT-003", 3)
-    policy_missing = (bool(policies) and policy_target and
-                      not any(item.get("policy_id") == policy_target[0] and item.get("page_number") == policy_target[1]
-                              for item in results))
-    if (policy_missing or (results and grade.get("needs_full_document") and len(results) < 3)) and len(budget.calls) < budget.maximum - 1:
+    policy_missing = bool(policy_target and (policies or firmware_policy or explicit_id) and
+                          (policy_target[1] is None or not any(
+                              item.get("policy_id") == policy_target[0] and item.get("page_number") == policy_target[1]
+                              and (not firmware_policy or "unauthorized firmware" in str(item.get("text", "")).lower())
+                              for item in results)))
+    # A result count does not prove completeness. Avoid re-reading a PDF when
+    # multiple pages are already present unless a specific provision is missing.
+    first_id = results[0].get("document_id") if results else None
+    first_pages = {item.get("page_number") for item in results if item.get("document_id") == first_id and item.get("page_number")}
+    expand = policy_missing or (results and grade.get("needs_full_document") and len(first_pages) <= 1)
+    if expand and len(budget.calls) < budget.maximum - 1:
         document_id = policy_target[0] if policy_missing else results[0].get("document_id")
         if document_id:
             budget.consume("read_document")
@@ -691,18 +731,23 @@ def _run_corrective_prefetch(question, messages, client, policies, budget, trace
                 trace.record_error(exc, "read_document")
                 full = {"error": "Document retrieval unavailable."}
             _append_tool_exchange(messages, "read_document", {"document_id": document_id}, full)
-            if isinstance(full, dict) and full.get("pages"):
-                state["local_results"] = results + [
-                    {"policy_id": full.get("policy_id"), "page_number": page.get("page_number"), "text": page.get("content", "")}
-                    for page in full["pages"]
-                ]
+            additional = _expanded_evidence(full)
+            if additional:
+                results = results + additional
+                grade = grade_evidence(question, results)
+                state.update(local_results=results, grade=grade)
+                trace.record_decision(grade, "expanded_evidence")
             trace.record_tool("read_document", 0, status=_tool_status(full), execution=full.get("_execution", {}).get("mode") if isinstance(full, dict) else None)
-    if should_use_web(grade, bool(results)):
+    if not requires_corrective_rag(question):
+        trace.record_decision({"web_used": False, "intent": classify_query_intent(question)}, "internal_only")
+    elif should_use_web(grade, bool(results)):
         _maybe_append_web_fallback(question, messages, client, policies, budget, trace, owner_session_id, state)
+    else:
+        trace.record_decision({"web_used": False}, "sufficient_local_evidence")
 
 
 def _maybe_append_web_fallback(question, messages, client, policies, budget, trace, owner_session_id, state):
-    if state.get("web_used"):
+    if state.get("web_used") or not requires_corrective_rag(question):
         return
     try:
         budget.consume("web_search")
