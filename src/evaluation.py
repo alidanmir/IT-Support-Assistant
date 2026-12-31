@@ -49,10 +49,37 @@ def deepeval_available():
         return False
 
 
-def evaluate_with_deepeval(*args, **kwargs):
-    """Hook for the optional provider; offline deterministic metrics remain default."""
+def evaluate_with_deepeval(question=None, answer=None, contexts=None, expected=None):
+    """Run optional DeepEval metrics when explicitly installed.
+
+    This function is never called by the API server. DeepEval may invoke an
+    evaluator model, so callers must opt in from an evaluation-only process.
+    """
     if not deepeval_available():
         return {"available": False, "reason": "DeepEval is not installed"}
-    # The exact DeepEval metric API is version-sensitive. Keep the adapter
-    # explicit so CI can pin and exercise it without making serving depend on it.
-    return {"available": True, "reason": "Use scripts/evaluate.py with the pinned optional dependency"}
+    try:
+        from deepeval.metrics import (
+            AnswerCorrectnessMetric,
+            AnswerRelevancyMetric,
+            ContextualPrecisionMetric,
+            ContextualRecallMetric,
+            FaithfulnessMetric,
+        )
+        from deepeval.test_case import LLMTestCase
+        case = LLMTestCase(
+            input=question or "",
+            actual_output=answer or "",
+            expected_output=" ".join((expected or {}).get("required_facts", [])),
+            retrieval_context=contexts or [],
+        )
+        metrics = [
+            AnswerRelevancyMetric(), FaithfulnessMetric(),
+            ContextualPrecisionMetric(), ContextualRecallMetric(), AnswerCorrectnessMetric(),
+        ]
+        scores = {}
+        for metric in metrics:
+            metric.measure(case)
+            scores[metric.__class__.__name__] = getattr(metric, "score", None)
+        return {"available": True, "scores": scores}
+    except Exception as exc:
+        return {"available": True, "error_type": type(exc).__name__}

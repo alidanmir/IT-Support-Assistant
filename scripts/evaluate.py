@@ -20,9 +20,14 @@ def main():
     args = parser.parse_args()
     expected = {json.loads(line)["id"]: json.loads(line) for line in Path(args.dataset).read_text().splitlines() if line.strip()}
     totals = defaultdict(list)
+    deepeval_results = []
     for line in Path(args.results).read_text().splitlines():
         row = json.loads(line)
         metrics = row.get("metrics") or evaluate_answer(row["question"], row.get("answer", ""), [item.get("text", "") for item in row.get("contexts", [])], expected[row["id"]])
+        if args.deepeval:
+            deepeval_results.append(evaluate_with_deepeval(
+                row["question"], row.get("answer", ""),
+                [item.get("text", "") for item in row.get("contexts", [])], expected[row["id"]]))
         for key, value in metrics.items():
             if isinstance(value, (int, float)):
                 totals[row["approach"] + "." + key].append(value)
@@ -30,7 +35,7 @@ def main():
                 for check, result in value.items():
                     totals[row["approach"] + "." + check].append(int(bool(result)))
     summary = {key: round(sum(values) / len(values), 4) for key, values in totals.items() if values}
-    output = {"summary": summary, "deepeval": evaluate_with_deepeval() if args.deepeval else {"available": False, "not_requested": True}}
+    output = {"summary": summary, "deepeval": deepeval_results if args.deepeval else {"available": False, "not_requested": True}}
     Path(args.output).write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(output, indent=2))
 
