@@ -1,6 +1,7 @@
 """Thread-safe, process-local demo request and generation-token budgets."""
 from __future__ import annotations
 
+import os
 import threading
 import time
 from collections import defaultdict, deque
@@ -12,6 +13,17 @@ _ENCODING = tiktoken.get_encoding("o200k_base")
 
 class DemoLimitExceeded(Exception):
     pass
+
+
+def configured_token_limit(name, previous_default, new_default):
+    """Migrate stale v1 defaults on existing manually configured deployments."""
+    raw = os.getenv(name)
+    if raw is None:
+        return new_default
+    value = int(raw)
+    if value == previous_default and os.getenv("DEMO_TOKEN_LIMITS_CONFIG_VERSION") != "2":
+        return new_default
+    return value
 
 
 def estimate_tokens(text: str) -> int:

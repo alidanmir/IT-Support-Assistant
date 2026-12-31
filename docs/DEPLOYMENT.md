@@ -26,7 +26,7 @@ Defaults and production environment overrides:
 - `DEMO_MAX_CUMULATIVE_TOKENS=250000` (generation tokens per anonymous session)
 - Provider-reported generation usage reconciles each round; interrupted/unreported calls conservatively retain their estimated reservation. Embedding/token usage from MCP subprocesses and Tavily billing are outside this chat-generation ledger.
 - Older conversational turns and retrieved payloads are pruned without changing the visible chat. Conversation reset does not reset usage.
-- For an existing manually created Render service, update these three environment variables in its dashboard; changing `render.yaml` alone may not update dashboard overrides.
+- Existing manually created Render services may retain old dashboard values. When `DEMO_TOKEN_LIMITS_CONFIG_VERSION` is unset, the historical defaults (1,200 / 800 / 20,000) automatically migrate to the new values above; other custom overrides remain respected. Set `DEMO_TOKEN_LIMITS_CONFIG_VERSION=2` for explicitly configured limits, including when intentionally restoring a historical value. The public health response at `/` exposes effective non-secret token limits for rollout verification.
 
 Configure `VITE_API_URL` in Vercel as the Render API origin, for example
 `https://it-support-assistant-kmkm.onrender.com`. Do not configure provider

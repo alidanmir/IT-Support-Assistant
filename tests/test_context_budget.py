@@ -10,7 +10,12 @@ os.environ.setdefault("IT_SUPPORT_SKIP_STARTUP_INGEST", "1")
 import backend.main as backend
 import src.agent as agent
 from src.context import fit_model_prompt, prompt_tokens, stored_turn, trim_history
-from src.demo_limits import DemoLimitExceeded, InMemoryBudget, estimate_tokens
+from src.demo_limits import (
+    DemoLimitExceeded,
+    InMemoryBudget,
+    configured_token_limit,
+    estimate_tokens,
+)
 from src.tools import assistant_tools
 
 
@@ -159,3 +164,29 @@ def test_twenty_turns_use_actual_usage_with_old_retrieval_removed(monkeypatch):
     assert estimate_tokens(json.dumps(backend.sessions[sid])) <= 8000
     http.post("/conversation/reset", headers=headers)
     assert budget._tokens[sid] == 40000
+
+
+@pytest.mark.parametrize("name,previous,new", [
+    ("DEMO_MAX_INPUT_TOKENS", 1200, 8000),
+    ("DEMO_MAX_OUTPUT_TOKENS", 800, 2000),
+    ("DEMO_MAX_CUMULATIVE_TOKENS", 20000, 250000),
+])
+def test_legacy_render_defaults_migrate_without_overriding_custom_values(monkeypatch, name, previous, new):
+    monkeypatch.delenv("DEMO_TOKEN_LIMITS_CONFIG_VERSION", raising=False)
+    monkeypatch.delenv(name, raising=False)
+    assert configured_token_limit(name, previous, new) == new
+    monkeypatch.setenv(name, str(previous))
+    assert configured_token_limit(name, previous, new) == new
+    monkeypatch.setenv(name, "123")
+    assert configured_token_limit(name, previous, new) == 123
+    monkeypatch.setenv(name, str(previous))
+    monkeypatch.setenv("DEMO_TOKEN_LIMITS_CONFIG_VERSION", "2")
+    assert configured_token_limit(name, previous, new) == previous
+
+
+def test_health_reports_effective_limits_without_secrets(monkeypatch):
+    monkeypatch.setattr(backend, "MAX_INPUT_TOKENS", 8000)
+    monkeypatch.setattr(backend, "MAX_OUTPUT_TOKENS", 2000)
+    monkeypatch.setattr(backend, "MAX_CUMULATIVE_TOKENS", 250000)
+    payload = TestClient(backend.app).get("/").json()
+    assert payload["token_limits"] == {"input": 8000, "output": 2000, "session": 250000}

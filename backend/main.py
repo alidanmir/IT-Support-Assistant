@@ -21,7 +21,7 @@ from src.demo_auth import (
     AuthenticationRateLimited,
     DemoAuth,
 )
-from src.demo_limits import DemoLimitExceeded, InMemoryBudget
+from src.demo_limits import DemoLimitExceeded, InMemoryBudget, configured_token_limit
 from src.observability import RequestTrace
 from src.retrieval import build_policy_index, get_embedding_status, ingest_documents
 from src.streaming import StreamCancelled
@@ -97,9 +97,9 @@ MAX_REQUESTS_PER_MINUTE = int(os.getenv("DEMO_MAX_REQUESTS_PER_MINUTE", "30"))
 MAX_SESSION_REQUESTS = int(os.getenv("DEMO_MAX_REQUESTS_PER_SESSION", "40"))
 MAX_CLIENT_REQUESTS = int(os.getenv("DEMO_MAX_REQUESTS_PER_CLIENT", "60"))
 MAX_APPLICATION_REQUESTS = int(os.getenv("DEMO_MAX_APPLICATION_REQUESTS", "500"))
-MAX_INPUT_TOKENS = int(os.getenv("DEMO_MAX_INPUT_TOKENS", "8000"))
-MAX_OUTPUT_TOKENS = int(os.getenv("DEMO_MAX_OUTPUT_TOKENS", "2000"))
-MAX_CUMULATIVE_TOKENS = int(os.getenv("DEMO_MAX_CUMULATIVE_TOKENS", "250000"))
+MAX_INPUT_TOKENS = configured_token_limit("DEMO_MAX_INPUT_TOKENS", 1200, 8000)
+MAX_OUTPUT_TOKENS = configured_token_limit("DEMO_MAX_OUTPUT_TOKENS", 800, 2000)
+MAX_CUMULATIVE_TOKENS = configured_token_limit("DEMO_MAX_CUMULATIVE_TOKENS", 20000, 250000)
 MAX_CONCURRENT_REQUESTS = int(os.getenv("DEMO_MAX_CONCURRENT_REQUESTS", "4"))
 MAX_TOOL_CALLS = int(os.getenv("DEMO_MAX_TOOL_CALLS", "3"))
 budget = InMemoryBudget(
@@ -224,7 +224,12 @@ def _tool_activity(history):
 @app.get("/")
 def root():
     return {
-        "message": "IT Support Assistant API is running"
+        "message": "IT Support Assistant API is running",
+        "token_limits": {
+            "input": MAX_INPUT_TOKENS,
+            "output": MAX_OUTPUT_TOKENS,
+            "session": MAX_CUMULATIVE_TOKENS,
+        }
     }
 
 
