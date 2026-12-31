@@ -188,7 +188,7 @@ def _rank_chunks(query, rows, dense_scores, limit):
     for row, words in zip(rows, tokens):
         lexical = sum(weights[term] for term in terms & words) / total
         dense = dense_scores.get(row[10], 0.0)
-        score = 0.65 * lexical + 0.35 * dense if dense_scores else lexical
+        score = 0.8 * lexical + 0.2 * dense if dense_scores else lexical
         ranked.append((score, row))
     return sorted(ranked, key=lambda item: (-item[0], item[1][10]))[:limit]
 
