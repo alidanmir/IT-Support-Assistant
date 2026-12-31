@@ -426,7 +426,7 @@ function App() {
 
       <main className="main">
         <header className="topbar">
-          <div><p className="eyebrow">IT OPERATIONS</p><h2>Support Assistant</h2></div>
+          <div><h2>Support Assistant</h2></div>
           <div className="topbar-actions">
             {authError && <span className="inline-error">{authError}</span>}
             <span className="session-badge">Anonymous demo</span>
@@ -437,7 +437,6 @@ function App() {
           {messages.length === 0 ? (
             <div className="welcome">
               <div className="welcome-icon" aria-hidden="true">✦</div>
-              <p className="eyebrow">YOUR DIGITAL IT DESK</p>
               <h2>How can I help today?</h2>
               <p>Get a grounded answer from company documentation, check a ticket, or work through a docking station issue.</p>
               <div className="suggestions">
