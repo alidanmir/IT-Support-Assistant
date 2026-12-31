@@ -8,7 +8,7 @@ from collections import defaultdict, deque
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from openai import OpenAI
 from pydantic import BaseModel, Field
@@ -23,6 +23,7 @@ from src.demo_auth import (
 )
 from src.demo_limits import DemoLimitExceeded, InMemoryBudget, configured_token_limit
 from src.observability import RequestTrace
+from src.policy_documents import policy_pdf_path
 from src.retrieval import build_policy_index, get_embedding_status, ingest_documents
 from src.streaming import StreamCancelled
 from src.tools import assistant_tools
@@ -178,19 +179,32 @@ def get_latest_tool_data(history):
             if item.get("document_id") or item.get("source_filename") or item.get("url"):
                 source_candidates.append(item)
 
-        if result.get("source_id"):
-            source_candidates.append({
-                "document_id": result.get("source_id"),
-                "policy_id": result.get("source_id"),
-                "title": result.get("title"),
-                "source_filename": "policies.json",
-                "source_type": "internal_policy",
-            })
+        # Full PDF reads expose their actual pages and section titles as evidence.
+        if result.get("document_id") and result.get("pages"):
+            for page in result["pages"]:
+                item = {key: result.get(key) for key in (
+                    "document_id", "policy_id", "title", "source_filename", "source_type", "last_updated"
+                )}
+                item.update({"page_number": page["page_number"], "section": page["section"]})
+                source_candidates.append(item)
+                retrieved_sources.append(item)
+        elif result.get("source_id") and not result.get("results") and result.get("content"):
+            # Compatibility with legacy tool responses: verify the ID against the
+            # PDF catalog, but never claim a page that the tool did not return.
+            policy = next((p for p in policies if p["id"] == result["source_id"]), None)
+            if policy:
+                item = {
+                    "document_id": policy["id"], "policy_id": policy["id"],
+                    "title": policy["title"], "source_filename": policy["source_filename"],
+                    "source_type": "internal_policy",
+                }
+                source_candidates.append(item)
+                retrieved_sources.append(item)
 
         if source_id is not None and ticket is not None:
             break
 
-    return source_id, ticket, validate_sources(source_candidates, retrieved_sources + source_candidates), activity, embedding_mode, degraded
+    return source_id, ticket, validate_sources(source_candidates, retrieved_sources), activity, embedding_mode, degraded
 
 
 
@@ -254,10 +268,20 @@ def create_anonymous_session(request: Request):
         raise HTTPException(status_code=429, detail=str(exc)) from None
 
 
+class PolicyPage(BaseModel):
+    page_number: int
+    section: str
+    content: str
+
+
 class CompanyPolicy(BaseModel):
     id: str
     title: str
+    version: str
+    last_updated: str
+    source_filename: str
     content: str
+    pages: list[PolicyPage]
 
 
 @app.get("/policies", response_model=list[CompanyPolicy])
@@ -265,13 +289,25 @@ def list_company_policies(
     response: Response,
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
 ):
-    """Expose only authored demo policies, from the same index used by retrieval."""
+    """Expose only authored demo policies, from the same PDF index used by retrieval."""
     _session_from_credentials(credentials)
     response.headers["Cache-Control"] = "no-store"
-    return [
-        CompanyPolicy(id=policy["id"], title=policy["title"], content=policy["content"])
-        for policy in policies
-    ]
+    return policies
+
+
+@app.get("/policies/{policy_id}/pdf")
+def download_company_policy(
+    policy_id: str,
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+):
+    """Serve only allowlisted, version-controlled policy PDFs."""
+    _session_from_credentials(credentials)
+    try:
+        path = policy_pdf_path(policy_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Policy was not found.") from None
+    return FileResponse(path, media_type="application/pdf", filename=path.name,
+                        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
 
 @app.post("/conversation/reset")

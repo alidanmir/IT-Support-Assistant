@@ -55,7 +55,7 @@ When requesting a tool, return only the tool call, without preliminary answer te
 POLICY QUESTIONS:
 For company IT policy questions, use search_it_policy.
 Base policy claims only on information returned by that tool.
-Cite the returned source_id when using policy information.
+Cite the returned source_id and actual page_number and section for policy claims (for example, IT-001, page 3). Never invent a page number. Use the individual retrieved page text as evidence, not merely the filename.
 If the returned policy does not contain the answer, say so.
 Do not invent policies, links, procedures, timelines, or approvals.
 Similarity is a retrieval score, not proof that the answer exists.
@@ -92,7 +92,7 @@ Never invent a ticket ID or ticket status.
 
 CORRECTIVE RETRIEVAL:
 Use search_docs first for policy and troubleshooting questions; it can return
-multiple documents. Grade relevance, completeness and freshness. Use thresholds
+multiple documents and policy pages. Cite retrieved page numbers for policy claims. Grade relevance, completeness and freshness. Use thresholds
 0.60, 0.65 and 0.65. Use at most three knowledge retrieval calls per turn.
 Use web_search only for safe public technical information when internal evidence
 is insufficient or stale. Internal company policies always override public advice.

@@ -7,7 +7,7 @@ import remarkGfm from "remark-gfm";
 import { canonicalSourceKey, sourcePresentation, uniqueSources } from "./sources";
 import type { Source } from "./sources";
 import { readChatStream } from "./stream";
-import { citedPolicy, parsePolicies, policyQuestion } from "./policies";
+import { citedPolicy, citedPolicyPage, parsePolicies, policyQuestion } from "./policies";
 import type { CompanyPolicy } from "./policies";
 import { PolicyLibrary, PolicyViewer } from "./PolicyLibrary";
 import "./App.css";
@@ -72,7 +72,7 @@ function SourceLogo({ favicon, label }: { favicon: string | null; label: string 
 
 function SourceList({ sources, sourceId, policies, onOpenPolicy }: {
   sources: Source[]; sourceId?: string | null; policies: CompanyPolicy[];
-  onOpenPolicy: (policy: CompanyPolicy) => void;
+  onOpenPolicy: (policy: CompanyPolicy, page?: number) => void;
 }) {
   const items = uniqueSources(sources, sourceId);
   const web = items.filter((source) => source.url);
@@ -118,19 +118,21 @@ function SourceList({ sources, sourceId, policies, onOpenPolicy }: {
           <div className="source-list">
             {internal.map((source) => {
               const policy = citedPolicy(source, policies);
+              const page = policy ? citedPolicyPage(source, policy) : undefined;
               const contents = (
                 <>
                   <span className="source-logo internal-source-logo" aria-hidden="true">▤</span>
                   <span className="source-copy">
                     <span className="source-title">{policy?.title || sourcePresentation(source).title}</span>
-                    <span className="source-meta">Company knowledge base{(policy?.id || source.policy_id) ? " · " + (policy?.id || source.policy_id) : ""}</span>
+                    <span className="source-meta">Company knowledge base{(policy?.id || source.policy_id) ? " · " + (policy?.id || source.policy_id) : ""}{page ? " · Page " + page.page_number : ""}</span>
+                    {page && <span className="source-meta">{page.section}</span>}
                   </span>
                 </>
               );
               return policy ? (
                 <button type="button" className="source-card internal-source-card policy-source-link"
-                  key={canonicalSourceKey(source)} onClick={() => onOpenPolicy(policy)}
-                  aria-label={"Read policy: " + policy.title}>
+                  key={canonicalSourceKey(source)} onClick={() => onOpenPolicy(policy, page?.page_number)}
+                  aria-label={"Read policy: " + policy.title + (page ? ", page " + page.page_number : "")}>
                   {contents}<span className="policy-source-arrow" aria-hidden="true">›</span>
                 </button>
               ) : (
@@ -159,7 +161,7 @@ function App() {
   const composer = useRef<HTMLInputElement>(null);
   const [catalog, setCatalog] = useState<{ token: string; attempt: number; policies: CompanyPolicy[]; error: boolean } | null>(null);
   const [catalogAttempt, setCatalogAttempt] = useState(0);
-  const [activePolicy, setActivePolicy] = useState<CompanyPolicy | null>(null);
+  const [activePolicy, setActivePolicy] = useState<{ policy: CompanyPolicy; page: number } | null>(null);
   const currentCatalog = catalog?.token === authToken && catalog?.attempt === catalogAttempt ? catalog : null;
   const companyPolicies = currentCatalog?.policies || [];
 
@@ -183,6 +185,28 @@ function App() {
     void loadCatalog(authToken);
     return () => controller.abort();
   }, [authToken, catalogAttempt]);
+
+  function openPolicy(policy: CompanyPolicy, page = 1) {
+    setActivePolicy({ policy, page });
+  }
+
+  async function downloadPolicy(policy: CompanyPolicy) {
+    const response = await fetch(`${API_BASE_URL}/policies/${encodeURIComponent(policy.id)}/pdf`, {
+      headers: { Authorization: `Bearer ${authToken}` },
+      cache: "no-store",
+    });
+    if (!response.ok || !response.headers.get("Content-Type")?.startsWith("application/pdf")) {
+      throw new Error("The PDF could not be downloaded. Please try again.");
+    }
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = policy.id + ".pdf";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
   function askAboutPolicy(policy: CompanyPolicy) {
     setActivePolicy(null);
@@ -391,7 +415,7 @@ function App() {
           <span aria-hidden="true">＋</span> {isResetting ? "Starting fresh…" : "New conversation"}
         </button>
         <PolicyLibrary policies={companyPolicies} loading={!currentCatalog} error={Boolean(currentCatalog?.error)}
-          onRetry={() => setCatalogAttempt((attempt) => attempt + 1)} onOpen={setActivePolicy} />
+          onRetry={() => setCatalogAttempt((attempt) => attempt + 1)} onOpen={openPolicy} />
         <div className="sidebar-section">
           <p className="sidebar-label">What I can help with</p>
           <div className="capability"><span aria-hidden="true">◫</span><p>Ticket status and details</p></div>
@@ -431,7 +455,7 @@ function App() {
                     <span className="message-name">{message.role === "user" ? "You" : "IT Support Assistant"}</span>
                     <div className="message-bubble">
                       {message.role === "assistant" ? <MarkdownResponse content={message.content} /> : message.content}
-                      {message.role === "assistant" && <SourceList sources={message.sources || []} sourceId={message.sourceId} policies={companyPolicies} onOpenPolicy={setActivePolicy} />}
+                      {message.role === "assistant" && <SourceList sources={message.sources || []} sourceId={message.sourceId} policies={companyPolicies} onOpenPolicy={openPolicy} />}
                     </div>
                     {message.ticket && (
                       <div className="ticket-card">
@@ -478,7 +502,7 @@ function App() {
           <p className="disclaimer">Demo assistant · Tickets are stored locally and are not sent to a real IT department.</p>
         </div>
       </main>
-      {activePolicy && <PolicyViewer key={activePolicy.id} policy={activePolicy} canAsk={!isLoading && !isResetting}
+      {activePolicy && <PolicyViewer key={activePolicy.policy.id + ":" + activePolicy.page} policy={activePolicy.policy} initialPage={activePolicy.page} onDownload={downloadPolicy} canAsk={!isLoading && !isResetting}
         onClose={() => setActivePolicy(null)} onAsk={askAboutPolicy} />}
     </div>
   );

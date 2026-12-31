@@ -6,6 +6,8 @@ export type Source = {
   url?: string;
   source_type?: string;
   last_updated?: string | null;
+  page_number?: number | null;
+  section?: string | null;
 };
 
 const publishers = [
@@ -79,7 +81,8 @@ export function canonicalSourceKey(source: Source) {
     trackingKeys.forEach((key) => url.searchParams.delete(key));
     return "url:" + url.href;
   }
-  return "document:" + (source.policy_id || source.document_id || source.source_filename || source.title || "internal");
+  return "document:" + (source.policy_id || source.document_id || source.source_filename || source.title || "internal") +
+    (Number.isInteger(source.page_number) && Number(source.page_number) > 0 ? ":page:" + source.page_number : "");
 }
 
 export function uniqueSources(sources: Source[], sourceId?: string | null): Source[] {

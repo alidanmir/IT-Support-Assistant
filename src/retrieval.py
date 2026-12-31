@@ -9,19 +9,19 @@ from pathlib import Path
 
 import numpy as np
 
+from src.policy_documents import load_policy_documents
+
 BASE_DIR = Path(__file__).resolve().parent.parent
-POLICY_FILE = BASE_DIR / "data" / "policies.json"
 KNOWLEDGE_DB = BASE_DIR / "data" / "knowledge.sqlite3"
 CHROMA_DIR = BASE_DIR / "data" / "chroma"
-CHROMA_COLLECTION_PREFIX = "it_support_knowledge"
+CHROMA_COLLECTION_PREFIX = "it_support_knowledge_v2"
+INDEX_SCHEMA_VERSION = 2
 SYNTHETIC_FILE = BASE_DIR / "data" / "synthetic_troubleshooting.json"
 EMBEDDING_MODEL = "text-embedding-3-small"
 _embedding_status = {"embedding_mode": "fallback", "degraded": True, "reason": "not initialized"}
 
 def load_policies():
-    return json.loads(
-        POLICY_FILE.read_text(encoding="utf-8")
-    )
+    return load_policy_documents()
 
 def _stable_id(source: str, text: str) -> str:
     return hashlib.sha256(f"{source}\n{text}".encode()).hexdigest()[:16]
@@ -37,13 +37,33 @@ def load_documents():
     for policy in load_policies():
         documents.append({
             "document_id": policy["id"], "policy_id": policy["id"],
-            "title": policy["title"], "source_filename": "policies.json",
+            "title": policy["title"], "source_filename": policy["source_filename"],
             "content": policy["content"], "source_type": "internal_policy",
-            "last_updated": None, "freshness": "unknown",
+            "last_updated": policy["last_updated"], "freshness": "dated", "pages": policy["pages"],
         })
     if SYNTHETIC_FILE.exists():
         documents.extend(json.loads(SYNTHETIC_FILE.read_text(encoding="utf-8")))
     return documents
+
+def _document_chunks(doc):
+    """Chunk each policy page independently; never manufacture cross-page evidence."""
+    if doc.get("pages"):
+        return [
+            (chunk, page["page_number"], page["section"])
+            for page in doc["pages"]
+            for chunk in _chunks(page["content"])
+        ]
+    return [(chunk, None, None) for chunk in _chunks(doc["content"])]
+
+
+def _ensure_index(client=None):
+    # Upgrade legacy SQLite safely, including MCP subprocesses and local clones.
+    if KNOWLEDGE_DB.exists():
+        with sqlite3.connect(KNOWLEDGE_DB) as db:
+            if db.execute("PRAGMA user_version").fetchone()[0] == INDEX_SCHEMA_VERSION:
+                return
+    ingest_documents(client)
+
 
 def _select_embedding_mode(client):
     if client is None:
@@ -91,7 +111,12 @@ def ingest_documents(client=None, root: Path | None = None):
           document_id TEXT PRIMARY KEY, policy_id TEXT, title TEXT NOT NULL,
           source_filename TEXT NOT NULL, content TEXT NOT NULL, source_type TEXT NOT NULL,
           last_updated TEXT, freshness TEXT NOT NULL, content_hash TEXT NOT NULL)""")
-        db.execute("CREATE TABLE IF NOT EXISTS chunks (chunk_id TEXT PRIMARY KEY, document_id TEXT, text TEXT NOT NULL, embedding TEXT)")
+        db.execute("CREATE TABLE IF NOT EXISTS chunks (chunk_id TEXT PRIMARY KEY, document_id TEXT, text TEXT NOT NULL, embedding TEXT, page_number INTEGER, section TEXT)")
+        columns = {row[1] for row in db.execute("PRAGMA table_info(chunks)")}
+        if "page_number" not in columns:
+            db.execute("ALTER TABLE chunks ADD COLUMN page_number INTEGER")
+        if "section" not in columns:
+            db.execute("ALTER TABLE chunks ADD COLUMN section TEXT")
         current = set()
         for doc in docs:
             current.add(doc["document_id"])
@@ -99,24 +124,32 @@ def ingest_documents(client=None, root: Path | None = None):
             db.execute("INSERT OR REPLACE INTO documents VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                        (doc["document_id"], doc.get("policy_id"), doc["title"], doc["source_filename"], doc["content"], doc["source_type"], doc.get("last_updated"), doc.get("freshness", "unknown"), digest))
             db.execute("DELETE FROM chunks WHERE document_id=?", (doc["document_id"],))
-            for i, chunk in enumerate(_chunks(doc["content"])):
-                db.execute("INSERT INTO chunks VALUES (?, ?, ?, ?)", (f"{doc['document_id']}:{i}", doc["document_id"], chunk, None))
+            chunks = _document_chunks(doc)
+            for i, (chunk, page, section) in enumerate(chunks):
+                db.execute("INSERT INTO chunks (chunk_id, document_id, text, embedding, page_number, section) VALUES (?, ?, ?, ?, ?, ?)",
+                           (f"{doc['document_id']}:{i}", doc["document_id"], chunk, None, page, section))
             if chroma_collection is not None:
-                chunk_values = _chunks(doc["content"])
-                embeddings = []
-                for value in chunk_values:
-                    if mode == "openai":
-                        embeddings.append(client.embeddings.create(model=EMBEDDING_MODEL, input=value).data[0].embedding)
-                    else:
-                        embeddings.append(_fallback_embedding(value, dimensions))
+                chunk_values = [chunk for chunk, _, _ in chunks]
+                if mode == "openai":
+                    response = client.embeddings.create(model=EMBEDDING_MODEL, input=chunk_values)
+                    embeddings = [item.embedding for item in sorted(response.data, key=lambda item: item.index)]
+                else:
+                    embeddings = [_fallback_embedding(value, dimensions) for value in chunk_values]
                 ids = [f"{doc['document_id']}:{i}" for i in range(len(chunk_values))]
                 chroma_collection.delete(where={"document_id": doc["document_id"]})
                 chroma_collection.upsert(ids=ids, documents=chunk_values,
-                    embeddings=embeddings, metadatas=[{"document_id": doc["document_id"], "source_filename": doc["source_filename"], "policy_id": doc.get("policy_id") or "", "last_updated": doc.get("last_updated") or "unknown"} for _ in chunk_values])
+                    embeddings=embeddings, metadatas=[
+                        {"document_id": doc["document_id"], "title": doc["title"],
+                         "source_filename": doc["source_filename"], "policy_id": doc.get("policy_id") or "",
+                         "last_updated": doc.get("last_updated") or "unknown", "source_type": doc["source_type"],
+                         "freshness": doc.get("freshness", "unknown"), "page_number": page or 0,
+                         "section": section or ""}
+                        for _, page, section in chunks])
         if current:
             placeholders = ",".join("?" for _ in current)
             db.execute(f"DELETE FROM chunks WHERE document_id NOT IN ({placeholders})", tuple(current))
             db.execute(f"DELETE FROM documents WHERE document_id NOT IN ({placeholders})", tuple(current))
+        db.execute(f"PRAGMA user_version = {INDEX_SCHEMA_VERSION}")
         db.commit()
     return {"documents": len(docs), "database": str(KNOWLEDGE_DB), **get_embedding_status()}
 
@@ -133,23 +166,19 @@ def cosine_similarity(vector_a, vector_b):
         np.linalg.norm(a) * np.linalg.norm(b)
     )
 
-def build_policy_index(client): # The OpenAI client is passed in when this function is called.
+def build_policy_index(client):
     policies = load_policies()
-
-    policy_texts = [
-        policy["title"] + "\n" + policy["content"]
-        for policy in policies
-    ]
-
+    records = [(policy, policy["title"] + "\n" + policy["content"]) for policy in policies]
+    records.extend((page, page["content"]) for policy in policies for page in policy["pages"])
     try:
-        response = client.embeddings.create(model="text-embedding-3-small", input=policy_texts)
-        for item in response.data:
-            policies[item.index]["embedding"] = item.embedding
+        result = client.embeddings.create(model=EMBEDDING_MODEL, input=[text for _, text in records])
+        for item in result.data:
+            records[item.index][0]["embedding"] = item.embedding
     except Exception:
-        for policy in policies:
-            policy["embedding"] = _fallback_embedding(policy["title"] + "\n" + policy["content"])
-
+        for record, text in records:
+            record["embedding"] = _fallback_embedding(text)
     return policies
+
 
 def _fallback_embedding(text, dimensions=64):
     vector = [0.0] * dimensions
@@ -159,8 +188,7 @@ def _fallback_embedding(text, dimensions=64):
 
 def search_docs(query, client=None, limit=5):
     """Knowledge MCP search_docs-compatible result, with multiple evidence chunks."""
-    if not KNOWLEDGE_DB.exists():
-        ingest_documents(client)
+    _ensure_index(client)
     try:
         import chromadb
         mode, dimensions, reason = _select_embedding_mode(client)
@@ -168,14 +196,19 @@ def search_docs(query, client=None, limit=5):
         collection = chromadb.PersistentClient(path=str(CHROMA_DIR)).get_or_create_collection(f"{CHROMA_COLLECTION_PREFIX}_{mode}", metadata={"hnsw:space": "cosine", "embedding_mode": mode})
         if collection.count():
             vector = None
-            if client is not None:
+            if mode == "openai" and client is not None:
                 vector = client.embeddings.create(model=EMBEDDING_MODEL, input=query).data[0].embedding
             else:
                 vector = _fallback_embedding(query, dimensions)
             found = collection.query(query_embeddings=[vector], n_results=min(limit, collection.count()), include=["documents", "metadatas", "distances"])
             output = []
             for text, metadata, distance in zip(found["documents"][0], found["metadatas"][0], found["distances"][0]):
-                output.append({"document_id": metadata.get("document_id"), "policy_id": metadata.get("policy_id") or None, "title": metadata.get("source_filename", "").rsplit(".", 1)[0], "source_filename": metadata.get("source_filename"), "text": text, "similarity": round(max(0.0, 1.0 - float(distance)), 3), "last_updated": metadata.get("last_updated"), "source_type": "indexed", "freshness": "unknown"})
+                output.append({"document_id": metadata.get("document_id"), "policy_id": metadata.get("policy_id") or None,
+                               "title": metadata.get("title"), "source_filename": metadata.get("source_filename"),
+                               "text": text, "similarity": round(max(0.0, 1.0 - float(distance)), 3),
+                               "last_updated": metadata.get("last_updated"), "source_type": metadata.get("source_type", "indexed"),
+                               "freshness": metadata.get("freshness", "unknown"),
+                               "page_number": metadata.get("page_number") or None, "section": metadata.get("section") or None})
             return output
     except Exception:
         # Provider, Chroma, and dimension errors must degrade to the local
@@ -183,15 +216,21 @@ def search_docs(query, client=None, limit=5):
         pass
     with sqlite3.connect(KNOWLEDGE_DB) as db:
         rows = db.execute("""SELECT c.document_id,c.text,d.policy_id,d.title,d.source_filename,
-                   d.last_updated,d.source_type,d.freshness FROM chunks c JOIN documents d ON d.document_id=c.document_id""").fetchall()
+                   d.last_updated,d.source_type,d.freshness,c.page_number,c.section FROM chunks c JOIN documents d ON d.document_id=c.document_id""").fetchall()
     scored = sorted(((_lexical_score(query, row[1]), row) for row in rows), key=lambda x: x[0], reverse=True)
     return [{"document_id": r[0], "policy_id": r[2], "title": r[3], "source_filename": r[4],
              "text": r[1], "similarity": round(float(score), 3), "last_updated": r[5],
-             "source_type": r[6], "freshness": r[7]} for score, r in scored[:limit]]
+             "source_type": r[6], "freshness": r[7], "page_number": r[8], "section": r[9]} for score, r in scored[:limit]]
 
 def read_document(document_id):
-    if not KNOWLEDGE_DB.exists():
-        ingest_documents()
+    # Read the current authored PDF for policy documents, not a stale cached copy.
+    for policy in load_policies():
+        if policy["id"] == document_id:
+            return {"document_id": document_id, "policy_id": document_id, "title": policy["title"],
+                    "source_filename": policy["source_filename"], "content": policy["content"],
+                    "last_updated": policy["last_updated"], "source_type": "internal_policy", "freshness": "dated",
+                    "pages": policy["pages"]}
+    _ensure_index()
     with sqlite3.connect(KNOWLEDGE_DB) as db:
         row = db.execute("SELECT document_id,policy_id,title,source_filename,content,last_updated,source_type,freshness FROM documents WHERE document_id=?", (document_id,)).fetchone()
     if not row:
@@ -238,10 +277,7 @@ def search_it_policy(client, policies, query):
 
     # Compare the query embedding with every policy embedding.
     for policy in policies:
-        score = cosine_similarity(
-            query_embedding,
-            policy["embedding"]
-        )
+        score = cosine_similarity(query_embedding, policy["embedding"]) if len(query_embedding) == len(policy["embedding"]) else 0.0
         # Deterministic lexical signal stabilizes the offline fallback and
         # complements embeddings for short, domain-specific policy questions.
         score += 0.35 * _lexical_score(query, policy["title"] + " " + policy["content"])
@@ -258,17 +294,50 @@ def search_it_policy(client, policies, query):
             "error": "No policy document was found."
         }
 
+    # Explicit policy IDs take precedence over ambiguous cross-policy keywords.
     query_lower = query.lower()
-    keyword_policy = (("vpn", "IT-003"), ("password", "IT-002"), ("dock", "IT-001"), ("docking", "IT-001"))
-    for keyword, policy_id in keyword_policy:
-        if keyword in query_lower:
-            best_policy = next((p for p in policies if p.get("id") == policy_id), best_policy)
-            break
+    explicit = next((p for p in policies if p["id"].lower() in query_lower), None)
+    if explicit:
+        best_policy = explicit
+    else:
+        keyword_policy = (("vpn", "IT-003"), ("password", "IT-002"), ("dock", "IT-001"), ("docking", "IT-001"))
+        for keyword, policy_id in keyword_policy:
+            if keyword in query_lower:
+                best_policy = next((p for p in policies if p.get("id") == policy_id), best_policy)
+                break
 
-    # Return the useful policy fields, not the full embedding vector.
+    def page_score(page):
+        # The lexical score remains useful when an embedding service is unavailable.
+        lexical = _lexical_score(query, page["content"])
+        embedding = page.get("embedding")
+        semantic = float(cosine_similarity(query_embedding, embedding)) if embedding and len(embedding) == len(query_embedding) else 0.0
+        return lexical + 0.5 * semantic
+
+    pages = best_policy.get("pages", [])
+    ranked = sorted(pages, key=page_score, reverse=True)
+    # Specific page requests include the requested page, plus mandatory requirements
+    # and the best supporting page. General questions receive the best three pages.
+    requested = re.search(r"\bpage\s+(\d+)\b", query_lower)
+    pinned = next((page for page in pages if requested and page["page_number"] == int(requested.group(1))), None)
+    mandatory = next((page for page in pages if page["page_number"] == 1), None)
+    chosen = []
+    for page in [pinned, mandatory, *ranked]:
+        if page and page not in chosen:
+            chosen.append(page)
+        if len(chosen) >= 3:
+            break
+    chosen.sort(key=lambda page: page["page_number"])
+    results = [
+        {"document_id": best_policy["id"], "policy_id": best_policy["id"], "title": best_policy["title"],
+         "source_filename": best_policy["source_filename"], "page_number": page["page_number"],
+         "section": page["section"], "text": page["content"], "source_type": "internal_policy",
+         "last_updated": best_policy["last_updated"], "freshness": "dated", "similarity": round(page_score(page), 3)}
+        for page in chosen
+    ]
     return {
-        "source_id": best_policy["id"],
-        "title": best_policy["title"],
-        "content": best_policy["content"],
+        "source_id": best_policy["id"], "title": best_policy["title"],
+        "source_filename": best_policy.get("source_filename"),
+        "content": "\n\n".join(f"Page {page['page_number']}: {page['content']}" for page in chosen) if chosen else best_policy["content"],
+        "results": results, "last_updated": best_policy.get("last_updated"),
         "similarity": round(float(best_score), 3)
     }

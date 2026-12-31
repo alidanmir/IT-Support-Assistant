@@ -11,10 +11,14 @@ def _canonical_url(url):
         return None
 
 
+def _document_key(item):
+    return (item.get("document_id"), item.get("source_filename"), item.get("page_number"))
+
+
 def validate_sources(sources, retrieved):
     """Keep only deduplicated sources retrieved during the current turn."""
     allowed_documents = {
-        (item.get("document_id"), item.get("source_filename"))
+        _document_key(item): item
         for item in retrieved or []
         if item.get("document_id") or item.get("source_filename")
     }
@@ -23,7 +27,7 @@ def validate_sources(sources, retrieved):
     seen = set()
     for source in sources or []:
         url = _canonical_url(source.get("url"))
-        document_key = (source.get("document_id"), source.get("source_filename"))
+        document_key = _document_key(source)
         is_valid = (url and url in allowed_urls) or document_key in allowed_documents
         if not is_valid:
             continue
@@ -31,5 +35,7 @@ def validate_sources(sources, retrieved):
         if key in seen:
             continue
         seen.add(key)
-        valid.append({**source, "citation_valid": True})
+        # Page, title and section metadata must come from the retrieved document.
+        verified = allowed_documents.get(document_key) if not url else None
+        valid.append({**(verified or source), "citation_valid": True})
     return valid
