@@ -1,2 +1,5 @@
 # Optional evaluation-only dependencies; never install these for production serving.
 deepeval>=2.0,<3.0
+# DeepEval 2.9.x passes profiles_sample_rate, which is incompatible with the
+# Sentry 3.x client. Keep this pin evaluation-only.
+sentry-sdk<3.0

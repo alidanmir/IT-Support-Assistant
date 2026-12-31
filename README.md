@@ -221,17 +221,23 @@ Observability and evaluation details are in `docs/OBSERVABILITY.md` and
 
 ### Final live-verification status
 
-The local regression suite and offline 30-record comparison pilot pass. Live
-LangSmith and model-judged DeepEval calls remain manual steps because no
-LangSmith credential or explicit provider budget was available during the
-verification run. Optional packages are isolated from serving requirements;
-the current `deepeval` release has a known `click` constraint conflict with the
-existing Chroma/Hugging Face stack, so `pip check` must be rerun in a dedicated
-evaluation environment after pinning compatible versions.
+The final live pilot produced 15 provider-generated responses across five
+questions and three approaches. It used 4,549 provider-reported tokens and an
+application estimate of US$0.003261. Tavily was intentionally disabled, so
+five web attempts produced zero external results. These are pilot observations,
+not statistically significant improvements.
 
-Do not claim statistical improvement from the five-question pilot. Run paid
-comparisons only after approving a budget, rotating/replacing the exposed
-Tavily credential, and configuring LangSmith separately.
+LangSmith live verification received request roots and parent-linked child
+runs in project `it-support-assistant`; root metadata included request IDs,
+latency, token totals and estimated cost, while trace inputs remained
+metadata-only. DeepEval 2.9.7 executed in the dedicated `it-support-eval`
+environment using `sentry-sdk<3`; one representative sample scored 1.0 for
+relevancy, faithfulness, contextual precision and recall, and 0.73 for GEval
+correctness.
+
+The application environment contains production dependencies plus LangSmith;
+DeepEval is not installed there. See
+`data/evaluations/live_pilot_summary.md` for the sanitized pilot summary.
 
 Approval-gated full benchmark command:
 

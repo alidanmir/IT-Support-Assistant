@@ -61,12 +61,22 @@ def evaluate_with_deepeval(question=None, answer=None, contexts=None, expected=N
         return {"available": False, "reason": "DeepEval is not installed"}
     try:
         from deepeval.metrics import (
-            AnswerCorrectnessMetric,
             AnswerRelevancyMetric,
             ContextualPrecisionMetric,
             ContextualRecallMetric,
             FaithfulnessMetric,
         )
+        try:
+            from deepeval.metrics import AnswerCorrectnessMetric
+            correctness = AnswerCorrectnessMetric()
+        except ImportError:
+            from deepeval.metrics import GEval
+            from deepeval.test_case import LLMTestCaseParams
+            correctness = GEval(
+                name="Answer Correctness",
+                criteria="The answer must satisfy the expected facts and not contradict them.",
+                evaluation_params=[LLMTestCaseParams.INPUT, LLMTestCaseParams.ACTUAL_OUTPUT, LLMTestCaseParams.EXPECTED_OUTPUT],
+            )
         from deepeval.test_case import LLMTestCase
         case = LLMTestCase(
             input=question or "",
@@ -76,7 +86,7 @@ def evaluate_with_deepeval(question=None, answer=None, contexts=None, expected=N
         )
         metrics = [
             AnswerRelevancyMetric(), FaithfulnessMetric(),
-            ContextualPrecisionMetric(), ContextualRecallMetric(), AnswerCorrectnessMetric(),
+            ContextualPrecisionMetric(), ContextualRecallMetric(), correctness,
         ]
         scores = {}
         for metric in metrics:

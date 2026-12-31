@@ -21,7 +21,9 @@ def _safe_metadata(value):
     if isinstance(value, (list, tuple)):
         return [_safe_metadata(item) for item in value[:20]]
     if isinstance(value, dict):
-        allowed = {"route", "tool", "model", "status", "source_id", "count", "mode", "error_type"}
+        allowed = {"route", "tool", "model", "status", "source_id", "count", "mode", "error_type",
+                   "request_id", "latency_ms", "span_count", "error_count", "estimated_cost_usd",
+                   "prompt_tokens", "completion_tokens", "total_tokens"}
         return {key: _safe_metadata(item) for key, item in value.items() if key in allowed}
     return type(value).__name__
 
@@ -31,6 +33,7 @@ class _LangSmithSink:
 
     def __init__(self, request_id):
         self.run = None
+        self.run_id = uuid.UUID(request_id)
         if not (os.getenv("LANGSMITH_TRACING", "").lower() in {"1", "true", "yes"}
                 or os.getenv("LANGCHAIN_TRACING_V2", "").lower() in {"1", "true", "yes"}):
             return
@@ -45,8 +48,9 @@ class _LangSmithSink:
                 inputs={"request_id": request_id},
                 serialized={"name": "IT Support Assistant"},
                 project_name=os.getenv("LANGSMITH_PROJECT", "it-support-assistant"),
-                id=uuid.UUID(request_id),
+                id=self.run_id,
             )
+            self.run = True
         except Exception:
             self.run = None
 
@@ -55,8 +59,38 @@ class _LangSmithSink:
             return
         try:
             self.client.update_run(
-                self.run.id,
-                outputs={"status": "error" if error else "completed"},
+                self.run_id,
+                outputs=_safe_metadata(outputs),
+                error=type(error).__name__ if error else None,
+            )
+        except Exception:
+            pass
+
+    def start_span(self, name, kind, metadata):
+        if self.run is None:
+            return None
+        try:
+            child_id = uuid.uuid4()
+            self.client.create_run(
+                name=name,
+                run_type="tool" if kind in {"mcp_tool", "retrieval"} else "chain",
+                inputs=_safe_metadata(metadata),
+                serialized={"name": name, "kind": kind},
+                project_name=os.getenv("LANGSMITH_PROJECT", "it-support-assistant"),
+                id=child_id,
+                parent_run_id=self.run_id,
+            )
+            return child_id
+        except Exception:
+            return None
+
+    def finish_span(self, child, span, error=None):
+        if child is None:
+            return
+        try:
+            self.client.update_run(
+                child,
+                outputs={"status": "error" if error else "completed", "latency_ms": span.get("latency_ms")},
                 error=type(error).__name__ if error else None,
             )
         except Exception:
@@ -76,6 +110,7 @@ class RequestTrace:
     def span(self, name, kind="custom", metadata=None):
         started = time.perf_counter()
         span = {"name": name, "kind": kind, "metadata": _safe_metadata(metadata or {})}
+        child = self._sink.start_span(name, kind, metadata or {})
         try:
             yield span
         except Exception as exc:
@@ -87,6 +122,7 @@ class RequestTrace:
             span["latency_ms"] = round((time.perf_counter() - started) * 1000, 2)
             span.setdefault("status", "completed")
             self.spans.append(span)
+            self._sink.finish_span(child, span, None if span["status"] == "completed" else RuntimeError(span.get("error_type", "span_error")))
 
     def record_usage(self, usage, model=None):
         if usage is None:
@@ -113,7 +149,17 @@ class RequestTrace:
                   "estimated_cost_usd": self.estimated_cost_usd(),
                   "errors": self.errors,
                   "latency_ms": round((time.perf_counter() - self.started) * 1000, 2), **extra}
-        self._sink.finish({"status": "completed"}, self.errors[0] if self.errors else None)
+        self._sink.finish({
+            "status": "error" if self.errors else "completed",
+            "request_id": self.request_id,
+            "latency_ms": record["latency_ms"],
+            "span_count": len(self.spans),
+            "error_count": len(self.errors),
+            "prompt_tokens": self.usage["prompt_tokens"],
+            "completion_tokens": self.usage["completion_tokens"],
+            "total_tokens": self.usage["total_tokens"],
+            "estimated_cost_usd": record["estimated_cost_usd"],
+        }, self.errors[0] if self.errors else None)
         logger.info(json.dumps(record, separators=(",", ":")))
         return record
 
