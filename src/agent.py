@@ -8,11 +8,19 @@
 import json
 import re
 import time
+import uuid
 
 from src.mcp_runtime import call_tool_sync
 from src.observability import RequestTrace
 from src.retrieval import read_document, search_docs, search_it_policy
-from src.routing import ToolBudget
+from src.routing import (
+    ToolBudget,
+    grade_evidence,
+    requires_corrective_rag,
+    rewrite_external_query,
+    should_use_web,
+)
+from src.security import sanitize_external_query
 from src.tickets import create_dock_ticket, get_ticket
 from src.tools import assistant_tools
 from src.web import fetch_page, web_search
@@ -82,6 +90,8 @@ def execute_tool(
         client,
         policies,
         owner_session_id=None,
+        confirmation_text="",
+        confirmation_history=None,
 ):
 
     """
@@ -90,11 +100,14 @@ def execute_tool(
     """
 
     if tool_name == "search_it_policy":
-        return search_it_policy(
+        result = search_it_policy(
             client,
             policies,
             **arguments
         )
+        if isinstance(result, dict):
+            result.setdefault("_execution", {"mode": "local_fallback", "status": "completed"})
+        return result
 
     if tool_name == "search_docs":
         return call_tool_sync("search_docs", arguments, lambda: {"results": search_docs(arguments["query"])})
@@ -110,7 +123,7 @@ def execute_tool(
 
     if tool_name == "create_dock_ticket":
         confirmed = arguments.pop("user_confirmed", False)
-        if not confirmed:
+        if not confirmed or not _has_explicit_confirmation(confirmation_text, confirmation_history or []):
             return {"error": "Explicit user confirmation is required before ticket creation."}
         arguments["owner_session_id"] = owner_session_id
         return call_tool_sync("create_dock_ticket", {**arguments, "user_confirmed": True}, lambda: create_dock_ticket(**arguments))
@@ -166,6 +179,8 @@ def support_chat(
     
     # Build the messages sent to the model
 
+    trace = trace or RequestTrace()
+    knowledge_budget = ToolBudget(3)
     messages = [
         {
             "role": "system",
@@ -178,13 +193,18 @@ def support_chat(
         }
     ]
 
+    corrective_state = {"web_used": False, "external_unavailable": False, "grade": None}
+    if requires_corrective_rag(question):
+        _run_corrective_prefetch(
+            question, messages, client, policies, knowledge_budget, trace,
+            owner_session_id, corrective_state,
+        )
+
 
     # Let the model use tools if needed
 
     # A request may need more than one tool step.
 
-    trace = trace or RequestTrace()
-    knowledge_budget = ToolBudget(3)
     for _ in range(max_tool_rounds):
         # Send the current conversation to the model.
         # assistant_tools is the list of tools the model can choose from.
@@ -200,7 +220,7 @@ def support_chat(
             trace.record_usage(getattr(response, "usage", None), "gpt-4.1-mini")
         except Exception as exc:
             trace.record_error(exc, "response_generation")
-            return _offline_support(question, history, client, policies)
+            return _offline_support(question, history, client, policies, owner_session_id=owner_session_id)
 
         message = response.choices[0].message
 
@@ -218,9 +238,11 @@ def support_chat(
         if not message.tool_calls:
 
             # Save the updated history without the system prompt.
-            history[:] = messages[1:]
+            history[:] = _compact_history(messages[1:])
 
             # Return the final text response.
+            if corrective_state["external_unavailable"]:
+                return _external_abstention(question)
             return message.content
 
         # If a tool was requested, run it.
@@ -256,14 +278,28 @@ def support_chat(
                         client,
                         policies,
                         owner_session_id=owner_session_id,
+                        confirmation_text=question,
+                        confirmation_history=history,
                     )
             except Exception as exc:
                 trace.record_error(exc, tool_call.function.name)
                 tool_result = {"error": "Tool execution failed."}
             if isinstance(tool_result, dict) and ("results" in tool_result or "source_id" in tool_result):
-                with trace.span("evidence_grading", "evaluation", {"count": len(tool_result.get("results", [])), "source_id": tool_result.get("source_id")}):
+                evidence = tool_result.get("results") or [{"text": tool_result.get("content", ""), "last_updated": tool_result.get("last_updated")}]
+                grade = grade_evidence(question, evidence)
+                corrective_state["grade"] = grade
+                with trace.span("evidence_grading", "evaluation", {
+                    "count": len(evidence), "source_id": tool_result.get("source_id"), **grade,
+                }):
                     pass
-            trace.record_tool(tool_call.function.name, (time.perf_counter() - started) * 1000)
+                if tool_call.function.name == "search_docs" and should_use_web(grade, bool(evidence)):
+                    _maybe_append_web_fallback(
+                        question, messages, client, policies, knowledge_budget, trace,
+                        owner_session_id, corrective_state,
+                    )
+            execution = tool_result.get("_execution", {}) if isinstance(tool_result, dict) else {}
+            status = _tool_status(tool_result)
+            trace.record_tool(tool_call.function.name, (time.perf_counter() - started) * 1000, status=status, execution=execution.get("mode"))
 
             # Give the tool result back to the model so it can use it in the reply.
 
@@ -275,20 +311,22 @@ def support_chat(
 
     # Stop if the model reaches the tool-use limit.
 
-    history[:] = messages[1:]
+    history[:] = _compact_history(messages[1:])
 
+    if corrective_state["external_unavailable"]:
+        return _external_abstention(question)
     return (
         "I could not complete the request because "
         "too many tool actions were required."
     )
 
-def _offline_support(question, history, client, policies):
+def _offline_support(question, history, client, policies, owner_session_id=None):
     """Deterministic degraded mode keeps demo policy/ticket paths usable offline."""
     ticket_match = re.search(r"\bDEMO-\d{4,}\b", question, re.IGNORECASE)
     if "status" in question.lower() or "ticket" in question.lower() and ticket_match:
         if ticket_match:
             args = {"ticket_id": ticket_match.group(0)}
-            result = get_ticket(**args)
+            result = get_ticket(owner_session_id=owner_session_id, **args)
             history.extend([{"role": "assistant", "tool_calls": [{"function": {"name": "get_ticket", "arguments": json.dumps(args)}}]}, {"role": "tool", "content": json.dumps(result)}])
             return f"Ticket {args['ticket_id'].upper()} is currently {result.get('status', 'unavailable')}." if "error" not in result else result["error"]
         return "Please provide the ticket ID so I can look it up."
@@ -297,3 +335,142 @@ def _offline_support(question, history, client, policies):
     if result.get("source_id"):
         return f"Based on {result['source_id']} ({result['title']}):\n\n{result['content']}"
     return "I could not find an internal policy that answers that question."
+
+
+def _tool_status(result):
+    if not isinstance(result, dict):
+        return "failed"
+    if result.get("blocked"):
+        return "blocked"
+    if result.get("rate_limited") or result.get("unavailable") or result.get("error"):
+        return "failed"
+    return "completed"
+
+
+def _has_explicit_confirmation(question, history):
+    text = str(question or "").strip().lower()
+    recent_user_text = " ".join(
+        str(message.get("content", ""))
+        for message in history[-8:]
+        if message.get("role") == "user"
+    ).lower()
+    combined = f"{recent_user_text} {text}"
+    confirmation_requested = any(
+        message.get("role") == "assistant"
+        and "confirm" in str(message.get("content", "")).lower()
+        and "ticket" in str(message.get("content", "")).lower()
+        for message in history[-6:]
+    )
+    affirmative = re.search(r"\b(yes|y|confirm|confirmed|go ahead|proceed|do it|please do)\b", text)
+    direct_create = re.search(r"\b(create|submit|open)\s+(?:the\s+)?(?:support\s+)?ticket\b", text)
+    return bool(affirmative and re.search(r"\b(ticket|it|that)\b", combined)) or bool(direct_create and confirmation_requested)
+
+
+def _tool_call_message(name, arguments, call_id=None):
+    return {
+        "role": "assistant",
+        "content": None,
+        "tool_calls": [{
+            "id": call_id or f"call_{uuid.uuid4().hex[:12]}",
+            "type": "function",
+            "function": {"name": name, "arguments": json.dumps(arguments)},
+        }],
+    }
+
+
+def _append_tool_exchange(messages, name, arguments, result, call_id=None):
+    call_id = call_id or f"call_{uuid.uuid4().hex[:12]}"
+    messages.append(_tool_call_message(name, arguments, call_id))
+    messages.append({"role": "tool", "tool_call_id": call_id, "content": json.dumps(result)})
+    return call_id
+
+
+def _local_compatibility_result(results, grade):
+    """Expose a concise legacy policy shape alongside search_docs evidence."""
+    best = (results or [{}])[0]
+    result = {
+        "results": results,
+        "evidence_grade": grade,
+        "source_type": "internal",
+    }
+    if best.get("document_id"):
+        result.update({
+            "source_id": best.get("policy_id") or best.get("document_id"),
+            "title": best.get("title") or best.get("source_filename"),
+            "content": best.get("text", ""),
+        })
+    return result
+
+
+def _run_corrective_prefetch(question, messages, client, policies, budget, trace, owner_session_id, state):
+    try:
+        budget.consume("search_docs")
+    except RuntimeError:
+        state["external_unavailable"] = True
+        return
+    started = time.perf_counter()
+    with trace.span("search_docs", "retrieval", {"tool": "search_docs", "forced": True}):
+        local = execute_tool("search_docs", {"query": question}, client, policies, owner_session_id=owner_session_id)
+    results = local.get("results", []) if isinstance(local, dict) else []
+    grade = grade_evidence(question, results)
+    state["grade"] = grade
+    local_result = _local_compatibility_result(results, grade)
+    if isinstance(local, dict) and local.get("_execution"):
+        local_result["_execution"] = local["_execution"]
+    _append_tool_exchange(messages, "search_docs", {"query": question}, local_result)
+    trace.record_tool("search_docs", (time.perf_counter() - started) * 1000, status=_tool_status(local_result), execution=local.get("_execution", {}).get("mode") if isinstance(local, dict) else None)
+    trace.record_decision(grade, "local_first")
+    if results and grade.get("needs_full_document") and budget.calls.__len__() < budget.maximum:
+        document_id = results[0].get("document_id")
+        if document_id:
+            budget.consume("read_document")
+            full = execute_tool("read_document", {"document_id": document_id}, client, policies, owner_session_id=owner_session_id)
+            _append_tool_exchange(messages, "read_document", {"document_id": document_id}, full)
+            trace.record_tool("read_document", 0, status=_tool_status(full), execution=full.get("_execution", {}).get("mode") if isinstance(full, dict) else None)
+    if should_use_web(grade, bool(results)):
+        _maybe_append_web_fallback(question, messages, client, policies, budget, trace, owner_session_id, state)
+
+
+def _maybe_append_web_fallback(question, messages, client, policies, budget, trace, owner_session_id, state):
+    if state.get("web_used"):
+        return
+    try:
+        budget.consume("web_search")
+    except RuntimeError:
+        state["external_unavailable"] = True
+        return
+    query, reason = rewrite_external_query(question)
+    if not query:
+        result = {"blocked": True, "reason": reason, "results": []}
+    else:
+        started = time.perf_counter()
+        result = execute_tool("web_search", {"query": query}, client, policies, owner_session_id=owner_session_id)
+        trace.record_tool("web_search", (time.perf_counter() - started) * 1000, status=_tool_status(result), execution=result.get("_execution", {}).get("mode") if isinstance(result, dict) else None)
+    _append_tool_exchange(messages, "web_search", {"query": query or "[blocked]"}, result)
+    state["web_used"] = True
+    state["external_unavailable"] = not bool(result.get("results"))
+    trace.record_decision({"web_used": True, "web_status": _tool_status(result)}, "web_fallback")
+
+
+def _compact_history(history, max_tool_chars=4500):
+    compacted = []
+    for message in history:
+        item = dict(message)
+        if item.get("role") == "tool":
+            try:
+                result = json.loads(item.get("content", "{}"))
+                for result_item in result.get("results", []) if isinstance(result, dict) else []:
+                    if isinstance(result_item, dict) and isinstance(result_item.get("content"), str):
+                        result_item["content"] = result_item["content"][:900]
+                item["content"] = json.dumps(result)[:max_tool_chars]
+            except (TypeError, json.JSONDecodeError):
+                item["content"] = str(item.get("content", ""))[:max_tool_chars]
+        compacted.append(item)
+    return compacted
+
+
+def _external_abstention(question):
+    safe, _ = sanitize_external_query(question)
+    if safe:
+        return "I could not verify current public guidance right now, so I won't guess. Please try again when public research is available."
+    return "I can't send that question to public research because it may contain private or credential-like information. I can answer from internal policy when available."

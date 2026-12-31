@@ -177,6 +177,21 @@ structured responses, and close the subprocess/session after the request.
 Corrective RAG provides evidence grading and source precedence; the single
 agent performs conversation and intent orchestration.
 
+For freshness-sensitive public technical questions, the backend performs the
+corrective route itself: it searches internal evidence first, grades relevance,
+completeness, and freshness, sanitizes a public query, and invokes the Web MCP
+server only when the internal evidence is insufficient. This is enforced in
+Python rather than delegated to the model prompt. If public research is
+blocked or unavailable, the assistant abstains instead of asking the user to
+authorize a search or guessing. Web citations are returned only from validated
+retrieved URLs; internal policy sources remain separate from external sources.
+
+The authenticated `POST /conversation/reset` endpoint clears only the current
+conversation history. It preserves the signed session identity, ticket
+ownership, and cumulative usage budgets. In-flight requests are discarded if
+they finish after a reset, and stored tool results are compacted while keeping
+complete assistant/tool message sequences.
+
 ## Local development
 
 ```bash

@@ -42,11 +42,21 @@ keys or `DEMO_ACCESS_CODE` in Vercel.
 - A valid code starts a session; chat requests include a bearer token.
 - Health works without a token, while `/chat` returns `401` without one.
 - Ask a policy question and verify a policy source is shown.
+- Ask `What is the latest official Dell WD19 firmware guidance?`; verify the
+  backend searches local evidence, automatically performs safe public fallback
+  when local evidence is insufficient, and returns clickable external sources
+  without asking for permission.
+- Use `+ New conversation`; verify the authenticated session ID stays the same,
+  the backend history is cleared, and a new request does not inherit the prior
+  conversation.
 - Create a synthetic ticket only after explicit confirmation, then look it up
   in the same session.
 - Start a second session and verify the first session's created ticket is not
   accessible.
 - Confirm rate-limit and provider-unavailable messages are understandable.
+- If LangSmith tracing is enabled, verify traces contain metadata-only request
+  roots and child spans for retrieval, grading, routing, and tool execution;
+  prompts, answers, credentials, and private identifiers must not appear.
 
 ## Rollback and hosting limits
 

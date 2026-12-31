@@ -51,9 +51,18 @@ async def _call(module: str, name: str, arguments: dict):
 def call_tool_sync(name: str, arguments: dict, fallback):
     """Discover and invoke the real MCP tool; fallback is used only without the SDK."""
     try:
-        return asyncio.run(_call(SERVER_MODULES[name], name, arguments))
+        result = asyncio.run(_call(SERVER_MODULES[name], name, arguments))
+        if isinstance(result, dict):
+            result.setdefault("_execution", {"mode": "mcp", "status": "completed"})
+        return result
     except (ImportError, ModuleNotFoundError):
-        return fallback()
-    except Exception:
+        result = fallback()
+        if isinstance(result, dict):
+            result.setdefault("_execution", {"mode": "local_fallback", "status": "completed"})
+        return result
+    except Exception as exc:
         # A failed MCP subprocess must not take down internal policy/ticket UX.
-        return fallback()
+        result = fallback()
+        if isinstance(result, dict):
+            result.setdefault("_execution", {"mode": "local_fallback", "status": "completed", "mcp_error_type": type(exc).__name__})
+        return result

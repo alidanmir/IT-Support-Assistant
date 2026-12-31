@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 
 import "./App.css";
@@ -18,7 +18,7 @@ type Message = {
   sourceId?: string | null;
   ticket?: Ticket | null;
   sources?: Source[];
-  toolActivity?: { tool: string; status: string }[];
+  toolActivity?: { tool: string; status: string; execution?: string }[];
 };
 
 type Source = {
@@ -37,7 +37,7 @@ type ChatResponse = {
   source_id: string | null;
   ticket: Ticket | null;
   sources?: Source[];
-  tool_activity?: { tool: string; status: string }[];
+  tool_activity?: { tool: string; status: string; execution?: string }[];
 };
 
 type AuthResponse = {
@@ -56,6 +56,7 @@ function App() {
   const [accessCode, setAccessCode] = useState("");
   const [authToken, setAuthToken] = useState<string | null>(() => sessionStorage.getItem("demo_access_token"));
   const [authError, setAuthError] = useState("");
+  const activeRequest = useRef<AbortController | null>(null);
 
   async function authenticate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -109,6 +110,8 @@ function App() {
 
     setInput("");
     setIsLoading(true);
+    const controller = new AbortController();
+    activeRequest.current = controller;
 
     try {
       const response = await fetch(`${API_BASE_URL}/chat`, {
@@ -117,6 +120,7 @@ function App() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${authToken}`,
         },
+        signal: controller.signal,
         body: JSON.stringify({
           question,
           session_id: sessionId,
@@ -154,6 +158,9 @@ function App() {
         },
       ]);
     } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return;
+      }
       setMessages((currentMessages) => [
         ...currentMessages,
         {
@@ -165,14 +172,36 @@ function App() {
         },
       ]);
     } finally {
-      setIsLoading(false);
+      if (activeRequest.current === controller) {
+        activeRequest.current = null;
+        setIsLoading(false);
+      }
     }
   }
 
-  function startNewChat() {
-    setMessages([]);
-    setSessionId(null);
-    setInput("");
+  async function startNewChat() {
+    activeRequest.current?.abort();
+    activeRequest.current = null;
+    setIsLoading(false);
+    try {
+      const response = await fetch(`${API_BASE_URL}/conversation/reset`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (response.status === 401) {
+          logout("Your demo session expired. Please enter the access code again.");
+          return;
+        }
+        throw new Error(data.detail || "Unable to reset the conversation.");
+      }
+      setMessages([]);
+      setSessionId(data.session_id);
+      setInput("");
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : "Unable to reset the conversation.");
+    }
   }
 
   if (!authToken) {
@@ -313,10 +342,10 @@ function App() {
 
                       {message.toolActivity && message.toolActivity.length > 0 && (
                         <div className="activity-section">
-                          <span className="source-label">Completed activity</span>
+                          <span className="source-label">Tool activity</span>
                           {message.toolActivity.map((activity, activityIndex) => (
-                            <span className="activity-badge" key={`${activity.tool}-${activityIndex}`}>
-                              ✓ {activity.tool}
+                            <span className={`activity-badge ${activity.status}`} key={`${activity.tool}-${activityIndex}`}>
+                              {activity.status === "completed" ? "✓" : activity.status === "blocked" ? "⊘" : "!"} {activity.tool} ({activity.status}{activity.execution && activity.execution !== "unknown" ? ` · ${activity.execution}` : ""})
                             </span>
                           ))}
                         </div>
@@ -340,7 +369,7 @@ function App() {
                           {message.sources.map((source, sourceIndex) => (
                             source.url ? (
                               <a className="source-link" href={source.url} target="_blank" rel="noreferrer" key={`${source.url}-${sourceIndex}`}>
-                                {source.title || source.url}
+                                {source.source_type === "external" ? "External: " : ""}{source.title || source.url}
                               </a>
                             ) : (
                               <span className="source-badge" key={`${source.document_id}-${sourceIndex}`}>

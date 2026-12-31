@@ -23,7 +23,9 @@ def _safe_metadata(value):
     if isinstance(value, dict):
         allowed = {"route", "tool", "model", "status", "source_id", "count", "mode", "error_type",
                    "request_id", "latency_ms", "span_count", "error_count", "estimated_cost_usd",
-                   "prompt_tokens", "completion_tokens", "total_tokens"}
+                   "prompt_tokens", "completion_tokens", "total_tokens", "relevance", "completeness",
+                   "freshness", "needs_web", "needs_full_document", "has_local_results", "web_used",
+                   "web_status", "forced"}
         return {key: _safe_metadata(item) for key, item in value.items() if key in allowed}
     return type(value).__name__
 
@@ -127,7 +129,12 @@ class RequestTrace:
     def record_usage(self, usage, model=None):
         if usage is None:
             return
-        data = usage.model_dump() if hasattr(usage, "model_dump") else dict(usage)
+        if hasattr(usage, "model_dump"):
+            data = usage.model_dump()
+        elif isinstance(usage, dict):
+            data = usage
+        else:
+            data = vars(usage)
         prompt = int(data.get("prompt_tokens", data.get("input_tokens", 0)) or 0)
         completion = int(data.get("completion_tokens", data.get("output_tokens", 0)) or 0)
         total = int(data.get("total_tokens", prompt + completion) or 0)
@@ -139,8 +146,25 @@ class RequestTrace:
     def record_error(self, error, span="request"):
         self.errors.append({"span": span, "error_type": type(error).__name__})
 
-    def record_tool(self, name, duration_ms=0):
-        self.tools.append({"name": name, "duration_ms": round(duration_ms, 2)})
+    def record_tool(self, name, duration_ms=0, status="completed", execution=None):
+        self.tools.append({
+            "name": name,
+            "duration_ms": round(duration_ms, 2),
+            "status": status,
+            "execution": execution or "unknown",
+        })
+
+    def record_decision(self, metadata, name="routing"):
+        span = {
+            "name": name,
+            "kind": "routing",
+            "metadata": _safe_metadata(metadata),
+            "status": "completed",
+            "latency_ms": 0,
+        }
+        child = self._sink.start_span(name, "routing", metadata)
+        self.spans.append(span)
+        self._sink.finish_span(child, span)
 
     def finish(self, route, **extra):
         record = {"request_id": self.request_id, "route": route, "tools": self.tools,
