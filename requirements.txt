@@ -12,3 +12,4 @@ chromadb
 tavily-python
 mcp>=1.20.0,<2.0.0
 langsmith>=0.3,<1.0
+tiktoken>=0.8,<1

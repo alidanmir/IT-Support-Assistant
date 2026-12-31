@@ -13,17 +13,19 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from openai import OpenAI
 from pydantic import BaseModel, Field
 
-from src.agent import support_chat
+from src.agent import SYSTEM_PROMPT, support_chat
 from src.citations import validate_sources
+from src.context import fit_model_prompt, prompt_tokens, stored_turn, trim_history
 from src.demo_auth import (
     AuthenticationError,
     AuthenticationRateLimited,
     DemoAuth,
 )
-from src.demo_limits import DemoLimitExceeded, InMemoryBudget, estimate_tokens
+from src.demo_limits import DemoLimitExceeded, InMemoryBudget
 from src.observability import RequestTrace
 from src.retrieval import build_policy_index, get_embedding_status, ingest_documents
 from src.streaming import StreamCancelled
+from src.tools import assistant_tools
 
 load_dotenv()
 
@@ -95,9 +97,9 @@ MAX_REQUESTS_PER_MINUTE = int(os.getenv("DEMO_MAX_REQUESTS_PER_MINUTE", "30"))
 MAX_SESSION_REQUESTS = int(os.getenv("DEMO_MAX_REQUESTS_PER_SESSION", "40"))
 MAX_CLIENT_REQUESTS = int(os.getenv("DEMO_MAX_REQUESTS_PER_CLIENT", "60"))
 MAX_APPLICATION_REQUESTS = int(os.getenv("DEMO_MAX_APPLICATION_REQUESTS", "500"))
-MAX_INPUT_TOKENS = int(os.getenv("DEMO_MAX_INPUT_TOKENS", "1200"))
-MAX_OUTPUT_TOKENS = int(os.getenv("DEMO_MAX_OUTPUT_TOKENS", "800"))
-MAX_CUMULATIVE_TOKENS = int(os.getenv("DEMO_MAX_CUMULATIVE_TOKENS", "20000"))
+MAX_INPUT_TOKENS = int(os.getenv("DEMO_MAX_INPUT_TOKENS", "8000"))
+MAX_OUTPUT_TOKENS = int(os.getenv("DEMO_MAX_OUTPUT_TOKENS", "2000"))
+MAX_CUMULATIVE_TOKENS = int(os.getenv("DEMO_MAX_CUMULATIVE_TOKENS", "250000"))
 MAX_CONCURRENT_REQUESTS = int(os.getenv("DEMO_MAX_CONCURRENT_REQUESTS", "4"))
 MAX_TOOL_CALLS = int(os.getenv("DEMO_MAX_TOOL_CALLS", "3"))
 budget = InMemoryBudget(
@@ -191,15 +193,6 @@ def get_latest_tool_data(history):
     return source_id, ticket, validate_sources(source_candidates, retrieved_sources + source_candidates), activity, embedding_mode, degraded
 
 
-def _history_for_model(history):
-    """Keep whole conversation turns and never start with a tool response."""
-    if len(history) <= MAX_HISTORY_MESSAGES:
-        return list(history)
-    start = max(0, len(history) - MAX_HISTORY_MESSAGES)
-    while start < len(history) and history[start].get("role") != "user":
-        start += 1
-    return list(history[start:])
-
 
 def _tool_activity(history):
     results = {
@@ -274,23 +267,28 @@ def _prepare_chat(request, http_request, credentials):
         raise HTTPException(status_code=503, detail="OpenAI provider is not configured.")
     try:
         with session_locks[session_id]:
-            bounded_history = _history_for_model(sessions.get(session_id, []))
+            bounded_history = trim_history(sessions.get(session_id, []),
+                                           token_limit=MAX_INPUT_TOKENS,
+                                           max_messages=MAX_HISTORY_MESSAGES)
             generation = session_generations[session_id]
-        history_tokens = sum(estimate_tokens(str(message.get("content", ""))) for message in bounded_history)
-        input_tokens = estimate_tokens(request.question) + history_tokens
-        budget.reserve(
-            session_id,
-            _client_key(http_request),
-            input_tokens,
-            input_tokens + MAX_OUTPUT_TOKENS * (MAX_TOOL_CALLS + 1),
+        messages = [{"role": "system", "content": SYSTEM_PROMPT}] + bounded_history + [
+            {"role": "user", "content": request.question}
+        ]
+        fitted = fit_model_prompt(messages, len(bounded_history), max_input_tokens=MAX_INPUT_TOKENS,
+                                  tools=assistant_tools)
+        bounded_history = fitted[1:-1]
+        input_tokens = prompt_tokens(fitted, assistant_tools)
+        reservation = budget.reserve(
+            session_id, _client_key(http_request), input_tokens,
+            input_tokens + MAX_OUTPUT_TOKENS,
         )
     except DemoLimitExceeded as exc:
         raise HTTPException(status_code=429, detail=str(exc)) from None
-    return session_id, bounded_history, generation
+    return session_id, bounded_history, generation, reservation
 
 
 def _run_chat(request, prepared, *, stream_event=None, cancelled=lambda: False):
-    session_id, history, generation = prepared
+    session_id, history, generation, reservation = prepared
     try:
         trace = RequestTrace()
         if cancelled():
@@ -304,11 +302,15 @@ def _run_chat(request, prepared, *, stream_event=None, cancelled=lambda: False):
             policies,
             max_tool_rounds=MAX_TOOL_CALLS,
             max_output_tokens=MAX_OUTPUT_TOKENS,
+            max_input_tokens=MAX_INPUT_TOKENS,
+            usage_reservation=reservation,
             owner_session_id=session_id,
             trace=trace,
             **({"stream_event": stream_event, "cancelled": cancelled} if stream_event else {}),
         )
 
+        current_turn = history[history_start:]
+        source_id, ticket, sources, activity, embedding_mode, degraded = get_latest_tool_data(current_turn)
         with session_locks[session_id]:
             if cancelled():
                 raise StreamCancelled()
@@ -316,9 +318,10 @@ def _run_chat(request, prepared, *, stream_event=None, cancelled=lambda: False):
                 raise HTTPException(status_code=409, detail="Conversation was reset while the request was in flight.")
             if session_id not in sessions and len(sessions) >= 1000:
                 sessions.pop(next(iter(sessions)))
-            sessions[session_id] = _history_for_model(history)
-        current_turn = history[history_start:]
-        source_id, ticket, sources, activity, embedding_mode, degraded = get_latest_tool_data(current_turn)
+            sessions[session_id] = trim_history(
+                history[:history_start] + stored_turn(request.question, response or "", ticket),
+                token_limit=MAX_INPUT_TOKENS, max_messages=MAX_HISTORY_MESSAGES,
+            )
         activity = _tool_activity(current_turn)
         tool_names = [item["tool"] for item in activity]
         route = "ticket" if any(name in {"create_dock_ticket", "get_ticket"} for name in tool_names) else (
@@ -336,7 +339,7 @@ def _run_chat(request, prepared, *, stream_event=None, cancelled=lambda: False):
             request_id=trace_data["request_id"], embedding_mode=embedding_mode or trace_data.get("embedding_mode"), degraded=degraded
         )
     finally:
-        budget.release()
+        reservation.finish()
 
 
 @app.post("/chat", response_model=ChatResponse)
@@ -393,7 +396,7 @@ async def chat_stream(request: ChatRequest, http_request: Request,
     try:
         threading.Thread(target=worker, daemon=True).start()
     except Exception:
-        budget.release()
+        prepared[3].finish()
         raise
     return StreamingResponse(body(), media_type="application/x-ndjson",
                              headers={"Cache-Control": "no-cache, no-transform",

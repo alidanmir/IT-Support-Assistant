@@ -93,21 +93,21 @@ def test_request_and_token_budgets_reject_exhaustion():
         session_requests=1, client_requests=1, application_requests=1,
         input_tokens=2, cumulative_tokens=4, concurrent_requests=1,
     )
-    budget.reserve("s", "c", 2)
+    reservation = budget.reserve("s", "c", 2)
     try:
         budget.reserve("s", "c", 1)
     except DemoLimitExceeded:
         pass
     else:
         raise AssertionError("budget should reject a second request")
-    budget.release()
+    reservation.finish()
 
 
 def test_conversation_reset_preserves_usage_allowance():
     auth._attempts.clear()
     token_data = _anonymous_token()
     session_id = token_data["session_id"]
-    backend.budget.reserve(session_id, "test-client", 1, 1)
+    reservation = backend.budget.reserve(session_id, "test-client", 1, 1)
     requests_before_reset = len(backend.budget._sessions[session_id])
     response = client.post(
         "/conversation/reset",
@@ -115,4 +115,4 @@ def test_conversation_reset_preserves_usage_allowance():
     )
     assert response.status_code == 200
     assert len(backend.budget._sessions[session_id]) == requests_before_reset
-    backend.budget.release()
+    reservation.finish()

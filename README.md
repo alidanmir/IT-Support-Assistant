@@ -131,7 +131,7 @@ DeepEval is an optional evaluation-only integration. Its verified scope covers r
 - Ticket creation requires explicit confirmation independently of model flags.
 - External queries reject credentials, identifiers, ticket IDs, private hosts, internal language and other confidential patterns.
 - Public URLs are checked for allowed schemes, private/reserved IPs, DNS resolution and unsafe redirects.
-- Request size, question length, request rate, concurrency, tool rounds, input tokens and cumulative tokens are bounded.
+- Request size, question length, request rate, concurrency, tool rounds, input tokens and cumulative tokens are bounded. The default generation limits are 8,000 estimated prompt tokens per model call, 2,000 output tokens per completion, and 250,000 cumulative generation tokens per anonymous session. Provider-reported usage replaces each round's reservation; when missing, the estimated reservation is charged. Earlier conversation turns are dropped as necessary, and historical retrieval payloads are not replayed. Current-turn evidence is compacted only in the model-facing copy, retaining source metadata for the API. These limits are not a provider billing cap and do not include MCP embedding calls or Tavily charges.
 - Tickets, sessions and usage counters are process-local and may disappear on restart. In-memory limits reset after restarts/redeploys and cannot guarantee a provider billing cap. This demo does not provide an enterprise identity provider, durable database, shared distributed limiter or production ITSM integration.
 
 ## Technology stack

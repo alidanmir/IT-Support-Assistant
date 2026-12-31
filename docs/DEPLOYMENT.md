@@ -20,6 +20,14 @@ The remaining `DEMO_*` variables in `.env.example` configure conservative
 request, token, concurrency, tool, and Tavily limits. Application estimates
 are protective controls, not guaranteed provider billing caps.
 
+Defaults and production environment overrides:
+- `DEMO_MAX_INPUT_TOKENS=8000` (estimated prompt including system instructions, tools, conversation and evidence)
+- `DEMO_MAX_OUTPUT_TOKENS=2000` (per model completion)
+- `DEMO_MAX_CUMULATIVE_TOKENS=250000` (generation tokens per anonymous session)
+- Provider-reported generation usage reconciles each round; interrupted/unreported calls conservatively retain their estimated reservation. Embedding/token usage from MCP subprocesses and Tavily billing are outside this chat-generation ledger.
+- Older conversational turns and retrieved payloads are pruned without changing the visible chat. Conversation reset does not reset usage.
+- For an existing manually created Render service, update these three environment variables in its dashboard; changing `render.yaml` alone may not update dashboard overrides.
+
 Configure `VITE_API_URL` in Vercel as the Render API origin, for example
 `https://it-support-assistant-kmkm.onrender.com`. Do not configure provider
 keys or session secrets in Vercel.
