@@ -7,6 +7,9 @@ import remarkGfm from "remark-gfm";
 import { canonicalSourceKey, sourcePresentation, uniqueSources } from "./sources";
 import type { Source } from "./sources";
 import { readChatStream } from "./stream";
+import { citedPolicy, parsePolicies, policyQuestion } from "./policies";
+import type { CompanyPolicy } from "./policies";
+import { PolicyLibrary, PolicyViewer } from "./PolicyLibrary";
 import "./App.css";
 
 type Ticket = {
@@ -67,7 +70,10 @@ function SourceLogo({ favicon, label }: { favicon: string | null; label: string 
   );
 }
 
-function SourceList({ sources, sourceId }: { sources: Source[]; sourceId?: string | null }) {
+function SourceList({ sources, sourceId, policies, onOpenPolicy }: {
+  sources: Source[]; sourceId?: string | null; policies: CompanyPolicy[];
+  onOpenPolicy: (policy: CompanyPolicy) => void;
+}) {
   const items = uniqueSources(sources, sourceId);
   const web = items.filter((source) => source.url);
   const internal = items.filter((source) => !source.url);
@@ -110,15 +116,27 @@ function SourceList({ sources, sourceId }: { sources: Source[]; sourceId?: strin
             <span className="source-count">{internal.length}</span>
           </div>
           <div className="source-list">
-            {internal.map((source) => (
-              <div className="source-card internal-source-card" key={canonicalSourceKey(source)}>
-                <span className="source-logo internal-source-logo" aria-hidden="true">▤</span>
-                <span className="source-copy">
-                  <span className="source-title">{sourcePresentation(source).title}</span>
-                  <span className="source-meta">Company knowledge base{source.policy_id ? " · " + source.policy_id : ""}</span>
-                </span>
-              </div>
-            ))}
+            {internal.map((source) => {
+              const policy = citedPolicy(source, policies);
+              const contents = (
+                <>
+                  <span className="source-logo internal-source-logo" aria-hidden="true">▤</span>
+                  <span className="source-copy">
+                    <span className="source-title">{policy?.title || sourcePresentation(source).title}</span>
+                    <span className="source-meta">Company knowledge base{(policy?.id || source.policy_id) ? " · " + (policy?.id || source.policy_id) : ""}</span>
+                  </span>
+                </>
+              );
+              return policy ? (
+                <button type="button" className="source-card internal-source-card policy-source-link"
+                  key={canonicalSourceKey(source)} onClick={() => onOpenPolicy(policy)}
+                  aria-label={"Read policy: " + policy.title}>
+                  {contents}<span className="policy-source-arrow" aria-hidden="true">›</span>
+                </button>
+              ) : (
+                <div className="source-card internal-source-card" key={canonicalSourceKey(source)}>{contents}</div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -138,6 +156,40 @@ function App() {
   const [authError, setAuthError] = useState("");
   const [isInitializing, setIsInitializing] = useState(() => !sessionStorage.getItem("demo_access_token"));
   const activeRequest = useRef<AbortController | null>(null);
+  const composer = useRef<HTMLInputElement>(null);
+  const [catalog, setCatalog] = useState<{ token: string; attempt: number; policies: CompanyPolicy[]; error: boolean } | null>(null);
+  const [catalogAttempt, setCatalogAttempt] = useState(0);
+  const [activePolicy, setActivePolicy] = useState<CompanyPolicy | null>(null);
+  const currentCatalog = catalog?.token === authToken && catalog?.attempt === catalogAttempt ? catalog : null;
+  const companyPolicies = currentCatalog?.policies || [];
+
+  useEffect(() => {
+    if (!authToken) return;
+    const controller = new AbortController();
+    async function loadCatalog(token: string) {
+      try {
+        const response = await fetch(`${API_BASE_URL}/policies`, {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
+          cache: "no-store",
+        });
+        if (!response.ok) throw new Error("Unable to load policies.");
+        const policies = parsePolicies(await response.json());
+        if (!controller.signal.aborted) setCatalog({ token, attempt: catalogAttempt, policies, error: false });
+      } catch {
+        if (!controller.signal.aborted) setCatalog({ token, attempt: catalogAttempt, policies: [], error: true });
+      }
+    }
+    void loadCatalog(authToken);
+    return () => controller.abort();
+  }, [authToken, catalogAttempt]);
+
+  function askAboutPolicy(policy: CompanyPolicy) {
+    setActivePolicy(null);
+    setInput((previous) => previous.trim() ? previous.trim() + " " + policyQuestion(policy) : policyQuestion(policy));
+    requestAnimationFrame(() => composer.current?.focus());
+  }
+
 
   async function initializeAnonymousSession() {
     setIsInitializing(true);
@@ -184,6 +236,7 @@ function App() {
     setDraft("");
     sessionStorage.removeItem("demo_access_token");
     sessionStorage.removeItem("demo_session_id");
+    setActivePolicy(null);
     setAuthToken(null);
     setSessionId(null);
     setMessages([]);
@@ -337,9 +390,10 @@ function App() {
         <button className="new-chat-button" disabled={isResetting} onClick={startNewChat}>
           <span aria-hidden="true">＋</span> {isResetting ? "Starting fresh…" : "New conversation"}
         </button>
+        <PolicyLibrary policies={companyPolicies} loading={!currentCatalog} error={Boolean(currentCatalog?.error)}
+          onRetry={() => setCatalogAttempt((attempt) => attempt + 1)} onOpen={setActivePolicy} />
         <div className="sidebar-section">
           <p className="sidebar-label">What I can help with</p>
-          <div className="capability"><span aria-hidden="true">▣</span><p>Company IT policies</p></div>
           <div className="capability"><span aria-hidden="true">◫</span><p>Ticket status and details</p></div>
           <div className="capability"><span aria-hidden="true">＋</span><p>Docking station issues</p></div>
         </div>
@@ -377,7 +431,7 @@ function App() {
                     <span className="message-name">{message.role === "user" ? "You" : "IT Support Assistant"}</span>
                     <div className="message-bubble">
                       {message.role === "assistant" ? <MarkdownResponse content={message.content} /> : message.content}
-                      {message.role === "assistant" && <SourceList sources={message.sources || []} sourceId={message.sourceId} />}
+                      {message.role === "assistant" && <SourceList sources={message.sources || []} sourceId={message.sourceId} policies={companyPolicies} onOpenPolicy={setActivePolicy} />}
                     </div>
                     {message.ticket && (
                       <div className="ticket-card">
@@ -418,12 +472,14 @@ function App() {
 
         <div className="input-container">
           <form className="chat-form" onSubmit={sendMessage}>
-            <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask an IT support question…" disabled={isLoading || isResetting || !authToken} />
+            <input ref={composer} value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask an IT support question…" disabled={isLoading || isResetting || !authToken} />
             <button type="submit" disabled={isLoading || isResetting || !input.trim()}>Send</button>
           </form>
           <p className="disclaimer">Demo assistant · Tickets are stored locally and are not sent to a real IT department.</p>
         </div>
       </main>
+      {activePolicy && <PolicyViewer key={activePolicy.id} policy={activePolicy} canAsk={!isLoading && !isResetting}
+        onClose={() => setActivePolicy(null)} onAsk={askAboutPolicy} />}
     </div>
   );
 }

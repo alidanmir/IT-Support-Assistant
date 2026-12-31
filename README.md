@@ -6,6 +6,11 @@ This is a portfolio demonstration, not a production ITSM system. Tickets are sto
 
 [Live demo](https://it-support-assistant-theta.vercel.app) · [Backend API](https://it-support-assistant-kmkm.onrender.com) · [API documentation](https://it-support-assistant-kmkm.onrender.com/docs) · [GitHub repository](https://github.com/alidanmir/IT-Support-Assistant)
 
+
+### Company policy library
+
+Browse or search the full authored demo policies directly from the sidebar, open internal policy citation cards, or select **Ask AI about this policy** to draft an editable question. The viewer uses the authenticated, read-only `GET /policies` endpoint, backed by the same `data/policies.json` records as retrieval. Browsing and search do not call OpenAI or Tavily or consume chat tokens. The policy drawer preserves the active conversation and closes on Escape.
+
 ## Project overview
 
 Traditional static chatbots can repeat a knowledge article, but they struggle with incomplete evidence, freshness-sensitive questions, privacy boundaries, and actions that require authorization. This application treats support as a controlled workflow: retrieve internal evidence first, grade relevance, completeness and freshness, research public sources only when eligible, and return a response with provenance. Ticket creation stays human-in-the-loop and ticket ownership is enforced by the signed anonymous session.

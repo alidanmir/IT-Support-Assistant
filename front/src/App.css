@@ -222,3 +222,49 @@ a.source-card:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   .streaming-cursor { animation: none; }
 }
+
+/* Policy directory: read-only company documentation, separate from conversation. */
+.policy-library { margin-top: 30px; min-width: 0; }
+.policy-library-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 8px; padding: 0 0 10px; border: 0; color: #dae5f6; background: transparent; text-align: left; font-size: 12px; font-weight: 750; }
+.policy-library-toggle-end { display: flex; align-items: center; gap: 10px; color: #a8b8d0; }
+.policy-count { font-size: 11px; font-weight: 600; }
+.policy-search { width: 100%; min-width: 0; border: 1px solid #34445d; border-radius: 9px; padding: 9px 10px; background: #1a2940; color: #fff; font-size: 12px; }
+.policy-search::placeholder { color: #a3b2c9; }
+.policy-search:focus-visible, .policy-library button:focus-visible { outline: 2px solid #8db8ff; outline-offset: 2px; }
+.policy-list { list-style: none; padding: 0; margin: 9px 0 0; display: grid; gap: 4px; max-height: min(42vh, 25rem); overflow-y: auto; }
+.policy-list-item { display: flex; align-items: center; gap: 9px; width: 100%; border: 1px solid transparent; border-radius: 10px; padding: 10px 7px; color: #dce6f4; background: transparent; font-size: 12px; line-height: 1.4; text-align: left; }
+.policy-list-item:hover { border-color: #34445d; background: #1a2940; }
+.policy-file-icon { color: #8db8ff; flex: 0 0 18px; font-size: 18px; }
+.policy-list-copy { flex: 1; min-width: 0; display: grid; gap: 3px; overflow-wrap: anywhere; }
+.policy-list-copy small { color: #98a8bf; font-size: 10px; }
+.policy-chevron { color: #a3b2c9; font-size: 18px; }
+.policy-status { color: #a3b2c9; font-size: 12px; line-height: 1.5; }
+.policy-retry { display: block; color: #8db8ff; border: 0; background: transparent; padding: 5px 0; text-decoration: underline; }
+.policy-source-link { width: 100%; text-align: left; font: inherit; }
+.policy-source-link:hover { border-color: #9dbcf2; background: #fff; }
+.policy-source-link:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+.policy-source-arrow { color: #2563eb; margin-left: auto; font-size: 20px; }
+.policy-viewer { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(560px, 100%); max-width: 100%; height: 100%; max-height: 100%; padding: 0; border: 0; color: #253245; background: #fff; box-shadow: -16px 0 60px #17203326; }
+.policy-viewer[open] { display: flex; flex-direction: column; }
+.policy-viewer::backdrop { background: #111a2b66; }
+.policy-viewer-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 28px; border-bottom: 1px solid #e5eaf0; }
+.policy-viewer-close { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #dfe6ee; border-radius: 10px; background: #fff; color: #344054; font-size: 24px; line-height: 1; }
+.policy-viewer-close:hover { background: #f1f5f9; }
+.policy-viewer-body { flex: 1; min-height: 0; overflow-y: auto; padding: 28px; overflow-wrap: anywhere; }
+.policy-viewer-body h2 { margin: 0 0 24px; color: #172033; font-size: clamp(24px, 4vw, 32px); letter-spacing: -.035em; line-height: 1.2; }
+.policy-content { font-size: 15px; line-height: 1.75; }
+.policy-viewer-footer { padding: 18px 28px; border-top: 1px solid #e5eaf0; }
+.policy-viewer-footer p { font-size: 12px; color: #667085; margin-bottom: 0; }
+.policy-ask { display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; border: 0; border-radius: 11px; padding: 13px; background: #2563eb; color: #fff; font-weight: 750; }
+.policy-ask:focus-visible, .policy-viewer-close:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+@media (min-width: 681px) {
+  .sidebar { max-height: 100vh; overflow-y: auto; }
+  .sidebar-footer { padding-top: 24px; }
+}
+@media (max-width: 680px) {
+  .policy-library { margin-top: 16px; }
+  .policy-library-toggle { padding: 4px 0; }
+  .policy-library-toggle[aria-expanded="true"] { padding-bottom: 10px; }
+  .policy-list { max-height: 34vh; }
+  .policy-viewer-header, .policy-viewer-body, .policy-viewer-footer { padding: 18px; }
+}
