@@ -31,6 +31,20 @@ def test_public_ranking_labels_exact_official_related_and_anecdotal_evidence():
     assert not rows[1]["release_evidence"]["generation_match"]
 
 
+def test_unlisted_manufacturers_are_recognized_by_exact_query_hostname():
+    rows = rank_public_evidence(
+        "Can a CalDigit TS4 connect to a Framework Laptop 13 with two external monitors?",
+        [{
+            "title": "TS4 technical specifications",
+            "url": "https://www.caldigit.com/ts4/",
+            "content": "TS4 specifications for Framework Laptop 13 display support.",
+            "source_type": "external",
+        }],
+    )
+    assert rows[0]["evidence_class"] == "official_exact"
+    assert rows[0]["release_evidence"]["publisher_domain"]
+
+
 def test_applicability_can_be_established_across_separate_exact_official_pages():
     evidence = [
         {"title": "Dell WD19 specifications", "content": "WD19 dual display specifications.",
