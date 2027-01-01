@@ -71,6 +71,8 @@ as a security control.
   data is unavailable, so offline tests do not require network access.
 - `scripts/evaluate_intent.py` evaluates the held-out dataset at
   `data/evaluations/heldout_intent.jsonl`.
+- `scripts/retrieval_benchmark.py` compares the current hybrid retriever with
+  a transparent lexical document baseline using `data/evaluations/retrieval_eval.jsonl`.
 - `scripts/track_experiment.py` logs local MLflow runs when MLflow is installed;
   otherwise it records equivalent JSONL metadata. No hosted service is used.
 - MLflow is evaluation-only and listed in `requirements-evaluation.txt`; it is
@@ -87,15 +89,22 @@ hybrid layer measured:
 | Public-routing accuracy | 91.67% |
 | Private-boundary accuracy | 100% |
 | Unnecessary public retrieval | 0% |
+| Lexical baseline Recall@5 / MRR@5 / nDCG@5 | 1.000 / 1.000 / 0.975 |
+| Current hybrid Recall@5 / MRR@5 / nDCG@5 | 0.900 / 1.000 / 0.915 |
 | Full automated suite | 92 passed, 2 skipped |
 
 These are offline measurements on a small authored held-out set, not live
 provider evaluation or independently verified ground truth.
+The current hybrid index was not promoted as a retrieval improvement in this
+small benchmark because the lexical document baseline had higher Recall@5 and
+nDCG@5; this is an experiment result, not evidence that lexical retrieval is
+generally superior on a larger corpus.
 
 ## Reproduction
 
 ```bash
 conda run -n it-support-mcp python scripts/evaluate_intent.py
+conda run -n it-support-mcp python scripts/retrieval_benchmark.py
 conda run -n it-support-mcp python scripts/track_experiment.py \
   --metrics data/evaluations/heldout_intent_results.json \
   --param phase=1 --param strategy=deterministic_hybrid
