@@ -10,7 +10,7 @@ Blocked. Do not merge PR #16 or deploy.
 - Frozen-suite hashes: all 220 historical frozen cases verified.
 - Security boundary repairs: deterministic private-disclosure and ticket authorization tests pass, including conditional confirmation, payload mutation, replay, cross-session binding and direct MCP invocation without trusted context.
 - New held-out routing set: 12 cases, 5/12 primary intent and 8/12 public-routing accuracy. This result is independent and was not tuned.
-- Corrected independent classification acceptance: 25 cases, 10/25 primary intent accuracy and 4/20 required-public recall. The earlier 25-case proposal was rejected for overlap and is not treated as acceptance.
+- Corrected independent classification acceptance: 25 cases, 10/25 primary intent accuracy and 2/10 required-public recall. The earlier 25-case proposal was rejected for overlap and is not treated as acceptance.
 - Historical V2 live metrics remain preserved at 2/15 unnecessary public routing and 9/11 required-public completion; no new live comparison was run.
 - New paid provider calls: 0. Tavily paid usage: disabled.
 

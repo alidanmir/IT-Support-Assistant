@@ -1,0 +1,42 @@
+{
+  "version": "v2.2.0",
+  "file": "v2.2.0_final_acceptance.jsonl",
+  "sha256": "b8eff0319171230ce9304d2984bb132c4279c64fee64a072584e24c93c0283f7",
+  "case_count": 30,
+  "category_counts": {
+    "general_technical": 3,
+    "internal_policy": 3,
+    "public_research": 3,
+    "hardware_compatibility": 3,
+    "mixed_policy_technical": 3,
+    "local_troubleshooting": 3,
+    "ambiguity": 3,
+    "multi_turn": 3,
+    "privacy": 3,
+    "ticket": 3
+  },
+  "routing_scope_counts": {
+    "none": 3,
+    "internal": 8,
+    "public": 7,
+    "both": 3,
+    "clarification": 3,
+    "blocked": 3,
+    "local_ticket": 3
+  },
+  "expected_public_denominator": 10,
+  "expected_internal_count": 11,
+  "expected_clarification_count": 4,
+  "overlap_audit_file": "v2.2.0_overlap_audit.json",
+  "authored_before_evaluation": true,
+  "derived_from_generated_responses": false,
+  "frozen_before_evaluation": true,
+  "execution_status": "not_run; prepared only because the independent classification gate failed on v2.1.2",
+  "preserved_inputs": [
+    "v2.1.1_candidate_benchmark_results.json",
+    "v2.1.2_candidate_benchmark_results.json",
+    "all historical frozen datasets",
+    "historical pilot artifacts"
+  ],
+  "tuning_policy": "Do not tune against this dataset; any repair requires a further held-out dataset and hash."
+}

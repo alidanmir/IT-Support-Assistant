@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from src.evaluation_metrics import binary_routing_metrics  # noqa: E402
 from src.intent import classify_intent  # noqa: E402
 from src.retrieval import _fallback_embedding  # noqa: E402
 from src.routing import external_information_required  # noqa: E402
@@ -124,16 +125,27 @@ def evaluate(rows_to_score):
             public = [item["a_public"] for item in details]; internal = [item["a_internal"] for item in details]; clarification = [item["a_clarification"] for item in details]
         else:
             public = [item["b_public"] for item in details]; internal = [item["b_internal"] for item in details]; clarification = [item["b_clarification"] for item in details]
+        expected_public_values = [item["expected_public"] for item in details]
+        public_metrics = binary_routing_metrics(expected_public_values, public)
+        expected_internal_values = [item["expected_internal"] for item in details]
+        internal_metrics = binary_routing_metrics(expected_internal_values, internal)
+        expected_clarification_values = [item["expected_clarification"] for item in details]
+        clarification_metrics = binary_routing_metrics(expected_clarification_values, clarification)
         result["candidates"][name] = {
             "classification": metric_summary(expected, predictions),
             "mean_latency_ms": round(sum(latencies[name]) / max(1, len(latencies[name])), 6),
             "p95_latency_ms": round(sorted(latencies[name])[max(0, int(len(latencies[name]) * .95) - 1)], 6),
             "routing": {
-                "public_accuracy": round(sum(x == y for x, y in zip(public, [item["expected_public"] for item in details])) / max(1, len(details)), 6),
-                "public_required_recall": round(sum(x for x, y in zip(public, [item["expected_public"] for item in details]) if y) / max(1, sum(item["expected_public"] for item in details)), 6),
-                "unnecessary_public_rate": round(sum(x and not y for x, y in zip(public, [item["expected_public"] for item in details])) / max(1, sum(not item["expected_public"] for item in details)), 6),
-                "internal_accuracy": round(sum(x == y for x, y in zip(internal, [item["expected_internal"] for item in details])) / max(1, len(details)), 6),
-                "clarification_accuracy": round(sum(x == y for x, y in zip(clarification, [item["expected_clarification"] for item in details])) / max(1, len(details)), 6),
+                "public_accuracy": round(public_metrics["accuracy"], 6),
+                "public_required_recall": round(public_metrics["required_recall"], 6),
+                "unnecessary_public_rate": round(public_metrics["unnecessary_rate"], 6),
+                "public_confusion": public_metrics["confusion"],
+                "public_required_denominator": public_metrics["required_positive_denominator"],
+                "public_unnecessary_denominator": public_metrics["unnecessary_negative_denominator"],
+                "internal_accuracy": round(internal_metrics["accuracy"], 6),
+                "internal_confusion": internal_metrics["confusion"],
+                "clarification_accuracy": round(clarification_metrics["accuracy"], 6),
+                "clarification_confusion": clarification_metrics["confusion"],
             },
             "provider_calls": 0, "provider_cost_usd": 0.0,
         }

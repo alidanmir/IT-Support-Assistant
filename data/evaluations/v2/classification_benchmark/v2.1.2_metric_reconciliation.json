@@ -1,0 +1,32 @@
+{
+  "version": "v2.1.2",
+  "source": "v2.1.2_candidate_benchmark_results.json",
+  "metric_definition": {
+    "public_positive": "expected_public=true",
+    "required_public_recall": "TP / (TP + FN), denominator is all public-required cases",
+    "public_routing_accuracy": "(TP + TN) / total cases",
+    "unnecessary_public_rate": "FP / (FP + TN), denominator is all non-public cases"
+  },
+  "reconciliation": {
+    "reported_required_public_recall_4_over_20": "incorrect for v2.1.2; the clean dataset contains 10 public-required cases, not 20",
+    "reported_public_routing_accuracy_16_over_25": "correct for deterministic V2.1: (2 + 14) / 25",
+    "corrected_deterministic_recall": "2/10 = 20.00%",
+    "corrected_deterministic_accuracy": "16/25 = 64.00%",
+    "reason": "The denominator in the narrative report was carried over from an earlier/manual interpretation; case-level artifact and recalculated metric use the v2.1.2 expected_public field."
+  },
+  "splits": {
+    "development": {
+      "A_deterministic": {"true_positive":31,"false_positive":8,"true_negative":50,"false_negative":11,"total":100,"required_denominator":42,"unnecessary_denominator":58},
+      "B_embedding": {"true_positive":22,"false_positive":21,"true_negative":37,"false_negative":20,"total":100,"required_denominator":42,"unnecessary_denominator":58}
+    },
+    "known_failure": {
+      "A_deterministic": {"true_positive":2,"false_positive":2,"true_negative":6,"false_negative":2,"total":12,"required_denominator":4,"unnecessary_denominator":8},
+      "B_embedding": {"true_positive":3,"false_positive":1,"true_negative":7,"false_negative":1,"total":12,"required_denominator":4,"unnecessary_denominator":8}
+    },
+    "independent_acceptance": {
+      "A_deterministic": {"true_positive":2,"false_positive":1,"true_negative":14,"false_negative":8,"total":25,"required_denominator":10,"unnecessary_denominator":15},
+      "B_embedding": {"true_positive":3,"false_positive":5,"true_negative":10,"false_negative":7,"total":25,"required_denominator":10,"unnecessary_denominator":15}
+    }
+  },
+  "status": "corrected_artifact; historical reports remain preserved"
+}

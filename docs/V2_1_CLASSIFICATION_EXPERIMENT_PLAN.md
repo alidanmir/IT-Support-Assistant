@@ -27,7 +27,7 @@ The previously proposed US$0.13 response retest remains deferred and is excluded
 
 ## Tracking
 
-The offline A/B runs were recorded in the existing local MLflow setup with source commit `38d5e07`, dataset version `v2.1.2`, and separate split/candidate parameters. Run IDs and metrics are in [v2.1.2_mlflow_runs.json](../data/evaluations/v2/classification_benchmark/v2.1.2_mlflow_runs.json). Existing V1/V2 MLflow experiments were not overwritten.
+The offline A/B runs were recorded in the existing local MLflow setup with separate split/candidate parameters. Their preserved run IDs and metrics are in [v2.1.2_mlflow_runs.json](../data/evaluations/v2/classification_benchmark/v2.1.2_mlflow_runs.json). A provenance defect recorded `38d5e07` even though the checked-out investigation tree was `97e10cf`; the runs and metrics remain unchanged and the correction is documented in [v2.1.2_mlflow_provenance_correction.json](../data/evaluations/v2/classification_benchmark/v2.1.2_mlflow_provenance_correction.json). The recording helper now derives the checked-out commit by default. Existing V1/V2 MLflow experiments were not overwritten.
 
 ## Selection rule
 

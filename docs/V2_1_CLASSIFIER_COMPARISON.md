@@ -24,7 +24,7 @@ Candidate C and D only have mocked schema/routing tests. No mocked result is rep
 | Corrected independent v2.1.2, 25 | A | 40.00% | 35.872% | 20.00% | 6.667% | 60.00% |
 | Corrected independent v2.1.2, 25 | B | 20.00% | 12.190% | 30.00% | 33.333% | 72.00% |
 
-The first v2.1.1 proposal was rejected after overlap review found five exact duplicates and twelve semantic-screen hits against prior cases. Its results remain preserved as contaminated diagnostics, not acceptance. The corrected v2.1.2 set has 20 public-required cases: A's public recall is 4/20 and B's is 6/20. The unnecessary-public denominator is 15 non-public cases: A 1/15 and B 5/15. These are small-sample results and are not calibrated probabilities.
+The first v2.1.1 proposal was rejected after overlap review found five exact duplicates and twelve semantic-screen hits against prior cases. Its results remain preserved as contaminated diagnostics, not acceptance. The corrected v2.1.2 set has 10 public-required cases: A's public recall is 2/10 and B's is 3/10. The unnecessary-public denominator is 15 non-public cases: A 1/15 and B 5/15. These are small-sample results and are not calibrated probabilities.
 
 The complete confusion matrices and per-class precision/recall/F1 are in [the corrected candidate benchmark artifact](../data/evaluations/v2/classification_benchmark/v2.1.2_candidate_benchmark_results.json). The embedding candidate is not competitive as a standalone classifier in this corpus; raw similarity margins are not probabilities and do not justify a release decision.
 

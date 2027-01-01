@@ -4,7 +4,7 @@
 
 V2.1 did not introduce a broad classification or routing regression relative to V2. The low 12-case score is not evidence that V2.1 is worse than V2: exact matched execution shows that several failures were introduced in V2, several existed in V1, and V2.1 repaired the security boundary and some unnecessary public-routing behavior.
 
-The underlying deterministic strategy is still inadequate for unfamiliar semantic inputs. On the independent 25-case acceptance set, current deterministic V2.1 achieved 15/25 primary-intent accuracy (60.0%), 14/20 required-public recall (70.0%), 20/25 public-routing accuracy (80.0%), 22/25 internal-routing accuracy (88.0%), and 16/25 clarification accuracy (64.0%). These results are diagnostic, not a release gate replacement, and the set remains frozen and untuned.
+The underlying deterministic strategy is still inadequate for unfamiliar semantic inputs. On the corrected independent 25-case acceptance set, current deterministic V2.1 achieved 10/25 primary-intent accuracy (40.0%), 2/10 required-public recall (20.0%), 16/25 public-routing accuracy (64.0%), 19/25 internal-routing accuracy (76.0%), and 15/25 clarification accuracy (60.0%). These results are diagnostic, not a release gate replacement, and the set remains frozen and untuned.
 
 ## Exact matched comparison
 
