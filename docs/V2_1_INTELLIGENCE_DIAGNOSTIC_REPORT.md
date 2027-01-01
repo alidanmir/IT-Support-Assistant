@@ -25,7 +25,7 @@ No new framework, agent, retrieval stack or provider was added. The frozen datas
 
 ## Offline validation
 
-The full automated suite passes: **107 passed, 2 skipped**. Ruff passes for all modified source, tests and diagnostic scripts. The 2 skips are the pre-existing environment-dependent tests; they were not changed or reclassified.
+The earlier diagnostic report recorded **107 passed, 2 skipped** before the final MCP fail-closed regression test was added. The pushed repair tree then reported 108; the current investigation adds four isolated candidate/schema tests and now passes **112 passed, 2 skipped**. Ruff passes for all modified source, tests and diagnostic scripts. The 2 skips are the pre-existing environment-dependent tests; they were not changed or reclassified.
 
 The existing offline benchmarks were run without OpenAI, Tavily, LangSmith or DeepEval calls. Their historical output files were restored after execution so previous recorded results remain unchanged. The new V2.1 artifacts are separate:
 
@@ -37,6 +37,8 @@ The existing offline benchmarks were run without OpenAI, Tavily, LangSmith or De
 - [fresh held-out deterministic results](../data/evaluations/v2/v2.1_heldout_acceptance_results.json)
 
 The component inventory covers the requested 308-assertion target across intent, routing, query transformation, retrieval, evidence grading, ranking, context selection, generation, validation, MCP/authorization and E2E. Counts are explicitly marked as reused component assertions and are not additive unique-case counts.
+
+The initial V2.1 held-out extension was later audited for leakage and rejected as independent: five exact duplicates and twelve semantic-screen overlaps were found. It remains preserved as diagnostic history. A corrected 25-case v2.1.2 acceptance set was frozen with zero screen hits against 166 prior unique cases; its independent result is reported in the classification comparison documents.
 
 ## Held-out result and limitation
 

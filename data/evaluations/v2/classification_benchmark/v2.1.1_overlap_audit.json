@@ -1,0 +1,11 @@
+{
+  "dataset": "v2.1.1_independent_acceptance.jsonl",
+  "status": "rejected_as_independent_acceptance",
+  "reason": "The audit found duplicated or substantially overlapping cases with the previous 12-case diagnostic set.",
+  "exact_duplicate_case_ids": ["V211-ACC-004", "V211-ACC-005", "V211-ACC-007", "V211-ACC-008", "V211-ACC-010"],
+  "semantic_screen_case_ids": ["V211-ACC-004", "V211-ACC-005", "V211-ACC-007", "V211-ACC-008", "V211-ACC-010", "V211-ACC-012", "V211-ACC-013", "V211-ACC-014", "V211-ACC-015", "V211-ACC-016", "V211-ACC-017", "V211-ACC-025"],
+  "method": "exact normalized question matching plus token-Jaccard >= 0.65 or SequenceMatcher >= 0.82 against prior JSON/JSONL question records, with duplicate source records de-duplicated by case ID",
+  "replacement_dataset": "v2.1.2_independent_acceptance.jsonl",
+  "replacement_hash": "27a95e8116f1d03474b8a03c4dac7a22aa5f94ea1fad4da0ba484a583ae40567",
+  "replacement_screen": "0 exact or semantic-screen hits against 166 prior unique cases"
+}

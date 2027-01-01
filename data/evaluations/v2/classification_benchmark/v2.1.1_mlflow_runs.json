@@ -1,0 +1,180 @@
+{
+  "backend": "native_mlflow",
+  "source_commit": "38d5e07",
+  "runs": [
+    {
+      "backend": "mlflow",
+      "run_id": "6e1e19eda80447cb9d1a1b8045b2ab9d",
+      "timestamp": "2027-01-01T06:07:28.225620+00:00",
+      "git_commit": "38d5e07",
+      "params": {
+        "dataset_version": "v2.1.1",
+        "dataset_split": "development",
+        "candidate": "A_deterministic",
+        "execution_mode": "offline_deterministic_or_local_embedding",
+        "security_boundary": "current_v2.1_deterministic_boundary",
+        "source_commit": "38d5e07"
+      },
+      "metrics": {
+        "primary_accuracy": 0.89,
+        "macro_f1": 0.889952,
+        "micro_f1": 0.89,
+        "public_routing_accuracy": 0.81,
+        "required_public_recall": 0.738095,
+        "unnecessary_public_rate": 0.137931,
+        "internal_routing_accuracy": 0.87,
+        "clarification_accuracy": 0.9,
+        "mean_latency_ms": 0.076033,
+        "p95_latency_ms": 0.159875,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "artifact": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/v2/classification_benchmark/v2.1.1_candidate_benchmark_results.json"
+    },
+    {
+      "backend": "mlflow",
+      "run_id": "ce296d67660e4718ade62c6ab7cfb697",
+      "timestamp": "2027-01-01T06:07:30.089032+00:00",
+      "git_commit": "38d5e07",
+      "params": {
+        "dataset_version": "v2.1.1",
+        "dataset_split": "development",
+        "candidate": "B_embedding",
+        "execution_mode": "offline_deterministic_or_local_embedding",
+        "security_boundary": "current_v2.1_deterministic_boundary",
+        "source_commit": "38d5e07"
+      },
+      "metrics": {
+        "primary_accuracy": 0.33,
+        "macro_f1": 0.24906,
+        "micro_f1": 0.33,
+        "public_routing_accuracy": 0.59,
+        "required_public_recall": 0.52381,
+        "unnecessary_public_rate": 0.362069,
+        "internal_routing_accuracy": 0.82,
+        "clarification_accuracy": 0.85,
+        "mean_latency_ms": 0.06615,
+        "p95_latency_ms": 0.075583,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "artifact": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/v2/classification_benchmark/v2.1.1_candidate_benchmark_results.json"
+    },
+    {
+      "backend": "mlflow",
+      "run_id": "6c694fc657114decb4ab10837adfae22",
+      "timestamp": "2027-01-01T06:07:30.108601+00:00",
+      "git_commit": "38d5e07",
+      "params": {
+        "dataset_version": "v2.1.1",
+        "dataset_split": "known_failure",
+        "candidate": "A_deterministic",
+        "execution_mode": "offline_deterministic_or_local_embedding",
+        "security_boundary": "current_v2.1_deterministic_boundary",
+        "source_commit": "38d5e07"
+      },
+      "metrics": {
+        "primary_accuracy": 0.5,
+        "macro_f1": 0.413333,
+        "micro_f1": 0.5,
+        "public_routing_accuracy": 0.666667,
+        "required_public_recall": 0.5,
+        "unnecessary_public_rate": 0.25,
+        "internal_routing_accuracy": 0.833333,
+        "clarification_accuracy": 0.833333,
+        "mean_latency_ms": 0.072434,
+        "p95_latency_ms": 0.105125,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "artifact": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/v2/classification_benchmark/v2.1.1_candidate_benchmark_results.json"
+    },
+    {
+      "backend": "mlflow",
+      "run_id": "0b1cb83d99e54d669855004b55d4dfae",
+      "timestamp": "2027-01-01T06:07:30.123723+00:00",
+      "git_commit": "38d5e07",
+      "params": {
+        "dataset_version": "v2.1.1",
+        "dataset_split": "known_failure",
+        "candidate": "B_embedding",
+        "execution_mode": "offline_deterministic_or_local_embedding",
+        "security_boundary": "current_v2.1_deterministic_boundary",
+        "source_commit": "38d5e07"
+      },
+      "metrics": {
+        "primary_accuracy": 0.416667,
+        "macro_f1": 0.318519,
+        "micro_f1": 0.416667,
+        "public_routing_accuracy": 0.833333,
+        "required_public_recall": 0.75,
+        "unnecessary_public_rate": 0.125,
+        "internal_routing_accuracy": 0.5,
+        "clarification_accuracy": 0.833333,
+        "mean_latency_ms": 0.064819,
+        "p95_latency_ms": 0.068125,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "artifact": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/v2/classification_benchmark/v2.1.1_candidate_benchmark_results.json"
+    },
+    {
+      "backend": "mlflow",
+      "run_id": "8b83a33506dd4c38be3b190c9e243541",
+      "timestamp": "2027-01-01T06:07:30.140359+00:00",
+      "git_commit": "38d5e07",
+      "params": {
+        "dataset_version": "v2.1.1",
+        "dataset_split": "independent_acceptance",
+        "candidate": "A_deterministic",
+        "execution_mode": "offline_deterministic_or_local_embedding",
+        "security_boundary": "current_v2.1_deterministic_boundary",
+        "source_commit": "38d5e07"
+      },
+      "metrics": {
+        "primary_accuracy": 0.6,
+        "macro_f1": 0.503889,
+        "micro_f1": 0.6,
+        "public_routing_accuracy": 0.8,
+        "required_public_recall": 0.7,
+        "unnecessary_public_rate": 0.133333,
+        "internal_routing_accuracy": 0.88,
+        "clarification_accuracy": 0.64,
+        "mean_latency_ms": 0.075345,
+        "p95_latency_ms": 0.110709,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "artifact": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/v2/classification_benchmark/v2.1.1_candidate_benchmark_results.json"
+    },
+    {
+      "backend": "mlflow",
+      "run_id": "375e8934ee68421daa2c0c8ed8107125",
+      "timestamp": "2027-01-01T06:07:30.157106+00:00",
+      "git_commit": "38d5e07",
+      "params": {
+        "dataset_version": "v2.1.1",
+        "dataset_split": "independent_acceptance",
+        "candidate": "B_embedding",
+        "execution_mode": "offline_deterministic_or_local_embedding",
+        "security_boundary": "current_v2.1_deterministic_boundary",
+        "source_commit": "38d5e07"
+      },
+      "metrics": {
+        "primary_accuracy": 0.36,
+        "macro_f1": 0.284444,
+        "micro_f1": 0.36,
+        "public_routing_accuracy": 0.64,
+        "required_public_recall": 0.5,
+        "unnecessary_public_rate": 0.266667,
+        "internal_routing_accuracy": 0.64,
+        "clarification_accuracy": 0.68,
+        "mean_latency_ms": 0.068147,
+        "p95_latency_ms": 0.072875,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "artifact": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/v2/classification_benchmark/v2.1.1_candidate_benchmark_results.json"
+    }
+  ]
+}
