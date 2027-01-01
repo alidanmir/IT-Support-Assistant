@@ -56,6 +56,6 @@ def test_independent_public_requirement_is_not_suppressed_by_internal_evidence(m
         public_required=True,
     )
 
-    assert [name for name, _ in calls] == ["search_docs", "web_search"]
+    assert set(name for name, _ in calls) == {"search_docs", "web_search"}
     assert len(state["public_results"]) == 1
     assert not state["external_unavailable"]

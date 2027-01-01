@@ -10,6 +10,7 @@ import os
 import re
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
 from src.context import build_context_package, fit_model_prompt, prompt_tokens
@@ -478,7 +479,7 @@ def support_chat(
                 }):
                 context_package = build_context_package(
                     intent, corrective_state.get("local_results"), corrective_state.get("public_results"),
-                    corrective_state.get("grade"),
+                    corrective_state.get("grade"), corrective_state.get("public_grade"),
                 )
                 corrective_state["context_package"] = context_package
                 context_messages = [dict(message) for message in messages]
@@ -797,6 +798,15 @@ def _offline_support(question, history, client, policies, owner_session_id=None,
         intro = _external_abstention(question)
     else:
         intro = "AI response generation is temporarily unavailable. Here are the relevant retrieved excerpts; I cannot synthesize or verify additional technical advice right now."
+    public_grade = state.get("public_grade") or {}
+    if (state.get("web_used") and public_grade
+            and (public_grade.get("authority", 1) < 0.65
+                 or public_grade.get("applicability", 1) < 0.65)):
+        intro = (
+            "I found public material, but it is not sufficient to establish exact compatibility for the "
+            "requested product and generation. Community reports are anecdotal; I cannot confirm a "
+            "manufacturer-supported compatibility claim from the retrieved evidence.\n\n" + intro
+        )
     # Rank short evidence sentences (not entire pages); preserve exact page IDs.
     words = set(re.findall(r"[a-z0-9]+", question.lower())) - {
         "the", "a", "an", "my", "i", "is", "are", "not", "how", "can", "this", "what", "do", "it", "to", "for", "and", "after",
@@ -973,10 +983,30 @@ def _run_corrective_prefetch(
         question, messages, client, policies, budget, trace, owner_session_id, state,
         public_required=False,
 ):
+    public_future = None
+    public_executor = None
+    if (public_required and not state.get("private_external_blocked")
+            and len(budget.calls) <= budget.maximum - 2):
+        public_query, transform_reason = rewrite_external_query(state.get("public_query") or question)
+        if public_query:
+            # The public search is independent of internal evidence. Reserve
+            # its slot before starting the provider call, then overlap it with
+            # the local MCP call. A third slot remains available for
+            # read_document when the local evidence needs it.
+            budget.consume("web_search")
+            public_executor = ThreadPoolExecutor(max_workers=1)
+            public_future = public_executor.submit(
+                _perform_public_search,
+                public_query, client, policies, owner_session_id, trace,
+            )
+        else:
+            state["public_query_transform_reason"] = transform_reason
     try:
         budget.consume("search_docs")
     except RuntimeError:
         state["external_unavailable"] = True
+        if public_executor is not None:
+            public_executor.shutdown(wait=True)
         return
     started = time.perf_counter()
     try:
@@ -1010,7 +1040,8 @@ def _run_corrective_prefetch(
     policy_missing = (bool(policies) and policy_target and
                       not any(item.get("policy_id") == policy_target[0] and item.get("page_number") == policy_target[1]
                               for item in results))
-    if (policy_missing or (results and grade.get("needs_full_document") and len(results) < 3)) and len(budget.calls) < budget.maximum - 1:
+    document_capacity = budget.maximum if public_future is not None else budget.maximum - 1
+    if (policy_missing or (results and grade.get("needs_full_document") and len(results) < 3)) and len(budget.calls) < document_capacity:
         document_id = policy_target[0] if policy_missing else results[0].get("document_id")
         if document_id:
             budget.consume("read_document")
@@ -1040,44 +1071,106 @@ def _run_corrective_prefetch(
         return
     # Internal evidence quality cannot cancel an independent public requirement
     # from the retrieval plan. The two evidence channels remain separate.
-    if public_required or should_use_web(grade, bool(state["local_results"])):
-        _maybe_append_web_fallback(
-            question, messages, client, policies, budget, trace, owner_session_id, state,
-            public_query=state.get("public_query"),
-        )
+    try:
+        if public_required or should_use_web(grade, bool(state["local_results"])):
+            preloaded = None
+            if public_future is not None:
+                result, duration_ms = public_future.result()
+                public_query = rewrite_external_query(state.get("public_query") or question)[0]
+                preloaded = (public_query, result, duration_ms, True)
+            _maybe_append_web_fallback(
+                question, messages, client, policies, budget, trace, owner_session_id, state,
+                public_query=state.get("public_query"), preloaded=preloaded,
+            )
+    finally:
+        if public_executor is not None:
+            public_executor.shutdown(wait=True)
 
 
-def _maybe_append_web_fallback(question, messages, client, policies, budget, trace, owner_session_id, state, public_query=None):
+def _perform_public_search(query, client, policies, owner_session_id, trace):
+    started = time.perf_counter()
+    try:
+        with trace.span("web_search", "mcp_tool", {"tool": "web_search", "forced": True, "parallel": True}):
+            result = execute_tool(
+                "web_search", {"query": query}, client, policies,
+                owner_session_id=owner_session_id, trace=trace,
+            )
+    except Exception:
+        result = {"unavailable": True, "results": []}
+    return result, (time.perf_counter() - started) * 1000
+
+
+def _maybe_append_web_fallback(question, messages, client, policies, budget, trace, owner_session_id, state, public_query=None, preloaded=None):
     if state.get("web_used"):
         return
-    try:
-        budget.consume("web_search")
-    except RuntimeError:
-        state["external_unavailable"] = True
-        return
-    query, reason = rewrite_external_query(public_query or question)
-    if not query:
-        result = {"blocked": True, "reason": reason, "results": []}
+    reserved = False
+    if preloaded is not None:
+        query, result, duration_ms, *reservation = preloaded
+        reserved = bool(reservation and reservation[0])
     else:
-        started = time.perf_counter()
+        query, reason = rewrite_external_query(public_query or question)
+        if not query:
+            result = {"blocked": True, "reason": reason, "results": []}
+            duration_ms = 0
+        else:
+            result, duration_ms = _perform_public_search(
+                query, client, policies, owner_session_id, trace,
+            )
+    if not reserved:
         try:
-            with trace.span("web_search", "mcp_tool", {"tool": "web_search", "forced": True}):
-                result = execute_tool(
-                    "web_search", {"query": query}, client, policies,
-                    owner_session_id=owner_session_id, trace=trace,
-                )
-        except Exception:
-            result = {"unavailable": True, "results": []}
+            budget.consume("web_search")
+        except RuntimeError:
+            state["external_unavailable"] = True
+            return
     if not isinstance(result, dict):
         result = {"unavailable": True, "results": []}
     if not result.get("results") and not result.get("blocked"):
         result["unavailable"] = True
-    trace.record_tool("web_search", (time.perf_counter() - started) * 1000 if query else 0,
+    trace.record_tool("web_search", duration_ms if query else 0,
                       status=_tool_status(result), execution=result.get("_execution", {}).get("mode"))
     if result.get("results"):
         result["results"] = rank_public_evidence(query, result["results"])
     _append_tool_exchange(messages, "web_search", {"query": query or "[blocked]"}, result)
     public_results = list(result.get("results", []))
+    # A first search dominated by community or related-model pages is
+    # materially insufficient for compatibility. Spend at most one additional
+    # web-search slot on a documentation-focused query before fetching a page.
+    authoritative = {"official_exact", "official_model_match"}
+    compatibility_query = bool(re.search(
+        r"\b(?:compatib(?:ility|le)|work(?:s)?\s+with|connect(?:s|ed|ing)?(?:\s+to)?|"
+        r"support(?:s)?\s+(?:two|dual|multiple|(?:an?\s+)?(?:external\s+)?(?:display(?:s)?|monitor(?:s)?|screen(?:s)?)))\b",
+        query, re.I,
+    ))
+    all_community = bool(public_results) and all(
+        item.get("evidence_class") == "community_anecdotal" for item in public_results
+    )
+    secondary_used = False
+    if (public_results and not any(item.get("evidence_class") in authoritative for item in public_results)
+            and (compatibility_query or all_community)
+            and len(budget.calls) < budget.maximum):
+        secondary_query = f"{query} product specifications compatibility technical manual support page"
+        safe_secondary, _ = sanitize_external_query(secondary_query)
+        if safe_secondary:
+            try:
+                budget.consume("web_search")
+                secondary_result, secondary_duration = _perform_public_search(
+                    safe_secondary, client, policies, owner_session_id, trace,
+                )
+                if not isinstance(secondary_result, dict):
+                    secondary_result = {"unavailable": True, "results": []}
+                secondary_result["results"] = rank_public_evidence(
+                    query, secondary_result.get("results", []),
+                )
+                if secondary_result["results"]:
+                    public_results.extend(secondary_result["results"])
+                    public_results = rank_public_evidence(query, public_results)
+                    secondary_used = True
+                trace.record_tool("web_search", secondary_duration,
+                                  status=_tool_status(secondary_result),
+                                  execution=secondary_result.get("_execution", {}).get("mode"))
+                _append_tool_exchange(messages, "web_search", {"query": safe_secondary}, secondary_result)
+            except RuntimeError:
+                pass
     # The third tool call is allocated by evidence quality. With old or
     # incomplete release metadata, search for newer vendor evidence rather
     # than fetching an already stale result. Otherwise inspect the top page.
@@ -1129,7 +1222,32 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
                 trace.record_tool("fetch_page", (time.perf_counter() - started) * 1000,
                                   status=_tool_status(fetched), execution=fetched.get("_execution", {}).get("mode"))
                 _append_tool_exchange(messages, "fetch_page", {"url": url}, fetched)
+    elif public_results and query and secondary_used and len(budget.calls) < budget.maximum:
+        url = next((item.get("url") for item in public_results
+                    if item.get("evidence_class") in authoritative), public_results[0].get("url"))
+        if url:
+            budget.consume("fetch_page")
+            started = time.perf_counter()
+            try:
+                with trace.span("fetch_page", "mcp_tool", {"tool": "fetch_page", "forced": True, "secondary": True}):
+                    fetched = execute_tool(
+                        "fetch_page", {"url": url}, client, policies,
+                        owner_session_id=owner_session_id, trace=trace,
+                    )
+            except Exception as exc:
+                trace.record_error(exc, "fetch_page")
+                fetched = {"error": "Publisher page unavailable."}
+            if isinstance(fetched, dict) and fetched.get("url") and fetched.get("content") and not fetched.get("error"):
+                fetched = {**fetched, "results": rank_public_evidence(
+                    query, [{**fetched, "evidence_origin": "publisher_page"}],
+                )}
+                public_results.extend(fetched["results"])
+            trace.record_tool("fetch_page", (time.perf_counter() - started) * 1000,
+                              status=_tool_status(fetched),
+                              execution=fetched.get("_execution", {}).get("mode") if isinstance(fetched, dict) else None)
+            _append_tool_exchange(messages, "fetch_page", {"url": url}, fetched)
     state["public_results"] = public_results
+    state["public_grade"] = grade_evidence(query, public_results)
     state["web_used"] = True
     state["external_unavailable"] = not bool(result.get("results"))
     trace.record_decision({"web_used": True, "web_status": _tool_status(result)}, "web_fallback")

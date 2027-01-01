@@ -96,7 +96,7 @@ def test_prefetch_synthesizes_once_with_valid_tool_pairs_and_real_pdf_pages(monk
 
     assert agent.support_chat(QUESTION, history, _client(create), [], trace=trace, max_input_tokens=8000,
                               max_output_tokens=2000) == answer
-    assert [name for name, _ in calls] == ["search_docs", "web_search"]
+    assert set(name for name, _ in calls) == {"search_docs", "web_search"}
     _, _, sources, *_ = get_latest_tool_data(history)
     assert any(source.get("page_number") == 2 for source in sources)
     assert any(source.get("url") == URL for source in sources)
@@ -117,7 +117,7 @@ def test_failed_model_keeps_web_and_policy_provenance_without_dump(monkeypatch, 
     assert "## 1. Governance and scope" not in response
     assert len(response) < 1500
     assert "IT-001, page 2" in response
-    assert [name for name, _ in calls] == ["search_docs", "web_search"]
+    assert set(name for name, _ in calls) == {"search_docs", "web_search"}
     _, _, sources, *_ = get_latest_tool_data(history)
     assert any(s.get("url") == URL for s in sources)
     assert trace.generation_degraded
@@ -134,7 +134,7 @@ def test_web_unavailable_has_grounded_local_checks_and_no_paid_model_call(monkey
     assert "Relevant internal guidance" in response
     assert "IT-001, page 2" in response
     assert len(response) < 1500 and "## 1. Governance and scope" not in response
-    assert [name for name, _ in calls] == ["search_docs", "web_search"]
+    assert set(name for name, _ in calls) == {"search_docs", "web_search"}
     assert trace.generation_degraded
     assert trace.tools[-1]["status"] == "failed"
     _, _, sources, *_ = get_latest_tool_data(history)
@@ -158,7 +158,7 @@ def test_stream_transport_retry_uses_existing_evidence_once(monkeypatch, policy_
                                 stream_event=events.append)
     assert URL in answer
     assert len(invocations) == 2
-    assert [name for name, _ in tools] == ["search_docs", "web_search"]
+    assert set(name for name, _ in tools) == {"search_docs", "web_search"}
     assert events == [{"type": "reset"}]
     assert not trace.generation_degraded
     assert trace.usage["total_tokens"] == 580
@@ -214,7 +214,7 @@ def test_streaming_api_web_failure_retains_page_citations_and_no_model_usage(mon
     assert backend.budget._tokens[session["session_id"]] == 0
     assert backend.budget._reserved[session["session_id"]] == 0
     assert backend.budget._active == 0
-    assert [name for name, _ in calls] == ["search_docs", "web_search"]
+    assert set(name for name, _ in calls) == {"search_docs", "web_search"}
 
 
 def test_stream_retry_reserves_failed_attempt_and_reconciles_success(monkeypatch, policy_pages):

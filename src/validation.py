@@ -30,6 +30,12 @@ def validate_response(question: str, answer: str, evidence=None, history=None) -
     intent = classify_intent(question, history)
     findings = []
 
+    compatibility_question = bool(re.search(
+        r"\b(?:compatib(?:ility|le)|work(?:s)?\s+with|connect(?:s|ed|ing)?(?:\s+to)?|"
+        r"support(?:s)?\s+(?:two|dual|multiple|(?:an?\s+)?(?:external\s+)?(?:display(?:s)?|monitor(?:s)?|screen(?:s)?)))\b",
+        question, re.I,
+    ))
+
     policy_controls_firmware = bool(re.search(
         r"\b(?:unauthorized firmware|do not install firmware|firmware.*(?:approval|authorized))\b",
         evidence_text, re.I,
@@ -50,6 +56,22 @@ def validate_response(question: str, answer: str, evidence=None, history=None) -
         cited_text = (answer + " " + evidence_text).replace("-", "").replace(" ", "").lower()
         if identifiers and not all(identifier in cited_text for identifier in identifiers):
             findings.append({"code": "unsupported_compatibility_claim", "severity": "material"})
+
+    if compatibility_question and any(item.get("url") for item in evidence):
+        # Use only public evidence here. Internal policy authority must not
+        # make a weak manufacturer result look like compatibility proof.
+        from src.routing import grade_evidence
+
+        public_grade = grade_evidence(question, [item for item in evidence if item.get("url")])
+        explicit_uncertainty = bool(re.search(
+            r"\b(?:cannot confirm|can't confirm|not established|unresolved|uncertain|"
+            r"insufficient evidence|not enough evidence|anecdotal only)\b",
+            answer, re.I,
+        ))
+        if ((public_grade.get("authority", 0) < 0.65
+             or public_grade.get("applicability", 0) < 0.65)
+                and not explicit_uncertainty):
+            findings.append({"code": "compatibility_not_established", "severity": "material"})
 
     if intent.primary == "current_external_technical" and re.search(r"\b(?:globally latest|is the latest|the latest version is)\b", answer, re.I):
         dated = bool(re.search(r"\b20\d{2}[-/]\d{1,2}[-/]\d{1,2}\b|\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b", evidence_text, re.I))

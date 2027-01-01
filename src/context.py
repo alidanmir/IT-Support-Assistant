@@ -5,7 +5,7 @@ from collections import OrderedDict
 from src.demo_limits import DemoLimitExceeded, estimate_tokens, truncate_tokens
 
 
-def build_context_package(intent, local_results=None, public_results=None, grade=None):
+def build_context_package(intent, local_results=None, public_results=None, grade=None, public_grade=None):
     """Create a bounded, provenance-preserving evidence package.
 
     Internal policy is a separate, higher-precedence channel. Public evidence
@@ -29,6 +29,11 @@ def build_context_package(intent, local_results=None, public_results=None, grade
                 score += 2 if external else 0
             if item.get("source_type") == "external":
                 score += 1
+            if external:
+                score += {"official_exact": 5, "official_model_match": 4,
+                          "official_related": 1, "community_anecdotal": -2}.get(
+                              item.get("evidence_class"), 0
+                          )
             previous = unique.get(key)
             if previous is None or score > previous[0] or (score == previous[0] and len(text) > len(str(previous[1].get("text") or previous[1].get("content") or ""))):
                 unique[key] = (score, item)
@@ -57,6 +62,14 @@ def build_context_package(intent, local_results=None, public_results=None, grade
             uncertainty.append(
                 "exact product or generation compatibility is not established by the retrieved evidence"
             )
+    if public_grade:
+        for field in ("authority", "applicability", "consistency"):
+            if public_grade.get(field, 1) < 0.65:
+                uncertainty.append(f"public evidence {field} is below the evidence threshold")
+        if public_grade.get("source_class") == "community":
+            uncertainty.append("public evidence is community-reported and anecdotal")
+        if public_grade.get("applicability", 1) < 0.65:
+            uncertainty.append("no exact official source establishes the requested compatibility")
     if not external and any(item.source_scope == "public" for item in getattr(intent, "requirements", ())):
         uncertainty.append("public technical evidence is unavailable")
     return {
