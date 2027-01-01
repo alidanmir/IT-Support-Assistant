@@ -1,0 +1,51 @@
+{
+  "version": "simplified-planner-live-v1",
+  "status": "prepared_not_executed",
+  "currency": "USD",
+  "provider_scope": {
+    "openai_generation": true,
+    "openai_embeddings": true,
+    "tavily": "existing_free_credits_only",
+    "deepeval": true,
+    "langsmith": "existing_access_only"
+  },
+  "proposed_cases": {
+    "representative_cases": 10,
+    "architectures": ["V1 production", "V2.2 structured classifier", "simplified retrieval planner"],
+    "matched_generation_calls": 30,
+    "multi_turn_additional_turns": 12,
+    "estimated_generation_calls": 42,
+    "estimated_embedding_tokens": 60000,
+    "estimated_deepeval_judge_calls": 80,
+    "estimated_tavily_searches": 10
+  },
+  "pricing_assumptions": {
+    "generation_model": "gpt-4.1-mini",
+    "input_usd_per_million": 0.4,
+    "output_usd_per_million": 1.6,
+    "generation_input_tokens": 63000,
+    "generation_output_tokens": 21000,
+    "judge_input_tokens": 80000,
+    "judge_output_tokens": 24000,
+    "embedding_rate_requires_active_rate_card": true
+  },
+  "estimate_usd": {
+    "generation": 0.059,
+    "embeddings": 0.002,
+    "deepeval_judges": 0.070,
+    "retries_and_transport_overhead": 0.040,
+    "tavily_paid": 0.0,
+    "langsmith_additional_service": 0.0,
+    "subtotal": 0.171,
+    "contingency": 0.079,
+    "recommended_cap": 0.25,
+    "conservative_cap_if_judge_tokens_are_higher": 0.35
+  },
+  "approval": "Fresh explicit approval required before any provider execution. The previous US$0.25 classification authorization is exhausted and is not carried forward.",
+  "stop_conditions": [
+    "Stop before the approved cap, including retries.",
+    "Do not enable paid Tavily usage.",
+    "Do not run answer generation, DeepEval or LangSmith uploads without this live-experiment approval.",
+    "Do not tune against either frozen acceptance dataset."
+  ]
+}

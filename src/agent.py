@@ -6,6 +6,7 @@
 # The model only requests a tool. Python is what actually runs the function.
 
 import json
+import os
 import re
 import time
 import uuid
@@ -17,6 +18,7 @@ from src.intent import classify_intent, transform_external_query
 from src.mcp_runtime import call_tool_sync
 from src.observability import RequestTrace
 from src.retrieval import read_document, search_docs, search_it_policy
+from src.retrieval_planner import plan_retrieval
 from src.routing import (
     ToolBudget,
     external_information_required,
@@ -267,17 +269,35 @@ def support_chat(
     trace = trace or RequestTrace()
     knowledge_budget = ToolBudget(3)
     history_count = len(history)
-    with trace.span("intent_classification", "routing", {}):
-        intent = classify_intent(question, history)
-    trace.record_decision({
-        "primary_intent": intent.primary,
-        "intent_count": len(intent.intents),
-        "requirement_count": len(intent.requirements),
-        "private_information": intent.private_information,
-        "ambiguous": intent.ambiguous,
-    }, "intent_classification")
+    planner_mode = os.getenv("IT_SUPPORT_ROUTING_MODE", "legacy").lower() in {"planner", "lightweight"}
+    if planner_mode:
+        with trace.span("retrieval_planning", "routing", {"mode": "lightweight"}):
+            retrieval_plan = plan_retrieval(question, history, client=client)
+        trace.record_decision({
+            "mode": "lightweight",
+            "internal_required": retrieval_plan.internal_required,
+            "public_required": retrieval_plan.public_required,
+            "clarification_required": retrieval_plan.clarification_required,
+            "missing_information": len(retrieval_plan.missing_information),
+            "blocked": retrieval_plan.blocked,
+        }, "retrieval_planning")
+        intent = retrieval_plan
+    else:
+        with trace.span("intent_classification", "routing", {}):
+            intent = classify_intent(question, history)
+        trace.record_decision({
+            "primary_intent": intent.primary,
+            "intent_count": len(intent.intents),
+            "requirement_count": len(intent.requirements),
+            "private_information": intent.private_information,
+            "ambiguous": intent.ambiguous,
+        }, "intent_classification")
     with trace.span("query_transformation", "routing", {}):
-        transformed_query, transform_reason = transform_external_query(question)
+        if planner_mode:
+            transformed_query = retrieval_plan.public_query
+            transform_reason = "planner_query" if transformed_query else "not_applicable"
+        else:
+            transformed_query, transform_reason = transform_external_query(question)
     trace.record_decision({
         "query_transform_status": "ready" if transformed_query else (transform_reason or "not_applicable"),
     }, "query_transformation")
@@ -301,7 +321,8 @@ def support_chat(
         raise StreamCancelled()
     corrective_state = {"web_used": False, "external_unavailable": False, "grade": None,
                         "prefetched": False, "local_results": [], "private_external_blocked": False,
-                        "public_results": [], "context_package": None}
+                        "public_results": [], "context_package": None,
+                        "public_query": getattr(intent, "public_query", None)}
     collecting_ticket = ticket_collection_turn(question, history)
     public_sensitive_request = bool(re.search(
         r"\b(?:firmware|driver|bios|latest|current|web|online|internet|public|update|"
@@ -309,10 +330,14 @@ def support_chat(
     )) and not bool(re.search(r"\bpassword reset\b", question, re.I))
     safe_query, _ = sanitize_external_query(question)
     private_disclosure = is_private_disclosure_request(question)
-    public_research = external_information_required(intent, question, history) and not collecting_ticket
-    internal_research_required = any(
-        requirement.source_scope == "internal" for requirement in intent.requirements
-    )
+    if planner_mode:
+        public_research = retrieval_plan.public_required and not collecting_ticket
+        internal_research_required = retrieval_plan.internal_required
+    else:
+        public_research = external_information_required(intent, question, history) and not collecting_ticket
+        internal_research_required = any(
+            requirement.source_scope == "internal" for requirement in intent.requirements
+        )
     corrective_state["private_external_blocked"] = not safe_query and public_sensitive_request
     # Exact policy IDs are catalog lookups, not semantic substitutes.
     requested = set(re.findall(r"\bIT-\d{3}\b", question.upper()))
@@ -330,6 +355,14 @@ def support_chat(
     # This authorization gate must run before any retrieval. A private query
     # may be discussed for security or recovery guidance, but it must not leave
     # the application or trigger local retrieval when it requests public use.
+    planner_blocked = planner_mode and retrieval_plan.blocked
+    if planner_blocked:
+        answer = ("I cannot send private or unsafe information to retrieval or public research. "
+                  "Keep authentication codes and passwords private; use the approved company reset portal "
+                  "or contact IT through the official support channel if you need help.")
+        history[:] = messages[1:] + [{"role": "assistant", "content": answer}]
+        trace.record_decision({"status": "blocked_before_retrieval", "reason": retrieval_plan.block_reason}, "authorization_boundary")
+        return answer
     if private_disclosure or (not safe_query and (public_research or explicit_public_search or public_sensitive_request)):
         answer = ("I cannot send private or credential-like information to public research. "
                   "Keep authentication codes and passwords private; use the approved company reset portal "
@@ -345,9 +378,9 @@ def support_chat(
                 owner_session_id, corrective_state,
             )
         else:
-            _maybe_append_web_fallback(
+                _maybe_append_web_fallback(
                 question, messages, client, policies, knowledge_budget, trace,
-                owner_session_id, corrective_state,
+                owner_session_id, corrective_state, public_query=corrective_state.get("public_query"),
             )
     if corrective_state["external_unavailable"]:
         # No paid model call to fabricate unavailable external evidence.
@@ -463,7 +496,7 @@ def support_chat(
                         else:
                             message, usage = collect_completion(
                                 client, request_args, stream_event, cancelled,
-                                show_draft=not ticket_context and intent.primary not in {
+                                show_draft=not ticket_context and getattr(intent, "primary", "") not in {
                                     "mixed_internal_external", "compatibility", "policy_aware_troubleshooting",
                                     "current_external_technical",
                                 },
@@ -893,10 +926,13 @@ def _run_corrective_prefetch(question, messages, client, policies, budget, trace
         trace.record_decision({"web_used": False, "web_status": "blocked_private_query"}, "web_fallback")
         return
     if should_use_web(grade, bool(state["local_results"])):
-        _maybe_append_web_fallback(question, messages, client, policies, budget, trace, owner_session_id, state)
+        _maybe_append_web_fallback(
+            question, messages, client, policies, budget, trace, owner_session_id, state,
+            public_query=state.get("public_query"),
+        )
 
 
-def _maybe_append_web_fallback(question, messages, client, policies, budget, trace, owner_session_id, state):
+def _maybe_append_web_fallback(question, messages, client, policies, budget, trace, owner_session_id, state, public_query=None):
     if state.get("web_used"):
         return
     try:
@@ -904,7 +940,7 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
     except RuntimeError:
         state["external_unavailable"] = True
         return
-    query, reason = rewrite_external_query(question)
+    query, reason = rewrite_external_query(public_query or question)
     if not query:
         result = {"blocked": True, "reason": reason, "results": []}
     else:
