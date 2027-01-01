@@ -219,8 +219,22 @@ def _release_evidence(item, query):
             (str(item.get("title", "")) + " " + text).lower(),
         )
     }
+    query_models = {value for value in model_ids if not value.startswith(("gen", "mk", "series"))}
+    source_models = {value for value in source_ids if not value.startswith(("gen", "mk", "series"))}
+    query_generations = {value for value in model_ids if value.startswith(("gen", "mk", "series"))}
+    source_generations = {value for value in source_ids if value.startswith(("gen", "mk", "series"))}
+    variant_conflict = any(
+        source != query_model and source.startswith(query_model)
+        for query_model in query_models for source in source_models
+    )
+    generation_conflict = bool(query_generations and source_generations - query_generations)
+    model_match = bool(query_models & source_models) and not (variant_conflict or generation_conflict)
+    generation_match = not query_generations or bool(query_generations & source_generations)
     return {"version": version.group(1) if version else None, "release_date": published,
             "exact_product_mentioned": bool(model_ids) and model_ids <= source_ids,
+            "model_match": model_match,
+            "generation_match": generation_match,
+            "variant_conflict": variant_conflict,
             "publisher_domain": _matches_domain(item.get("url", ""), official_domains(query))}
 
 
@@ -239,11 +253,22 @@ def rank_public_evidence(query, results):
         row["release_evidence"] = evidence
         row.setdefault("evidence_origin", "search_excerpt")
         community = bool(re.search(r"/community/", row["url"], re.I))
+        if community:
+            row["evidence_class"] = "community_anecdotal"
+        elif evidence["publisher_domain"] and evidence["exact_product_mentioned"]:
+            row["evidence_class"] = "official_exact"
+        elif evidence["publisher_domain"] and evidence["model_match"]:
+            row["evidence_class"] = "official_model_match"
+        elif evidence["publisher_domain"]:
+            row["evidence_class"] = "official_related"
+        else:
+            row["evidence_class"] = "external"
         # Exact-model applicability is the first ordering signal. An official
         # page for WD19DC must not outrank an exact WD19 result merely because
         # both came from the same manufacturer; community evidence remains
         # lower authority and is only anecdotal.
-        key = (evidence["exact_product_mentioned"], evidence["publisher_domain"], not community,
+        key = (not community, evidence["exact_product_mentioned"],
+               evidence["model_match"], evidence["publisher_domain"],
                bool(evidence["version"] and evidence["release_date"]),
                evidence["release_date"] or "")
         rows.append((key, row))

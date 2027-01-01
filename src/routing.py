@@ -68,12 +68,14 @@ def _applicability_score(query, results):
     identifiers = _specific_identifiers(query)
     if not identifiers or not requires_corrective_rag(query):
         return 1.0
-    scores = []
+    found_union = set()
     for item in results:
         text = str(item.get("title", "")) + " " + str(item.get("text") or item.get("content") or "")
         found = _specific_identifiers(text)
-        scores.append(1.0 if identifiers <= found else 0.35 if identifiers & found else 0.0)
-    return max(scores, default=0.0)
+        found_union.update(found)
+    if identifiers <= found_union:
+        return 1.0
+    return 0.35 if identifiers & found_union else 0.0
 
 # Distinct device/version/platform identifiers matter even when generic
 # troubleshooting guidance is relevant and recently updated.
@@ -267,6 +269,12 @@ def rewrite_external_query(query: str):
     safe = re.sub(r"\b(latest|current|recent|newest)\b", "latest", safe, flags=re.IGNORECASE)
     if "official" not in safe.lower():
         safe = f"official {safe}"
+    if re.search(
+        r"\b(?:compatib(?:ility|le)|work(?:s)?\s+with|connect(?:s|ed|ing)?(?:\s+to)?|"
+        r"support(?:s)?\s+(?:two|dual|multiple|(?:an?\s+)?(?:external\s+)?(?:display(?:s)?|monitor(?:s)?|screen(?:s)?)))\b",
+        safe, re.I,
+    ):
+        safe = f"{safe} product specifications compatibility technical documentation"
     return safe, None
 
 class ToolBudget:
