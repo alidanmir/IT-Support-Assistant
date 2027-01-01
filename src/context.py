@@ -1,7 +1,50 @@
 """Bound model context without deleting current-turn provenance or tool call pairs."""
 import json
+from collections import OrderedDict
 
 from src.demo_limits import DemoLimitExceeded, estimate_tokens, truncate_tokens
+
+
+def build_context_package(intent, local_results=None, public_results=None, grade=None):
+    """Create a bounded, provenance-preserving evidence package.
+
+    Internal policy is a separate, higher-precedence channel. Public evidence
+    cannot replace it; missing or conflicting evidence is represented explicitly
+    so generation can qualify claims instead of silently filling gaps.
+    """
+    def dedupe(items):
+        unique = OrderedDict()
+        for item in items or []:
+            if not isinstance(item, dict):
+                continue
+            key = (item.get("url"), item.get("document_id"), item.get("page_number"), item.get("text") or item.get("content"))
+            unique.setdefault(key, item)
+        return list(unique.values())
+
+    internal = dedupe([item for item in (local_results or [])
+                       if item.get("source_type") in {"internal_policy", "internal_document"}
+                       or item.get("policy_id")])
+    external = dedupe([item for item in (public_results or []) if item.get("url")])
+    versions = {item.get("release_evidence", {}).get("version") for item in external
+                if item.get("release_evidence", {}).get("version")}
+    conflicts = ["multiple release versions were retrieved"] if len(versions) > 1 else []
+    uncertainty = []
+    if grade:
+        for field in ("freshness", "authority", "applicability", "consistency"):
+            if grade.get(field, 1) < 0.65:
+                uncertainty.append(f"{field} is below the evidence threshold")
+    if not external and any(item.source_scope == "public" for item in getattr(intent, "requirements", ())):
+        uncertainty.append("public technical evidence is unavailable")
+    return {
+        "user_intent": getattr(intent, "primary", "unknown"),
+        "requirements": [getattr(item, "kind", "unknown") for item in getattr(intent, "requirements", ())],
+        "internal_policy": internal,
+        "external_technical": external,
+        "policy_precedence": "internal policy governs employee authorization",
+        "conflicts": conflicts,
+        "unknowns": uncertainty,
+        "authorization_boundary": "public documentation cannot authorize employee actions",
+    }
 
 
 def prompt_tokens(messages, tools):

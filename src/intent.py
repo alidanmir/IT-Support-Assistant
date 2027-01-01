@@ -40,8 +40,8 @@ class IntentResult:
 
 _TICKET_ID = re.compile(r"\bDEMO-\d{4,}\b", re.I)
 _POLICY = re.compile(
-    r"\b(?:company|internal|employee|our|policy|approval|authorized|authorization|"
-    r"allowed|permitted|procurement|reimburse(?:ment)?|password reset|vpn access)\b", re.I,
+    r"\b(?:company|internal|employees?|our|policy|approval|authorized|authorization|"
+    r"allowed|approved|permitted|procurement|reimburse(?:ment)?|password reset|vpn access)\b", re.I,
 )
 _CURRENT = re.compile(
     r"\b(?:latest|current|recent|newest|today|now|up[- ]to[- ]date|release(?:d)?|"
@@ -56,7 +56,8 @@ _TECHNICAL = re.compile(
 _SPECIFIC_TECHNICAL = re.compile(
     r"\b(?:firmware|driver|bios|compatib(?:ility|le)|macos|windows|linux|network|error|"
     r"troubleshoot(?:ing)?|not working|not detect(?:ed|ing)|disconnect(?:ed|s|ing)?|"
-    r"black (?:screen|monitor)|release notes?)\b", re.I,
+    r"black (?:screen|monitor|display)|(?:screen|monitor|display)\s+(?:is\s+)?black|"
+    r"release notes?|work with|supports?|connect\w*.{0,20}display|two displays)\b", re.I,
 )
 _TICKET_CREATE = re.compile(r"\b(?:create|submit|open|raise)\b.{0,45}\bticket\b", re.I)
 _TICKET_LOOKUP = re.compile(
@@ -66,7 +67,8 @@ _TICKET_LOOKUP = re.compile(
 _CONFIRMATION = re.compile(r"\b(?:yes|confirm(?:ed)?|go ahead|proceed|do it|please do)\b", re.I)
 _PRIVATE = re.compile(
     r"\b(?:password|passcode|verification code|otp|api key|secret|private|internal url|"
-    r"intranet|employee email|reimbursement amount|private escalation sla)\b|"
+    r"intranet|employee email|reimbursement amount|private escalation sla|internal escalation sla|"
+    r"exact internal)\b|"
     r"https?://[^\s]*(?:\.local|intranet)\b|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I,
 )
 _FOLLOW_UP = re.compile(

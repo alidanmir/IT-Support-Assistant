@@ -24,3 +24,8 @@ metrics. Local experiment metadata can be recorded with
 `python scripts/track_experiment.py --metrics data/evaluations/heldout_intent_results.json`.
 MLflow is optional and local-only; when unavailable the tracker writes an
 equivalent JSONL record and does not alter serving dependencies.
+
+Use `python scripts/prepare_live_manifest.py --limit 25` to prepare a current
+corpus subset for review. It explicitly reports that the historical original 25
+were not recovered. Live provider execution and DeepEval judge calls require
+explicit budget approval.

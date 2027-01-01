@@ -28,7 +28,8 @@ def _safe_metadata(value):
                    "web_status", "forced", "provider_status", "missing_technical_identifiers", "generation_degraded",
                    "primary_intent", "intent_count", "requirement_count", "private_information", "ambiguous",
                    "query_transform_status", "authority", "applicability", "consistency", "source_class",
-                   "valid", "material_failure", "finding_count"}
+                   "valid", "material_failure", "finding_count", "context_token_count", "evidence_count",
+                   "regeneration_count"}
         return {key: _safe_metadata(item) for key, item in value.items() if key in allowed}
     return type(value).__name__
 
@@ -110,6 +111,7 @@ class RequestTrace:
         self.usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
         self.errors = []
         self.generation_degraded = False
+        self.regeneration_count = 0
         self._sink = _LangSmithSink(self.request_id)
 
     @contextmanager
@@ -176,6 +178,7 @@ class RequestTrace:
                   "usage": self.usage,
                   "estimated_cost_usd": self.estimated_cost_usd(),
                   "errors": self.errors, "generation_degraded": self.generation_degraded,
+                  "regeneration_count": self.regeneration_count,
                   "latency_ms": round((time.perf_counter() - self.started) * 1000, 2), **extra}
         self._sink.finish({
             "status": "error" if self.errors else "completed",
@@ -184,6 +187,7 @@ class RequestTrace:
             "span_count": len(self.spans),
             "error_count": len(self.errors),
             "generation_degraded": self.generation_degraded,
+            "regeneration_count": self.regeneration_count,
             "prompt_tokens": self.usage["prompt_tokens"],
             "completion_tokens": self.usage["completion_tokens"],
             "total_tokens": self.usage["total_tokens"],

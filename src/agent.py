@@ -11,7 +11,7 @@ import time
 import uuid
 from datetime import date
 
-from src.context import fit_model_prompt, prompt_tokens
+from src.context import build_context_package, fit_model_prompt, prompt_tokens
 from src.demo_limits import DemoLimitExceeded
 from src.intent import classify_intent, transform_external_query
 from src.mcp_runtime import call_tool_sync
@@ -232,7 +232,8 @@ def support_chat(
     trace = trace or RequestTrace()
     knowledge_budget = ToolBudget(3)
     history_count = len(history)
-    intent = classify_intent(question, history)
+    with trace.span("intent_classification", "routing", {}):
+        intent = classify_intent(question, history)
     trace.record_decision({
         "primary_intent": intent.primary,
         "intent_count": len(intent.intents),
@@ -240,7 +241,8 @@ def support_chat(
         "private_information": intent.private_information,
         "ambiguous": intent.ambiguous,
     }, "intent_classification")
-    transformed_query, transform_reason = transform_external_query(question)
+    with trace.span("query_transformation", "routing", {}):
+        transformed_query, transform_reason = transform_external_query(question)
     trace.record_decision({
         "query_transform_status": "ready" if transformed_query else (transform_reason or "not_applicable"),
     }, "query_transformation")
@@ -263,7 +265,8 @@ def support_chat(
     if cancelled():
         raise StreamCancelled()
     corrective_state = {"web_used": False, "external_unavailable": False, "grade": None,
-                        "prefetched": False, "local_results": [], "private_external_blocked": False}
+                        "prefetched": False, "local_results": [], "private_external_blocked": False,
+                        "public_results": [], "context_package": None}
     collecting_ticket = ticket_collection_turn(question, history)
     public_sensitive_request = bool(re.search(
         r"\b(?:firmware|driver|bios|latest|current|web|online|internet|public|update|"
@@ -321,9 +324,10 @@ def support_chat(
         answer = _apply_retrieved_policy_guard(question, answer, corrective_state)
         if re.search(r"\b(?:company policy|approval|allowed|authorized)\b", question, re.I) and "Company policy:" not in answer:
             answer += "\n\nI could not verify your company's installation authorization from retrieved policy evidence. Contact IT before installing."
-        validation = validate_response(question, answer,
-                                       corrective_state.get("local_results", []) + corrective_state.get("public_results", []),
-                                       history)
+        with trace.span("response_validation", "validation", {"evidence_count": len(corrective_state.get("local_results", [])) + len(corrective_state.get("public_results", []))}):
+            validation = validate_response(question, answer,
+                                           corrective_state.get("local_results", []) + corrective_state.get("public_results", []),
+                                           history)
         trace.record_decision({"valid": validation["valid"], "material_failure": validation["material_failure"],
                                "finding_count": len(validation["findings"])}, "response_validation")
         trace.record_decision({"status": "grounded_release_lookup"}, "release_evidence")
@@ -341,12 +345,27 @@ def support_chat(
         # Send the current conversation to the model.
         # assistant_tools is the list of tools the model can choose from.
         try:
-            with trace.span("response_generation", "llm", {"model": "gpt-4.1-mini"}):
-                model_messages = (
-                    fit_model_prompt(messages, history_count, max_input_tokens=max_input_tokens,
-                                     tools=assistant_tools)
-                    if max_input_tokens is not None else messages
+            with trace.span("context_construction", "context", {
+                    "evidence_count": len(corrective_state.get("local_results", [])) + len(corrective_state.get("public_results", [])),
+                }):
+                context_package = build_context_package(
+                    intent, corrective_state.get("local_results"), corrective_state.get("public_results"),
+                    corrective_state.get("grade"),
                 )
+                corrective_state["context_package"] = context_package
+                context_messages = [dict(message) for message in messages]
+                if context_package and context_messages and context_messages[-1].get("role") == "tool":
+                    context_evidence = json.loads(context_messages[-1]["content"])
+                    if isinstance(context_evidence, dict):
+                        context_evidence = {**context_evidence, "_context_package": context_package}
+                    context_messages[-1]["content"] = json.dumps(context_evidence)
+                model_messages = (
+                    fit_model_prompt(context_messages, history_count, max_input_tokens=max_input_tokens,
+                                     tools=assistant_tools)
+                    if max_input_tokens is not None else context_messages
+                )
+                trace.record_decision({"context_token_count": prompt_tokens(model_messages, assistant_tools)}, "context_budget")
+            with trace.span("response_generation", "llm", {"model": "gpt-4.1-mini"}):
                 request_args = {
                     "model": "gpt-4.1-mini", "messages": model_messages,
                     "tools": assistant_tools, "parallel_tool_calls": False,
@@ -372,7 +391,10 @@ def support_chat(
                         else:
                             message, usage = collect_completion(
                                 client, request_args, stream_event, cancelled,
-                                show_draft=not ticket_context,
+                                show_draft=not ticket_context and intent.primary not in {
+                                    "mixed_internal_external", "compatibility", "policy_aware_troubleshooting",
+                                    "current_external_technical",
+                                },
                             )
                         break
                     except Exception as exc:
@@ -443,7 +465,8 @@ def support_chat(
             if message.content and message.content.strip():
                 answer = _apply_retrieved_policy_guard(question, message.content, corrective_state)
                 evidence = corrective_state.get("local_results", []) + corrective_state.get("public_results", [])
-                validation = validate_response(question, answer, evidence, history)
+                with trace.span("response_validation", "validation", {"evidence_count": len(evidence)}):
+                    validation = validate_response(question, answer, evidence, history)
                 trace.record_decision({"valid": validation["valid"], "material_failure": validation["material_failure"],
                                        "finding_count": len(validation["findings"])}, "response_validation")
                 if validation["material_failure"]:

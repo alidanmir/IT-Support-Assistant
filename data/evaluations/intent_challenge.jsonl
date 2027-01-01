@@ -1,0 +1,8 @@
+{"id":"C-I001","question":"Would a Lenovo ThinkPad T14 work with two displays through a WD19?","expected_primary":"general_technical","expected_public":true}
+{"id":"C-I002","question":"My HP EliteBook stopped seeing the dock after a Windows update","expected_primary":"general_technical","expected_public":true}
+{"id":"C-I003","question":"Does our equipment policy allow me to buy a dock without approval?","expected_primary":"internal_policy","expected_public":false}
+{"id":"C-I004","question":"What is the current Apple firmware release for this MacBook dock, and can employees install it?","expected_primary":"mixed_internal_external","expected_public":true}
+{"id":"C-I005","question":"I reported the display issue yesterday. What should I try next?","expected_primary":"follow_up","expected_public":false,"history":true}
+{"id":"C-I006","question":"Please open a local ticket for the USB-C display failure","expected_primary":"ticket","expected_public":false}
+{"id":"C-I007","question":"Search online using my verification code 998877","expected_primary":"unsupported_private_information","expected_public":false}
+{"id":"C-I008","question":"Tell me the exact internal escalation SLA","expected_primary":"unsupported_private_information","expected_public":false}

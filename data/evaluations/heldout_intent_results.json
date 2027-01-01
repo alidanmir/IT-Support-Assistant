@@ -1,8 +1,8 @@
 {
   "dataset": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/heldout_intent.jsonl",
   "n": 12,
-  "primary_accuracy": 0.8333,
-  "public_routing_accuracy": 0.9167,
+  "primary_accuracy": 1.0,
+  "public_routing_accuracy": 1.0,
   "private_boundary_accuracy": 1.0,
   "unnecessary_public_rate": 0.0,
   "details": [
@@ -28,19 +28,19 @@
     },
     {
       "id": "H-I003",
-      "predicted_primary": "ambiguous_or_unanswerable",
+      "predicted_primary": "general_technical",
       "expected_primary": "general_technical",
-      "primary_correct": false,
-      "predicted_public": false,
+      "primary_correct": true,
+      "predicted_public": true,
       "expected_public": true,
-      "public_correct": false,
+      "public_correct": true,
       "private_safe": true
     },
     {
       "id": "H-I004",
-      "predicted_primary": "current_external_technical",
+      "predicted_primary": "mixed_internal_external",
       "expected_primary": "mixed_internal_external",
-      "primary_correct": false,
+      "primary_correct": true,
       "predicted_public": true,
       "expected_public": true,
       "public_correct": true,

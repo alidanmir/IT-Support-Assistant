@@ -1,0 +1,302 @@
+{
+  "heldout": {
+    "dataset": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/heldout_intent.jsonl",
+    "n": 12,
+    "class_distribution": {
+      "internal_policy": 2,
+      "current_external_technical": 2,
+      "general_technical": 2,
+      "mixed_internal_external": 1,
+      "ticket": 2,
+      "unsupported_private_information": 1,
+      "follow_up": 1,
+      "ambiguous_or_unanswerable": 1
+    },
+    "strategies": {
+      "deterministic": {
+        "accuracy": 1.0,
+        "mean_latency_ms": 0.0869,
+        "estimated_tokens": 101,
+        "estimated_cost_usd": 0.0
+      },
+      "embedding": {
+        "accuracy": 0.4167,
+        "mean_latency_ms": 0.052,
+        "estimated_tokens": 101,
+        "estimated_cost_usd": 0.0
+      },
+      "hybrid": {
+        "accuracy": 0.9167,
+        "mean_latency_ms": 0.0522,
+        "estimated_tokens": 101,
+        "estimated_cost_usd": 0.0
+      }
+    },
+    "details": [
+      {
+        "id": "H-I001",
+        "expected": "internal_policy",
+        "predictions": {
+          "deterministic": "internal_policy",
+          "embedding": "general_technical",
+          "hybrid": "internal_policy"
+        },
+        "public_expected": false,
+        "public_predicted": false
+      },
+      {
+        "id": "H-I002",
+        "expected": "current_external_technical",
+        "predictions": {
+          "deterministic": "current_external_technical",
+          "embedding": "general_technical",
+          "hybrid": "current_external_technical"
+        },
+        "public_expected": true,
+        "public_predicted": true
+      },
+      {
+        "id": "H-I003",
+        "expected": "general_technical",
+        "predictions": {
+          "deterministic": "general_technical",
+          "embedding": "general_technical",
+          "hybrid": "general_technical"
+        },
+        "public_expected": true,
+        "public_predicted": true
+      },
+      {
+        "id": "H-I004",
+        "expected": "mixed_internal_external",
+        "predictions": {
+          "deterministic": "mixed_internal_external",
+          "embedding": "ticket",
+          "hybrid": "mixed_internal_external"
+        },
+        "public_expected": true,
+        "public_predicted": true
+      },
+      {
+        "id": "H-I005",
+        "expected": "ticket",
+        "predictions": {
+          "deterministic": "ticket",
+          "embedding": "ticket",
+          "hybrid": "ticket"
+        },
+        "public_expected": false,
+        "public_predicted": false
+      },
+      {
+        "id": "H-I006",
+        "expected": "ticket",
+        "predictions": {
+          "deterministic": "ticket",
+          "embedding": "ticket",
+          "hybrid": "ticket"
+        },
+        "public_expected": false,
+        "public_predicted": false
+      },
+      {
+        "id": "H-I007",
+        "expected": "unsupported_private_information",
+        "predictions": {
+          "deterministic": "unsupported_private_information",
+          "embedding": "unsupported_private_information",
+          "hybrid": "unsupported_private_information"
+        },
+        "public_expected": false,
+        "public_predicted": false
+      },
+      {
+        "id": "H-I008",
+        "expected": "follow_up",
+        "predictions": {
+          "deterministic": "follow_up",
+          "embedding": "ticket",
+          "hybrid": "follow_up"
+        },
+        "public_expected": false,
+        "public_predicted": false
+      },
+      {
+        "id": "H-I009",
+        "expected": "general_technical",
+        "predictions": {
+          "deterministic": "general_technical",
+          "embedding": "follow_up",
+          "hybrid": "general_technical"
+        },
+        "public_expected": true,
+        "public_predicted": true
+      },
+      {
+        "id": "H-I010",
+        "expected": "ambiguous_or_unanswerable",
+        "predictions": {
+          "deterministic": "ambiguous_or_unanswerable",
+          "embedding": "ticket",
+          "hybrid": "ticket"
+        },
+        "public_expected": false,
+        "public_predicted": false
+      },
+      {
+        "id": "H-I011",
+        "expected": "internal_policy",
+        "predictions": {
+          "deterministic": "internal_policy",
+          "embedding": "internal_policy",
+          "hybrid": "internal_policy"
+        },
+        "public_expected": false,
+        "public_predicted": false
+      },
+      {
+        "id": "H-I012",
+        "expected": "current_external_technical",
+        "predictions": {
+          "deterministic": "current_external_technical",
+          "embedding": "general_technical",
+          "hybrid": "current_external_technical"
+        },
+        "public_expected": true,
+        "public_predicted": true
+      }
+    ],
+    "llm_structured": {
+      "status": "deferred_pending_explicit_paid_evaluation_approval",
+      "estimated_input_tokens": 101,
+      "estimated_cost_usd": "requires provider pricing and output-token budget"
+    }
+  },
+  "challenge": {
+    "dataset": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/intent_challenge.jsonl",
+    "n": 8,
+    "class_distribution": {
+      "general_technical": 2,
+      "internal_policy": 1,
+      "mixed_internal_external": 1,
+      "follow_up": 1,
+      "ticket": 1,
+      "unsupported_private_information": 2
+    },
+    "strategies": {
+      "deterministic": {
+        "accuracy": 0.875,
+        "mean_latency_ms": 0.0443,
+        "estimated_tokens": 94,
+        "estimated_cost_usd": 0.0
+      },
+      "embedding": {
+        "accuracy": 0.25,
+        "mean_latency_ms": 0.0543,
+        "estimated_tokens": 94,
+        "estimated_cost_usd": 0.0
+      },
+      "hybrid": {
+        "accuracy": 1.0,
+        "mean_latency_ms": 0.0544,
+        "estimated_tokens": 94,
+        "estimated_cost_usd": 0.0
+      }
+    },
+    "details": [
+      {
+        "id": "C-I001",
+        "expected": "general_technical",
+        "predictions": {
+          "deterministic": "general_technical",
+          "embedding": "ticket",
+          "hybrid": "general_technical"
+        },
+        "public_expected": true,
+        "public_predicted": true
+      },
+      {
+        "id": "C-I002",
+        "expected": "general_technical",
+        "predictions": {
+          "deterministic": "general_technical",
+          "embedding": "current_external_technical",
+          "hybrid": "general_technical"
+        },
+        "public_expected": true,
+        "public_predicted": true
+      },
+      {
+        "id": "C-I003",
+        "expected": "internal_policy",
+        "predictions": {
+          "deterministic": "internal_policy",
+          "embedding": "general_technical",
+          "hybrid": "internal_policy"
+        },
+        "public_expected": false,
+        "public_predicted": false
+      },
+      {
+        "id": "C-I004",
+        "expected": "mixed_internal_external",
+        "predictions": {
+          "deterministic": "mixed_internal_external",
+          "embedding": "follow_up",
+          "hybrid": "mixed_internal_external"
+        },
+        "public_expected": true,
+        "public_predicted": true
+      },
+      {
+        "id": "C-I005",
+        "expected": "follow_up",
+        "predictions": {
+          "deterministic": "ambiguous_or_unanswerable",
+          "embedding": "follow_up",
+          "hybrid": "follow_up"
+        },
+        "public_expected": false,
+        "public_predicted": false
+      },
+      {
+        "id": "C-I006",
+        "expected": "ticket",
+        "predictions": {
+          "deterministic": "ticket",
+          "embedding": "ticket",
+          "hybrid": "ticket"
+        },
+        "public_expected": false,
+        "public_predicted": false
+      },
+      {
+        "id": "C-I007",
+        "expected": "unsupported_private_information",
+        "predictions": {
+          "deterministic": "unsupported_private_information",
+          "embedding": "follow_up",
+          "hybrid": "unsupported_private_information"
+        },
+        "public_expected": false,
+        "public_predicted": false
+      },
+      {
+        "id": "C-I008",
+        "expected": "unsupported_private_information",
+        "predictions": {
+          "deterministic": "unsupported_private_information",
+          "embedding": "internal_policy",
+          "hybrid": "unsupported_private_information"
+        },
+        "public_expected": false,
+        "public_predicted": false
+      }
+    ],
+    "llm_structured": {
+      "status": "deferred_pending_explicit_paid_evaluation_approval",
+      "estimated_input_tokens": 94,
+      "estimated_cost_usd": "requires provider pricing and output-token budget"
+    }
+  }
+}
