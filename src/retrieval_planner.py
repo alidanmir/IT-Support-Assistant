@@ -93,7 +93,8 @@ _PUBLIC_CUES = re.compile(
 _TECHNICAL_CUES = re.compile(
     r"\b(?:display|monitor|dock|docking|usb[- ]?c|windows|macos|linux|python|terraform|network|error|"
     r"troubleshoot(?:ing)?|not working|not detect(?:ed|ing)|disconnect(?:ed|s|ing)?|"
-    r"black screen|hardware|software|adapter|device|secure boot|documentation|free-threaded|release notes?|rfc)\b",
+    r"black screen|hardware|software|adapter|device|secure boot|firmware|driver|bios|"
+    r"documentation|free-threaded|release notes?|rfc)\b",
     re.I,
 )
 _COMPATIBILITY_CUES = re.compile(r"\b(?:compatible|compatibility|work with|support(?:s)?|drive)\b", re.I)

@@ -1,0 +1,34 @@
+{
+  "version": "targeted-retest-v1",
+  "status": "frozen_preapproval_not_executed",
+  "source_commit": "26c748a",
+  "branch": "experiment/intelligence-layer-v2",
+  "cases": "data/evaluations/v2/targeted_retest_cases_v1.jsonl",
+  "cases_sha256": "49fb8460c989c735dc1d03c0020773b531d2238ba9f956569e79b2dacd5d5415",
+  "case_count": 9,
+  "coverage": {
+    "mixed_retrieval_generalization": 3,
+    "ticket_confirmation_generalization": 4,
+    "previously_passing_regressions": 2
+  },
+  "execution": {
+    "routing_mode": "planner",
+    "planner_provider": false,
+    "architectures": ["repaired_simplified_planner"],
+    "reuse": "scripts/run_final_functional_validation.py --worker",
+    "deep_eval": "targeted only after deterministic gates; up to 8 judge calls",
+    "historical_three_architecture_comparison": false
+  },
+  "approval": {
+    "external_transmission": "pending fresh explicit approval",
+    "paid_execution": "pending fresh explicit approval",
+    "tavily": "free credits only; paid mode disabled",
+    "recommended_cap_usd": 0.10
+  },
+  "stop_conditions": [
+    "Do not execute before fresh approval.",
+    "Stop at the fresh ledger cap, including retries.",
+    "Do not modify this frozen case file after approval.",
+    "Do not merge or deploy from this retest alone."
+  ]
+}

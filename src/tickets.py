@@ -50,6 +50,60 @@ def user_supplied_ticket_details(details, history):
     return _valid_details(details) and all(value.casefold() in user_text for value in details.values())
 
 
+def extract_ticket_details(history):
+    """Extract a complete dock-ticket payload from user-authored messages.
+
+    Labelled fields are preferred, with a conservative generic parser for the
+    normal dock-report form. Assistant text is never used as a device fact.
+    Unknown or incomplete formats return ``None`` so the caller must ask for
+    the missing field instead of inventing one.
+    """
+    user_text = "\n".join(
+        str(message.get("content", ""))
+        for message in (history or []) if message.get("role") == "user"
+    )
+    if not user_text.strip():
+        return None
+
+    def last_match(pattern):
+        matches = list(re.finditer(pattern, user_text, re.I | re.M))
+        if not matches:
+            return None
+        value = matches[-1].group(1).strip(" \t:,-")
+        return re.sub(r"^(?:my|a|an|the)\s+", "", value, flags=re.I)
+
+    laptop = last_match(
+        r"\b(?:laptop|computer|notebook)(?:\s+model)?\s*(?:is|:|-)\s*([^,.;\n]+)"
+    )
+    if not laptop:
+        laptop = last_match(
+            r"\b((?:(?:Dell|Lenovo|HP|Apple|Acer|ASUS|Microsoft|Framework)\s+)?(?:Latitude|ThinkPad|EliteBook|ProBook|MacBook|Surface|Framework(?:\s+Laptop)?)\s+[A-Za-z0-9-]+(?:\s+Gen\s+\d+)?)\b"
+        )
+
+    dock = last_match(
+        r"\b(?:docking[- ]station|dock)(?:\s+model)?\s*(?:is|:|-)\s*([^,.;\n]+)"
+    )
+    if not dock:
+        dock = last_match(r"\b((?:(?:Dell|Lenovo|HP|CalDigit|Belkin|Anker)\s+)?(?:WD\d{2,}|TS\d{1,3}))\b")
+
+    issue = last_match(
+        r"\b(?:issue|problem|symptom)\s*(?:is|:|-)\s*([^,.;\n]+)"
+    )
+    if not issue:
+        issue = last_match(r"\bwith\s+(?:a|an)\s+([^.;\n]+)")
+
+    troubleshooting = last_match(
+        r"\b((?:I|we)\s+(?:have\s+)?(?:reseated|restarted|reconnected|checked|tried|tested|updated|reinstalled|swapped|reset|power[- ]cycled|unplugged)[^.;\n]*)"
+    )
+    if not troubleshooting:
+        troubleshooting = last_match(
+            r"\b(?:troubleshooting\s+steps?|steps?\s+(?:tried|attempted)|troubleshooting)\s*(?:is|are|:|-)?\s*([^.;\n]+)"
+        )
+
+    details = _ticket_details(laptop, dock, issue, troubleshooting)
+    return details if _valid_details(details) and user_supplied_ticket_details(details, history) else None
+
+
 def prepare_pending_ticket(details, owner_session_id, history=None):
     """Create or verify server-owned pending state bound to one session/payload."""
     if not owner_session_id or not _valid_details(details):

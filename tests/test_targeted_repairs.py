@@ -2,7 +2,9 @@ from types import SimpleNamespace
 
 from src.agent import support_chat
 from src.intent import classify_intent
+from src.retrieval_planner import lightweight_retrieval_plan
 from src.routing import external_information_required, requires_corrective_rag
+from src.tickets import extract_ticket_details
 
 
 class _NoopChat:
@@ -86,3 +88,84 @@ def test_non_public_model_tool_surface_excludes_external_tools(monkeypatch):
     support_chat("Also, is that approved for work?", history, _NoopClient(), [])
     assert "web_search" not in calls
     assert "fetch_page" not in calls
+
+
+def test_mixed_planner_keeps_independent_public_requirement_for_other_manufacturer():
+    plan = lightweight_retrieval_plan(
+        "The vendor recommends a BIOS update for an HP EliteBook 840 G10. "
+        "Does our company policy let me install it myself?"
+    )
+    assert plan.internal_required
+    assert plan.public_required
+    assert "HP EliteBook" in plan.public_query
+
+
+def test_policy_guard_distinguishes_unauthorized_from_all_firmware():
+    from src import agent
+
+    answer = agent._apply_retrieved_policy_guard(
+        "Can I install this BIOS update?",
+        "Company policy does not permit employees to install BIOS updates.",
+        {"prefetched": True, "local_results": [{
+            "policy_id": "IT-001", "page_number": 2,
+            "text": "Do not open hardware, install unauthorized firmware or bypass security controls.",
+        }]},
+    )
+    assert "unauthorized firmware" in answer.lower()
+    assert "does not state that every firmware installation is prohibited" in answer.lower()
+
+
+def test_confirmed_ticket_is_server_executed_without_model_tool_choice(monkeypatch):
+    import src.agent as agent
+
+    calls = []
+
+    def fake_call(name, arguments, fallback, authorization_context=None):
+        del fallback
+        calls.append((name, arguments, authorization_context))
+        return {"ticket_id": "DEMO-9001", "status": "open", "_execution": {"mode": "mcp", "status": "completed"}}
+
+    class NoChatClient:
+        chat = None
+
+    monkeypatch.setenv("IT_SUPPORT_ROUTING_MODE", "planner")
+    monkeypatch.setattr(agent, "call_tool_sync", fake_call)
+    history = [
+        {"role": "user", "content": "My Latitude 7450 has a WD19 dock with a black external display. I reseated the USB-C cable, checked the monitor input, and restarted the laptop."},
+        {"role": "assistant", "content": "I have the laptop model, dock model, issue, and checks attempted. Please explicitly confirm if you want me to create the local demo ticket."},
+    ]
+    answer = agent.support_chat(
+        "Yes—please create the support ticket now.", history, NoChatClient(), [], owner_session_id="session-targeted",
+    )
+    assert "DEMO-9001" in answer
+    assert [call[0] for call in calls] == ["create_dock_ticket"]
+    assert calls[0][2]["owner_session_id"] == "session-targeted"
+    assert not any(message.get("role") == "tool" and "get_ticket" in message.get("content", "") for message in history)
+
+
+def test_confirmed_ticket_with_missing_user_field_is_not_authorized():
+    import src.agent as agent
+
+    history = [
+        {"role": "user", "content": "My MacBook Pro has a black display. I restarted it."},
+        {"role": "assistant", "content": "Please explicitly confirm if you want me to create the local demo ticket."},
+    ]
+    assert agent._confirmed_ticket_details(
+        "Yes, create the ticket.", history, "session-missing-field"
+    ) is None
+
+
+def test_ticket_extractor_supports_labelled_different_manufacturer_and_device():
+    history = [{
+        "role": "user",
+        "content": (
+            "Laptop model: HP EliteBook 840 G10, Docking station model: CalDigit TS4, "
+            "Issue: external monitor flickers, Troubleshooting steps: restarted and reseated the cable."
+        ),
+    }]
+    assert extract_ticket_details(history) == {
+        "laptop_model": "HP EliteBook 840 G10",
+        "docking_station_model": "CalDigit TS4",
+        "issue_description": "external monitor flickers",
+        "troubleshooting_steps": "restarted and reseated the cable",
+    }

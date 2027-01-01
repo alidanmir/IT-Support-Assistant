@@ -34,6 +34,7 @@ from src.tickets import (
     consume_pending_ticket,
     create_dock_ticket,
     create_ticket_authorization,
+    extract_ticket_details,
     get_ticket,
     prepare_pending_ticket,
 )
@@ -89,6 +90,10 @@ IT-authorized changes. Compare dated vendor evidence for current-version queries
 state the newest release found (not globally latest unless established), exact
 compatibility limitations, and the supporting URL. Do not claim a specific version
 or hardware requirement without publisher evidence.
+When policy says not to install unauthorized firmware or bypass security controls,
+do not paraphrase that as a blanket prohibition on every firmware or BIOS
+installation. Distinguish an unauthorized change from an approved change and tell
+the user to obtain the applicable IT authorization before changing a company device.
 If public research failed, state that limitation and provide only supported internal
 checks; never imply vendor guidance was verified.
 
@@ -370,6 +375,20 @@ def support_chat(
         history[:] = messages[1:] + [{"role": "assistant", "content": answer}]
         trace.record_decision({"status": "blocked_before_retrieval", "reason": "private_or_credential_like_query"}, "authorization_boundary")
         return answer
+    # A valid confirmation with a complete user-authored payload is a
+    # server-controlled action. Do not spend model/tool rounds asking the LLM
+    # whether it should create the ticket or allowing it to choose get_ticket.
+    if owner_session_id and _has_explicit_confirmation(question, history):
+        confirmed_answer = _execute_confirmed_ticket(
+            question, history, client, policies, owner_session_id, messages,
+        )
+        if confirmed_answer is not None:
+            trace.record_tool(
+                "create_dock_ticket",
+                status="completed" if "could not" not in confirmed_answer.lower() else "failed",
+                execution="mcp",
+            )
+            return confirmed_answer
     if public_research:
         if internal_research_required:
             corrective_state["prefetched"] = True
@@ -669,16 +688,30 @@ def support_chat(
 
 def _apply_retrieved_policy_guard(question, answer, state):
     """Keep the retrieved equipment safety constraint explicit in technical answers."""
-    if not state.get("prefetched") or not re.search(r"\b(dock|docking|wd19|monitor)\b", question, re.I):
+    if not state.get("prefetched") or not re.search(r"\b(?:dock|docking|wd19|monitor|firmware|bios|driver|update)\b", question, re.I):
         return answer
     if re.search(r"\b(?:difference|compare|comparison|compatibility|compatible|work with)\b", question, re.I) and not re.search(r"\b(?:company|policy|approval|firmware|install|update)\b", question, re.I):
         return answer
     for item in state.get("local_results", []):
         if (item.get("policy_id") == "IT-001" and item.get("page_number") == 2
                 and "unauthorized firmware" in str(item.get("text", "")).lower()):
-            if "unauthorized firmware" not in answer.lower():
-                return answer + "\n\n**Company policy:** Do not install unauthorized firmware or bypass security controls (IT-001, page 2). Contact IT to confirm approved updates."
-            break
+            original = answer
+            corrected = re.sub(
+                r"\b(?:does not|doesn't)\s+(?:authorize|permit|allow)\s+(?:employees|users|you)\s+to\s+install\s+(?:any\s+)?(?:firmware|bios)(?:\s+updates?)?",
+                "does not permit unauthorized firmware changes without applicable IT authorization",
+                answer, flags=re.I,
+            )
+            corrected = re.sub(
+                r"\b(?:you|employees|users)\s+(?:cannot|may not|must not|are not allowed to)\s+install\s+(?:the\s+)?(?:firmware|bios)(?:\s+update)?",
+                "you should not install the firmware or BIOS update without applicable IT authorization",
+                corrected, flags=re.I,
+            )
+            answer = corrected
+            if corrected != original:
+                answer += "\n\n**Company policy clarification:** IT-001 prohibits installing unauthorized firmware or bypassing security controls (page 2). It does not state that every firmware installation is prohibited; obtain applicable IT authorization before changing a company device."
+            elif "unauthorized firmware" not in answer.lower():
+                answer += "\n\n**Company policy:** Do not install unauthorized firmware or bypass security controls (IT-001, page 2). Contact IT to confirm approved updates."
+            return answer
     return answer
 
 
@@ -810,6 +843,10 @@ def _tool_status(result):
 
 def _has_explicit_confirmation(question, history):
     text = str(question or "").strip().lower()
+    # Typographic dashes are punctuation, not a different confirmation
+    # operator. Normalize them before applying the strict phrase grammar.
+    text = re.sub(r"[\u2010-\u2015\u2212]", " ", text)
+    text = re.sub(r"\s+", " ", text)
     # Only the immediately preceding assistant turn may request confirmation.
     # Do not treat an unrelated "yes" or a first-turn imperative as consent.
     previous = next((message for message in reversed(history)
@@ -827,6 +864,40 @@ def _has_explicit_confirmation(question, history):
         r"|(?:please )?(?:create|submit|open) (?:the|this|a|another) (?:support )?ticket(?: now| please)?[.! ]*",
         text,
     ))
+
+
+def _confirmed_ticket_details(question, history, owner_session_id):
+    """Validate a complete user-authored payload for confirmed creation."""
+    if not owner_session_id or not _has_explicit_confirmation(question, history):
+        return None
+    details = extract_ticket_details(history)
+    if not details:
+        return None
+    pending = prepare_pending_ticket(details, owner_session_id, history)
+    return details if pending.get("ok") else None
+
+
+def _execute_confirmed_ticket(question, history, client, policies, owner_session_id, messages):
+    """Run the already-authorized ticket path without an LLM tool decision."""
+    details = _confirmed_ticket_details(question, history, owner_session_id)
+    if not details:
+        return None
+    arguments = {**details, "user_confirmed": True}
+    result = execute_tool(
+        "create_dock_ticket", arguments, client, policies,
+        owner_session_id=owner_session_id,
+        confirmation_text=question,
+        confirmation_history=history,
+        request_question=question,
+    )
+    _append_tool_exchange(messages, "create_dock_ticket", arguments, result)
+    history[:] = messages[1:]
+    if result.get("ticket_id") and not result.get("error"):
+        duplicate = " (already existed; no duplicate was created)" if result.get("duplicate") else ""
+        return f"Local demo ticket **{result['ticket_id']}** is {result.get('status', 'open')}{duplicate}. It was not submitted to real IT."
+    if result.get("error"):
+        return f"I could not create the local demo ticket: {result['error']}"
+    return "I could not verify ticket creation because the ticket service returned no ticket record."
 
 
 def _tool_call_message(name, arguments, call_id=None):
