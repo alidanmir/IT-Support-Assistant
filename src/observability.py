@@ -29,7 +29,7 @@ def _safe_metadata(value):
                    "primary_intent", "intent_count", "requirement_count", "private_information", "ambiguous",
                    "query_transform_status", "authority", "applicability", "consistency", "source_class",
                    "valid", "material_failure", "finding_count", "context_token_count", "evidence_count",
-                   "regeneration_count"}
+                   "regeneration_count", "failing_stage", "fallback_reason", "finding_codes"}
         return {key: _safe_metadata(item) for key, item in value.items() if key in allowed}
     return type(value).__name__
 

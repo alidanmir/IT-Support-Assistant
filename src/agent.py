@@ -427,7 +427,9 @@ def support_chat(
     if corrective_state["external_unavailable"]:
         # No paid model call to fabricate unavailable external evidence.
         trace.generation_degraded = True
-        trace.record_decision({"status": "degraded"}, "external_evidence_unavailable")
+        trace.record_decision({"status": "degraded", "failing_stage": "external_retrieval",
+                               "fallback_reason": "external_evidence_unavailable",
+                               "request_id": trace.request_id}, "external_evidence_unavailable")
         return _offline_support(question, history, client, policies, owner_session_id=owner_session_id,
                                 messages=messages, state=corrective_state, trace=trace)
 
@@ -578,6 +580,9 @@ def support_chat(
                 stream_event({"type": "reset"})
             trace.generation_degraded = True
             trace.record_decision({"status": "degraded", "error_type": type(exc).__name__,
+                                   "failing_stage": "response_generation",
+                                   "fallback_reason": "openai_generation_exception",
+                                   "request_id": trace.request_id,
                                    "provider_status": getattr(exc, "status_code", None) if isinstance(getattr(exc, "status_code", None), int) else None}, "generation_fallback")
             # Preserve the current turn and actual tool results (including web
             # attempts and confirmed tickets). Never re-run a completed write.
@@ -618,12 +623,30 @@ def support_chat(
                                        "finding_count": len(validation["findings"])}, "response_validation")
                 if validation["material_failure"]:
                     trace.generation_degraded = True
+                    finding_codes = [item.get("code") for item in validation["findings"] if item.get("code")]
+                    fallback_reason = (
+                        "compatibility_not_established"
+                        if "compatibility_not_established" in finding_codes
+                        else "response_validation_failed"
+                    )
+                    trace.record_decision({
+                        "status": "degraded",
+                        "failing_stage": "response_validation",
+                        "fallback_reason": fallback_reason,
+                        "finding_codes": finding_codes,
+                        "request_id": trace.request_id,
+                    }, "validation_fallback")
                     return _offline_support(question, history, client, policies, owner_session_id=owner_session_id,
-                                            messages=messages[:-1], state=corrective_state, trace=trace)
+                                            messages=messages[:-1], state=corrective_state, trace=trace,
+                                            fallback_reason=fallback_reason)
                 return answer
             trace.generation_degraded = True
+            trace.record_decision({"status": "degraded", "failing_stage": "response_generation",
+                                   "fallback_reason": "empty_model_response",
+                                   "request_id": trace.request_id}, "generation_fallback")
             return _offline_support(question, history, client, policies, owner_session_id=owner_session_id,
-                                    messages=messages[:-1], state=corrective_state, trace=trace)
+                                    messages=messages[:-1], state=corrective_state, trace=trace,
+                                    fallback_reason="empty_model_response")
 
         # If a tool was requested, run it.
 
@@ -740,7 +763,7 @@ def _apply_retrieved_policy_guard(question, answer, state):
 
 
 def _offline_support(question, history, client, policies, owner_session_id=None, *,
-                     messages=None, state=None, trace=None):
+                     messages=None, state=None, trace=None, fallback_reason=None):
     """Honest extractive fallback: retain provenance without a PDF dump or fake synthesis."""
     state = state or {}
     messages = messages if messages is not None else [
@@ -796,6 +819,27 @@ def _offline_support(question, history, client, policies, owner_session_id=None,
     history[:] = messages[1:]
     if state.get("external_unavailable"):
         intro = _external_abstention(question)
+    elif fallback_reason == "compatibility_not_established":
+        public_results = state.get("public_results") or []
+        community_only = bool(public_results) and all(
+            item.get("evidence_class") == "community_anecdotal"
+            or "/community/" in str(item.get("url", "")).lower()
+            for item in public_results
+        )
+        qualification = (
+            " Community reports are anecdotal, so"
+            if community_only else " The retrieved material is not sufficient, so"
+        )
+        intro = (
+            "I found public evidence, but it does not establish exact compatibility for the requested "
+            f"product and laptop generation.{qualification} I cannot confirm that the devices will work "
+            "together from the retrieved sources."
+        )
+    elif fallback_reason == "response_validation_failed":
+        intro = (
+            "I found retrieved evidence, but it did not support a sufficiently grounded answer. "
+            "I cannot confirm the requested technical claim from the available sources."
+        )
     else:
         intro = "AI response generation is temporarily unavailable. Here are the relevant retrieved excerpts; I cannot synthesize or verify additional technical advice right now."
     public_grade = state.get("public_grade") or {}
