@@ -1,0 +1,27 @@
+{
+  "version": "v2.4.1",
+  "purpose": "corrected final-validation reference semantics",
+  "targeted_reference_file": "v2.4.1_targeted_reference.jsonl",
+  "targeted_reference_sha256": "1ebd16b8871416872a93480de4862c52d1668f6e6ae20aeb7f8330fedfcbb017",
+  "targeted_case_count": 13,
+  "unseen_challenge_file": "v2.4.1_unseen_challenge.jsonl",
+  "unseen_challenge_sha256": "ebebaa2f0876e07b22b25e12cd12521ff442eac61c5da8d0a634c0c1b767356b",
+  "unseen_case_count": 15,
+  "combined_file": "v2.4.1_corrected_reference.jsonl",
+  "combined_sha256": "9c67df59c2b904ee6479b6051dcd75ed90c53f5889a4645b7d56793cee301078",
+  "combined_case_count": 28,
+  "preserved_prior_reference": "v2.4.0_manifest.json",
+  "preserved_inputs": ["v2.2.0_targeted_reference.jsonl", "v2.3.0_unseen_challenge.jsonl", "v2.4.0_corrected_reference.jsonl", "all frozen datasets", "historical pilot artifacts"],
+  "correction_scope": [
+    "separated internal_policy and public_research retrieval capabilities",
+    "removed false required search_docs assertions for local policy retrieval",
+    "made fetch_page optional",
+    "added prohibited retrieval capabilities for block-before-retrieval cases",
+    "kept question wording, independently authored expected answers and overlap-audit decisions unchanged from v2.4.0"
+  ],
+  "derived_from_generated_responses": false,
+  "overlap_audit_source": "v2.4.0_overlap_audit.json; question content unchanged from v2.4.0",
+  "policy_audit_source": "v2.4.0_policy_audit.json; policy claims unchanged from v2.4.0",
+  "frozen_before_execution": true,
+  "execution_status": "frozen_pending_validation"
+}

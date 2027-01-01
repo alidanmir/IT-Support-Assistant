@@ -6,6 +6,8 @@ import argparse
 import json
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 from src.evaluation import evaluate_answer, evaluate_with_deepeval
 
 
@@ -16,6 +18,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--run-deepeval", action="store_true")
     args = parser.parse_args()
+    load_dotenv(dotenv_path=Path.cwd() / ".env", override=False)
     references = {row["id"]: row for row in (json.loads(line) for line in args.reference.read_text().splitlines() if line.strip())}
     captured = json.loads(args.results.read_text())
     details = []

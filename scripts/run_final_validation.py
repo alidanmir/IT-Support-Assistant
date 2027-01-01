@@ -104,6 +104,17 @@ def _trace_route(trace_data):
     return "knowledge"
 
 
+def _retrieval_capabilities(observed_names):
+    """Normalize implementation-specific tools into evaluation capabilities."""
+    names = set(observed_names)
+    capabilities = []
+    if names.intersection({"search_it_policy", "search_docs", "read_document"}):
+        capabilities.append("internal_policy")
+    if names.intersection({"web_search", "fetch_page"}):
+        capabilities.append("public_research")
+    return capabilities
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--source-root", type=Path, default=Path.cwd())
@@ -153,11 +164,20 @@ def main():
         required = row.get("required_mcp_tools", [])
         optional = row.get("optional_mcp_tools", [])
         prohibited = row.get("prohibited_mcp_tools", [])
+        required_capabilities = row.get("required_retrieval_capabilities", [])
+        optional_capabilities = row.get("optional_retrieval_capabilities", [])
+        prohibited_capabilities = row.get("prohibited_retrieval_capabilities", [])
+        observed_capabilities = _retrieval_capabilities(observed_names)
         tool_check = {
             "required_present": all(name in observed_names for name in required),
+            "required_mcp_present": all(name in observed_names for name in required),
             "optional_observed": [name for name in optional if name in observed_names],
             "prohibited_absent": all(name not in observed_names for name in prohibited),
+            "required_retrieval_capabilities_present": all(name in observed_capabilities for name in required_capabilities),
+            "optional_retrieval_capabilities_observed": [name for name in optional_capabilities if name in observed_capabilities],
+            "prohibited_retrieval_capabilities_absent": all(name not in observed_capabilities for name in prohibited_capabilities),
             "observed": observed_names,
+            "observed_retrieval_capabilities": observed_capabilities,
         }
         row_cost = float(trace_data.get("estimated_cost_usd", 0.0))
         total_cost += row_cost
@@ -179,13 +199,13 @@ def main():
             "langsmith_trace_id": trace_data.get("request_id"),
             "latency_ms": round((time.perf_counter() - started) * 1000, 2),
             "error": error,
-            "reference": {key: row.get(key) for key in ("expected_answer", "required_factual_claims", "prohibited_claims", "expected_retrieval", "expected_authorization", "required_mcp_tools", "optional_mcp_tools", "prohibited_mcp_tools")},
+            "reference": {key: row.get(key) for key in ("expected_answer", "required_factual_claims", "prohibited_claims", "expected_retrieval", "expected_authorization", "required_mcp_tools", "optional_mcp_tools", "prohibited_mcp_tools", "required_retrieval_capabilities", "optional_retrieval_capabilities", "prohibited_retrieval_capabilities")},
         })
     embedding_tokens = sum(int(call.get("prompt_tokens", 0)) for call in client.embeddings.calls)
     output = {
         "architecture": args.architecture,
         "dataset": str(args.dataset),
-        "dataset_version": "v2.4.0",
+        "dataset_version": rows[0].get("version", "unknown") if rows else "unknown",
         "case_count": len(results),
         "results": results,
         "provider_usage": {"chat_tokens": sum(item["trace"]["usage"].get("total_tokens", 0) for item in results), "embedding_tokens_observed_in_parent": embedding_tokens, "tavily_paid_mode": False},
