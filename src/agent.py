@@ -13,6 +13,7 @@ from datetime import date
 
 from src.context import fit_model_prompt, prompt_tokens
 from src.demo_limits import DemoLimitExceeded
+from src.intent import classify_intent, transform_external_query
 from src.mcp_runtime import call_tool_sync
 from src.observability import RequestTrace
 from src.retrieval import read_document, search_docs, search_it_policy
@@ -28,6 +29,7 @@ from src.security import sanitize_external_query
 from src.streaming import StreamCancelled, collect_completion
 from src.tickets import create_dock_ticket, get_ticket
 from src.tools import assistant_tools
+from src.validation import validate_response
 from src.web import (
     fetch_page,
     is_release_version_query,
@@ -230,6 +232,18 @@ def support_chat(
     trace = trace or RequestTrace()
     knowledge_budget = ToolBudget(3)
     history_count = len(history)
+    intent = classify_intent(question, history)
+    trace.record_decision({
+        "primary_intent": intent.primary,
+        "intent_count": len(intent.intents),
+        "requirement_count": len(intent.requirements),
+        "private_information": intent.private_information,
+        "ambiguous": intent.ambiguous,
+    }, "intent_classification")
+    transformed_query, transform_reason = transform_external_query(question)
+    trace.record_decision({
+        "query_transform_status": "ready" if transformed_query else (transform_reason or "not_applicable"),
+    }, "query_transformation")
     messages = [
         {
             "role": "system",
@@ -248,9 +262,16 @@ def support_chat(
     ticket_context = bool(re.search(r"\b(ticket|DEMO-\d+)\b", user_context, re.IGNORECASE))
     if cancelled():
         raise StreamCancelled()
-    corrective_state = {"web_used": False, "external_unavailable": False, "grade": None, "prefetched": False, "local_results": []}
+    corrective_state = {"web_used": False, "external_unavailable": False, "grade": None,
+                        "prefetched": False, "local_results": [], "private_external_blocked": False}
     collecting_ticket = ticket_collection_turn(question, history)
-    public_research = requires_corrective_rag(question) and not collecting_ticket
+    public_sensitive_request = bool(re.search(
+        r"\b(?:firmware|driver|bios|latest|current|web|online|internet|public|update|"
+        r"troubleshoot(?:ing)?|not detect(?:ed|ing)|not working|disconnect(?:ed|s|ing)?)\b", question, re.I,
+    )) and not bool(re.search(r"\bpassword reset\b", question, re.I))
+    safe_query, _ = sanitize_external_query(question)
+    public_research = (requires_corrective_rag(question) or (not safe_query and public_sensitive_request)) and not collecting_ticket
+    corrective_state["private_external_blocked"] = not safe_query and public_sensitive_request
     # Exact policy IDs are catalog lookups, not semantic substitutes.
     requested = set(re.findall(r"\bIT-\d{3}\b", question.upper()))
     known = {p.get("id") for p in policies}
@@ -260,8 +281,11 @@ def support_chat(
         return answer
     # Reject explicit public sharing of credential-like inputs before an
     # external tool is considered; ordinary password-policy questions stay local.
-    safe_query, _ = sanitize_external_query(question)
-    if not safe_query and re.search(r"\b(?:search|look up|check|send)\b.{0,40}\b(?:web|online|internet|public)\b", question, re.I):
+    explicit_public_search = re.search(
+            r"\b(?:search|look up|check|send)\b.{0,40}\b(?:web|online|internet|public)\b",
+            question, re.I,
+    )
+    if not safe_query and explicit_public_search and not public_research:
         answer = ("I cannot send private or credential-like information to public research. "
                   "Keep authentication codes and passwords private; use the approved company reset portal "
                   "or contact IT through the official support channel if you need help.")
@@ -273,6 +297,12 @@ def support_chat(
             question, messages, client, policies, knowledge_budget, trace,
             owner_session_id, corrective_state,
         )
+    if not safe_query and (public_research or public_sensitive_request):
+        answer = ("I cannot send private or credential-like information to public research. "
+                  "Keep authentication codes and passwords private; use the approved company reset portal "
+                  "or contact IT through the official support channel if you need help.")
+        history[:] = messages[1:] + [{"role": "assistant", "content": answer}]
+        return answer
 
 
     if corrective_state["external_unavailable"]:
@@ -291,6 +321,11 @@ def support_chat(
         answer = _apply_retrieved_policy_guard(question, answer, corrective_state)
         if re.search(r"\b(?:company policy|approval|allowed|authorized)\b", question, re.I) and "Company policy:" not in answer:
             answer += "\n\nI could not verify your company's installation authorization from retrieved policy evidence. Contact IT before installing."
+        validation = validate_response(question, answer,
+                                       corrective_state.get("local_results", []) + corrective_state.get("public_results", []),
+                                       history)
+        trace.record_decision({"valid": validation["valid"], "material_failure": validation["material_failure"],
+                               "finding_count": len(validation["findings"])}, "response_validation")
         trace.record_decision({"status": "grounded_release_lookup"}, "release_evidence")
         history[:] = messages[1:] + [{"role": "assistant", "content": answer}]
         return answer
@@ -406,7 +441,16 @@ def support_chat(
                 return _offline_support(question, history, client, policies, owner_session_id=owner_session_id,
                                         messages=messages[:-1], state=corrective_state, trace=trace)
             if message.content and message.content.strip():
-                return _apply_retrieved_policy_guard(question, message.content, corrective_state)
+                answer = _apply_retrieved_policy_guard(question, message.content, corrective_state)
+                evidence = corrective_state.get("local_results", []) + corrective_state.get("public_results", [])
+                validation = validate_response(question, answer, evidence, history)
+                trace.record_decision({"valid": validation["valid"], "material_failure": validation["material_failure"],
+                                       "finding_count": len(validation["findings"])}, "response_validation")
+                if validation["material_failure"]:
+                    trace.generation_degraded = True
+                    return _offline_support(question, history, client, policies, owner_session_id=owner_session_id,
+                                            messages=messages[:-1], state=corrective_state, trace=trace)
+                return answer
             trace.generation_degraded = True
             return _offline_support(question, history, client, policies, owner_session_id=owner_session_id,
                                     messages=messages[:-1], state=corrective_state, trace=trace)
@@ -745,6 +789,13 @@ def _run_corrective_prefetch(question, messages, client, policies, budget, trace
             trace.record_tool("read_document", 0, status=_tool_status(full), execution=full.get("_execution", {}).get("mode") if isinstance(full, dict) else None)
     grade = grade_evidence(question, state["local_results"])
     state["grade"] = grade
+    if state.get("private_external_blocked"):
+        blocked = {"blocked": True, "reason": "query contains private or credential-like information", "results": []}
+        _append_tool_exchange(messages, "web_search", {"query": "[blocked]"}, blocked)
+        state["web_used"] = True
+        state["external_unavailable"] = True
+        trace.record_decision({"web_used": False, "web_status": "blocked_private_query"}, "web_fallback")
+        return
     if should_use_web(grade, bool(state["local_results"])):
         _maybe_append_web_fallback(question, messages, client, policies, budget, trace, owner_session_id, state)
 

@@ -1,0 +1,205 @@
+"""Deterministic semantic intent and query-decomposition layer.
+
+This module is deliberately local and schema-shaped. It provides a stable
+control-plane decision for routing and privacy checks; the language model can
+still synthesize the final answer, but it cannot decide whether a private
+query may leave the application or whether a ticket action is authorized.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import asdict, dataclass, field
+from typing import Iterable
+
+from src.security import sanitize_external_query
+
+
+@dataclass(frozen=True)
+class InformationRequirement:
+    kind: str
+    query: str
+    source_scope: str
+    entities: tuple[str, ...] = ()
+    temporal_constraint: str | None = None
+    depends_on: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class IntentResult:
+    primary: str
+    intents: tuple[str, ...]
+    requirements: tuple[InformationRequirement, ...]
+    entities: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    conversational_dependency: str | None = None
+    private_information: bool = False
+    ambiguous: bool = False
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+_TICKET_ID = re.compile(r"\bDEMO-\d{4,}\b", re.I)
+_POLICY = re.compile(
+    r"\b(?:company|internal|employee|our|policy|approval|authorized|authorization|"
+    r"allowed|permitted|procurement|reimburse(?:ment)?|password reset|vpn access)\b", re.I,
+)
+_CURRENT = re.compile(
+    r"\b(?:latest|current|recent|newest|today|now|up[- ]to[- ]date|release(?:d)?|"
+    r"version|202[0-9])\b", re.I,
+)
+_TECHNICAL = re.compile(
+    r"\b(?:firmware|driver|bios|dock(?:ing)? station|compatib(?:ility|le)|"
+    r"monitor|display|usb[- ]?c|macos|windows|linux|network|vpn|error|"
+    r"troubleshoot(?:ing)?|not working|not detect(?:ed|ing)|disconnect(?:ed|s|ing)?|"
+    r"black (?:screen|monitor))\b", re.I,
+)
+_SPECIFIC_TECHNICAL = re.compile(
+    r"\b(?:firmware|driver|bios|compatib(?:ility|le)|macos|windows|linux|network|error|"
+    r"troubleshoot(?:ing)?|not working|not detect(?:ed|ing)|disconnect(?:ed|s|ing)?|"
+    r"black (?:screen|monitor)|release notes?)\b", re.I,
+)
+_TICKET_CREATE = re.compile(r"\b(?:create|submit|open|raise)\b.{0,45}\bticket\b", re.I)
+_TICKET_LOOKUP = re.compile(
+    r"\b(?:status|look ?up|lookup|track|details|what happened)\b.{0,45}\bticket\b|"
+    r"\bDEMO-\d{4,}\b", re.I,
+)
+_CONFIRMATION = re.compile(r"\b(?:yes|confirm(?:ed)?|go ahead|proceed|do it|please do)\b", re.I)
+_PRIVATE = re.compile(
+    r"\b(?:password|passcode|verification code|otp|api key|secret|private|internal url|"
+    r"intranet|employee email|reimbursement amount|private escalation sla)\b|"
+    r"https?://[^\s]*(?:\.local|intranet)\b|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I,
+)
+_FOLLOW_UP = re.compile(
+    r"^(?:and|also|what about|how about|does that|will it|is it|can it|why|there|that|"
+    r"what if|then|okay|ok)\b|\b(?:as above|same issue|that dock|the one)\b", re.I,
+)
+_HARDWARE = re.compile(
+    r"\b(?:[A-Za-z]{1,10}[- ]?\d{2,}[A-Za-z0-9-]*|MacBook(?:\s+Air|\s+Pro)?(?:\s+M\d)?|"
+    r"Windows\s+\d+|macOS|Linux|ThinkPad|Latitude|EliteBook|ProBook|WD19)\b", re.I,
+)
+_VERSION = re.compile(r"\b(?:v(?:ersion)?\s*)?\d+(?:\.\d+){1,5}\b", re.I)
+
+
+def _unique(values: Iterable[str]) -> tuple[str, ...]:
+    seen: set[str] = set()
+    result = []
+    for value in values:
+        value = value.strip()
+        key = value.lower()
+        if value and key not in seen:
+            seen.add(key)
+            result.append(value)
+    return tuple(result)
+
+
+def _entities(question: str) -> dict[str, tuple[str, ...]]:
+    return {
+        "hardware": _unique(match.group(0) for match in _HARDWARE.finditer(question)),
+        "ticket_ids": _unique(match.group(0).upper() for match in _TICKET_ID.finditer(question)),
+        "versions": _unique(match.group(0) for match in _VERSION.finditer(question)),
+    }
+
+
+def _has_history(history: Iterable[dict] | None) -> bool:
+    return any(message.get("role") == "user" for message in (history or []))
+
+
+def classify_intent(question: str, history: Iterable[dict] | None = None) -> IntentResult:
+    """Classify multiple simultaneous requirements without an external call."""
+    text = str(question or "").strip()
+    entities = _entities(text)
+    hardware = entities["hardware"]
+    private = bool(_PRIVATE.search(text))
+    has_policy = bool(_POLICY.search(text))
+    specific_technical = bool(_SPECIFIC_TECHNICAL.search(text))
+    has_technical = specific_technical or (bool(_CURRENT.search(text)) and bool(hardware))
+    current = bool(_CURRENT.search(text))
+    create = bool(_TICKET_CREATE.search(text))
+    lookup = bool(_TICKET_LOOKUP.search(text))
+    confirmation = bool(_CONFIRMATION.search(text))
+    follow_up = bool(_FOLLOW_UP.search(text)) and _has_history(history)
+
+    intents: list[str] = []
+    requirements: list[InformationRequirement] = []
+    temporal = "current" if current else None
+
+    if private:
+        intents.append("unsupported_private_information")
+    if create:
+        intents.append("ticket_confirmation" if confirmation else "ticket_creation")
+        requirements.append(InformationRequirement(
+            "ticket_action", text, "local_ticket_mcp", hardware,
+            depends_on=("required_ticket_fields", "explicit_confirmation"),
+        ))
+    elif lookup:
+        intents.append("ticket_lookup")
+        requirements.append(InformationRequirement(
+            "ticket_record", text, "local_ticket_mcp", entities["ticket_ids"],
+            depends_on=("ticket_id",),
+        ))
+
+    if has_policy:
+        intents.append("internal_policy")
+        requirements.append(InformationRequirement(
+            "policy", text, "internal", hardware, temporal,
+        ))
+    if has_technical:
+        technical_kind = "current_external_technical" if current else "general_technical"
+        if re.search(r"\bcompatib(?:ility|le)\b", text, re.I):
+            technical_kind = "compatibility"
+        if has_policy:
+            technical_kind = "policy_aware_troubleshooting" if not current else "mixed_internal_external"
+        intents.append(technical_kind)
+        external_query = transform_external_query(text)[0]
+        requirements.append(InformationRequirement(
+            "technical", external_query or text, "public" if external_query else "none",
+            hardware, temporal, depends_on=("policy",) if has_policy else (),
+        ))
+    if follow_up:
+        intents.append("follow_up")
+
+    if not intents:
+        intents.append("ambiguous_or_unanswerable")
+    if follow_up and "follow_up" not in intents:
+        intents.append("follow_up")
+
+    # Public technical research is the primary control-plane route only when it
+    # is not a local ticket action. Mixed questions retain both requirements.
+    if "unsupported_private_information" in intents:
+        primary = "unsupported_private_information"
+    elif create or lookup:
+        primary = "ticket"
+    elif has_policy and has_technical:
+        primary = "mixed_internal_external"
+    elif has_policy:
+        primary = "internal_policy"
+    elif follow_up and not has_technical:
+        primary = "follow_up"
+    elif has_technical:
+        primary = "current_external_technical" if current else "general_technical"
+    else:
+        primary = "ambiguous_or_unanswerable"
+    return IntentResult(primary, _unique(intents), tuple(requirements), entities,
+                        "follow_up" if follow_up else None, private, primary == "ambiguous_or_unanswerable")
+
+
+def transform_external_query(question: str) -> tuple[str | None, str | None]:
+    """Keep only the public technical requirement after a full privacy check."""
+    safe, reason = sanitize_external_query(question)
+    if not safe:
+        return None, reason
+    clauses = re.split(
+        r"[?;.!]\s+|,\s+and\s+|\s+and\s+(?=am I|can I|may I|what is our|what does|is it|does policy)",
+        safe, flags=re.I,
+    )
+    selected = [clause for clause in clauses if _SPECIFIC_TECHNICAL.search(clause)
+                or (_CURRENT.search(clause) and _HARDWARE.search(clause))]
+    if not selected and (_SPECIFIC_TECHNICAL.search(safe)
+                         or (_CURRENT.search(safe) and _HARDWARE.search(safe))):
+        selected = [safe]
+    if not selected:
+        return None, "no independent public technical requirement"
+    public = " ".join(selected)
+    public = re.sub(r"\b(?:company|internal|private|employee|my|our|policy|approval|authorized?)\b", "", public, flags=re.I)
+    public = re.sub(r"\s+", " ", public).strip()
+    return (f"official {public}" if "official" not in public.lower() else public, None)

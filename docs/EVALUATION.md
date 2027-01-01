@@ -16,3 +16,11 @@ the full paid benchmark is intentionally not run.
 DeepEval support is optional. Install `requirements-evaluation.txt` in an
 evaluation-only environment and use the adapter in `src/evaluation.py`; serving
 does not import or require DeepEval.
+
+The Intelligence Layer V2 held-out intent benchmark is separate from the
+50-scenario answer benchmark. Run `python scripts/evaluate_intent.py` for its
+deterministic routing, privacy-boundary, and unnecessary-public-retrieval
+metrics. Local experiment metadata can be recorded with
+`python scripts/track_experiment.py --metrics data/evaluations/heldout_intent_results.json`.
+MLflow is optional and local-only; when unavailable the tracker writes an
+equivalent JSONL record and does not alter serving dependencies.

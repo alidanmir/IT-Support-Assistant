@@ -25,7 +25,10 @@ def _safe_metadata(value):
                    "request_id", "latency_ms", "span_count", "error_count", "estimated_cost_usd",
                    "prompt_tokens", "completion_tokens", "total_tokens", "relevance", "completeness",
                    "freshness", "needs_web", "needs_full_document", "has_local_results", "web_used",
-                   "web_status", "forced", "provider_status", "missing_technical_identifiers", "generation_degraded"}
+                   "web_status", "forced", "provider_status", "missing_technical_identifiers", "generation_degraded",
+                   "primary_intent", "intent_count", "requirement_count", "private_information", "ambiguous",
+                   "query_transform_status", "authority", "applicability", "consistency", "source_class",
+                   "valid", "material_failure", "finding_count"}
         return {key: _safe_metadata(item) for key, item in value.items() if key in allowed}
     return type(value).__name__
 

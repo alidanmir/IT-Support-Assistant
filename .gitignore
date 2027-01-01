@@ -17,3 +17,5 @@ data/chroma/
 front/dist/
 front/node_modules/
 front/.vite/
+mlruns/
+data/evaluations/local_experiment_runs.jsonl
