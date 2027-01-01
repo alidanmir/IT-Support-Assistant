@@ -53,7 +53,7 @@ class BudgetLedger:
         if path.exists():
             self.data = json.loads(path.read_text(encoding="utf-8"))
         else:
-            self.data = {"authorized_usd": maximum, "spent_usd": 0.0, "calls": []}
+            self.data = {"authorized_usd": self.maximum, "spent_usd": 0.0, "calls": []}
             self._save()
 
     def _save(self):
