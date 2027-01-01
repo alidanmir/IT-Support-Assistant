@@ -34,6 +34,10 @@ download; that reproducibility defect is fixed in this branch.
 
 ## Requirement completion matrix
 
+The comprehensive 220-case freeze, V1/V2 comparison, failure register,
+security results, cost gate, latency breakdown, native MLflow runs and browser
+manifest are documented in [V2 release validation](V2_RELEASE_VALIDATION.md).
+
 | Requirement area | Status | Evidence / limitation |
 |---|---|---|
 | Phase 0 audit and baseline | Partial | Architecture, environment, tests, and existing benchmark audited; historical original-25 results were not found. |

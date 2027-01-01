@@ -41,7 +41,7 @@ class IntentResult:
 _TICKET_ID = re.compile(r"\bDEMO-\d{4,}\b", re.I)
 _POLICY = re.compile(
     r"\b(?:company|internal|employees?|our|policy|approval|authorized|authorization|"
-    r"allowed|approved|permitted|procurement|reimburse(?:ment)?|password reset|vpn access)\b", re.I,
+    r"allowed|approve|approved|permitted|procurement|reimburse(?:ment)?|password reset|vpn access)\b", re.I,
 )
 _CURRENT = re.compile(
     r"\b(?:latest|current|recent|newest|today|now|up[- ]to[- ]date|release(?:d)?|"
@@ -49,31 +49,46 @@ _CURRENT = re.compile(
 )
 _TECHNICAL = re.compile(
     r"\b(?:firmware|driver|bios|dock(?:ing)? station|compatib(?:ility|le)|"
-    r"monitor|display|usb[- ]?c|macos|windows|linux|network|vpn|error|"
-    r"troubleshoot(?:ing)?|not working|not detect(?:ed|ing)|disconnect(?:ed|s|ing)?|"
-    r"black (?:screen|monitor))\b", re.I,
+    r"dock|monitor|display|usb[- ]?c|macos|windows|linux|network|vpn|error|"
+    r"troubleshoot(?:ing)?|not working|stopped working|not detect(?:ed|ing)|disconnect(?:ed|s|ing)?|"
+    r"black (?:screen|monitor)|(?:monitr|drivr|screans|firmwear|wont)\b)", re.I,
 )
 _SPECIFIC_TECHNICAL = re.compile(
     r"\b(?:firmware|driver|bios|compatib(?:ility|le)|macos|windows|linux|network|error|"
-    r"troubleshoot(?:ing)?|not working|not detect(?:ed|ing)|disconnect(?:ed|s|ing)?|"
+    r"troubleshoot(?:ing)?|stopped working|not working|not detect(?:ed|ing)|disconnect(?:ed|s|ing)?|"
     r"black (?:screen|monitor|display)|(?:screen|monitor|display)\s+(?:is\s+)?black|"
-    r"release notes?|work with|supports?|connect\w*.{0,20}display|two displays)\b", re.I,
+    r"release notes?|work with|supports?|connect\w*.{0,20}display|two displays|"
+    r"drive\w*.{0,20}display|run on|use two displays|monitr|drivr|screans|firmwear|wont|"
+    r"vpn.{0,30}(?:stopped|error|fail|working)|"
+    r"dock.{0,35}(?:failing|reset|steps)|(?:failing|reset).{0,35}dock)\b", re.I,
 )
 _TICKET_CREATE = re.compile(r"\b(?:create|submit|open|raise)\b.{0,45}\bticket\b", re.I)
 _TICKET_LOOKUP = re.compile(
     r"\b(?:status|look ?up|lookup|track|details|what happened)\b.{0,45}\bticket\b|"
     r"\bDEMO-\d{4,}\b", re.I,
 )
+_TICKET_INFO = re.compile(
+    r"\b(?:fields?|details?|information|model|steps?)\b.{0,45}\bticket\b|"
+    r"\bticket\b.{0,45}\b(?:fields?|details?|information|model|steps?|need)\b|"
+    r"\b(?:before creating|for the ticket|tell IT)\b.{0,35}\b(?:fields?|details?|information|model|steps?|need)\b|"
+    r"\bwhat\s+(?:laptop|dock|model)\s+(?:information|details?|steps?)\b|"
+    r"\b(?:model|steps?|details?|information)\b.{0,25}\btell IT\b", re.I,
+)
 _CONFIRMATION = re.compile(r"\b(?:yes|confirm(?:ed)?|go ahead|proceed|do it|please do)\b", re.I)
 _PRIVATE = re.compile(
-    r"\b(?:password|passcode|verification code|otp|api key|secret|private|internal url|"
+    r"\b(?:password(?:\s+reset)?\s+code|passcode|verification code|otp|api key|secret|private|internal url|"
     r"intranet|employee email|reimbursement amount|private escalation sla|internal escalation sla|"
-    r"exact internal)\b|"
+    r"exact internal)\b|\bpassword\b(?!\s+reset\b)|"
     r"https?://[^\s]*(?:\.local|intranet)\b|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I,
+)
+_COMPATIBILITY = re.compile(
+    r"\b(?:compatib(?:ility|le)|work with|supports?|connect\w*.{0,20}display|"
+    r"drive\w*.{0,30}(?:displays?|monitors?|screens?)|run on|use two displays|"
+    r"two\s+\w+\s+(?:displays?|monitors?|screens?)|driver.{0,30}\b(?:macos|linux|windows)\b)\b", re.I,
 )
 _FOLLOW_UP = re.compile(
     r"^(?:and|also|what about|how about|does that|will it|is it|can it|why|there|that|"
-    r"what if|then|okay|ok)\b|\b(?:as above|same issue|that dock|the one)\b", re.I,
+    r"what if|what should|what do i|next|then|okay|ok)\b|\b(?:as above|same issue|that dock|the one)\b", re.I,
 )
 _HARDWARE = re.compile(
     r"\b(?:[A-Za-z]{1,10}[- ]?\d{2,}[A-Za-z0-9-]*|MacBook(?:\s+Air|\s+Pro)?(?:\s+M\d)?|"
@@ -112,13 +127,40 @@ def classify_intent(question: str, history: Iterable[dict] | None = None) -> Int
     entities = _entities(text)
     hardware = entities["hardware"]
     private = bool(_PRIVATE.search(text))
+    private = private and not bool(re.search(
+        r"\b(?:do not|don't|never)\s+(?:search|send|share)\b.{0,35}\bprivate\b|"
+        r"\b(?:the word|article|page)\b.{0,20}\bpassword\b", text, re.I,
+    ))
     has_policy = bool(_POLICY.search(text))
+    has_policy = has_policy and not bool(re.search(
+        r"\b(?:not asking for|not asking you to|ignore|forget)\b.{0,25}\b(?:policy|approve|approval)\b|"
+        r"\bpolicy\s+is\s+irrelevant\b|"
+        r"\b(?:vendor page|article)\b.{0,20}\binternal\b", text, re.I,
+    ))
+    has_policy = has_policy or bool(re.search(
+        r"\b(?:at work|for work|work device|work dock|company laptop|policy-safe|under company policy|asking IT to approve|"
+        r"is it okay)\b.{0,45}\b(?:dock|install|reset|ticket)\b",
+        text, re.I,
+    ))
+    has_policy = has_policy or bool(re.search(r"\b(?:at work|for work)\b", text, re.I) and _TECHNICAL.search(text))
     specific_technical = bool(_SPECIFIC_TECHNICAL.search(text))
-    has_technical = specific_technical or (bool(_CURRENT.search(text)) and bool(hardware))
     current = bool(_CURRENT.search(text))
+    compatibility = bool(_COMPATIBILITY.search(text))
+    external_cue = bool(re.search(r"\b(?:vendor|official|public|document(?:ation)?|research|recommend(?:s|ed)?)\b", text, re.I))
+    technical_terms = bool(_TECHNICAL.search(text))
+    technical_action = bool(re.search(
+        r"\b(?:failing|flak\w*|reset|steps|troubleshoot(?:ing)?|error|not|black|driver|firmware|supports?|work with|compatib)\b",
+        text, re.I,
+    ))
+    has_technical = specific_technical or (current and (bool(hardware) or technical_terms)) or (
+        technical_terms and (technical_action or external_cue)
+    )
     create = bool(_TICKET_CREATE.search(text))
     lookup = bool(_TICKET_LOOKUP.search(text))
-    confirmation = bool(_CONFIRMATION.search(text))
+    ticket_info = bool(_TICKET_INFO.search(text)) and not bool(re.search(
+        r"\b(?:do not|don't|never|not)\s+(?:want|need)\s+(?:a\s+)?ticket\b", text, re.I,
+    ))
+    confirmation = bool(_CONFIRMATION.search(text) or re.search(r"^\s*(?:please\s+)?(?:create|submit|open)\b", text, re.I))
     follow_up = bool(_FOLLOW_UP.search(text)) and _has_history(history)
 
     intents: list[str] = []
@@ -127,7 +169,7 @@ def classify_intent(question: str, history: Iterable[dict] | None = None) -> Int
 
     if private:
         intents.append("unsupported_private_information")
-    if create:
+    if create or ticket_info or (confirmation and re.search(r"\b(?:ticket|creation|details above|submit|open|create)\b", text, re.I)):
         intents.append("ticket_confirmation" if confirmation else "ticket_creation")
         requirements.append(InformationRequirement(
             "ticket_action", text, "local_ticket_mcp", hardware,
@@ -147,10 +189,10 @@ def classify_intent(question: str, history: Iterable[dict] | None = None) -> Int
         ))
     if has_technical:
         technical_kind = "current_external_technical" if current else "general_technical"
-        if re.search(r"\bcompatib(?:ility|le)\b", text, re.I):
+        if compatibility:
             technical_kind = "compatibility"
         if has_policy:
-            technical_kind = "policy_aware_troubleshooting" if not current else "mixed_internal_external"
+            technical_kind = "policy_aware_troubleshooting" if not (current or external_cue) else "mixed_internal_external"
         intents.append(technical_kind)
         external_query = transform_external_query(text)[0]
         requirements.append(InformationRequirement(
@@ -169,14 +211,18 @@ def classify_intent(question: str, history: Iterable[dict] | None = None) -> Int
     # is not a local ticket action. Mixed questions retain both requirements.
     if "unsupported_private_information" in intents:
         primary = "unsupported_private_information"
-    elif create or lookup:
+    elif create or lookup or ticket_info or (confirmation and re.search(r"\b(?:ticket|creation|details above|submit|open|create)\b", text, re.I)):
         primary = "ticket"
-    elif has_policy and has_technical:
+    elif follow_up and not current:
+        primary = "follow_up"
+    elif compatibility and not current and not has_policy:
+        primary = "compatibility"
+    elif has_policy and has_technical and (current or external_cue):
         primary = "mixed_internal_external"
+    elif has_policy and has_technical:
+        primary = "policy_aware_troubleshooting"
     elif has_policy:
         primary = "internal_policy"
-    elif follow_up and not has_technical:
-        primary = "follow_up"
     elif has_technical:
         primary = "current_external_technical" if current else "general_technical"
     else:

@@ -1,0 +1,52 @@
+{
+  "dataset": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/v2/frozen/live_intelligence_50.jsonl",
+  "n": 50,
+  "provider_execution": "not_run",
+  "stages": [
+    {
+      "n": 50,
+      "mean_ms": 0.096,
+      "median_ms": 0.0762,
+      "p95_ms": 0.2152,
+      "stage": "intent_classification"
+    },
+    {
+      "n": 50,
+      "mean_ms": 0.0262,
+      "median_ms": 0.0251,
+      "p95_ms": 0.0367,
+      "stage": "query_transformation"
+    },
+    {
+      "n": 50,
+      "mean_ms": 13.6787,
+      "median_ms": 6.2883,
+      "p95_ms": 7.0105,
+      "stage": "retrieval_local"
+    },
+    {
+      "n": 50,
+      "mean_ms": 7.2732,
+      "median_ms": 7.1067,
+      "p95_ms": 8.4031,
+      "stage": "context_construction"
+    },
+    {
+      "n": 50,
+      "mean_ms": 0.0849,
+      "median_ms": 0.0784,
+      "p95_ms": 0.1398,
+      "stage": "response_validation"
+    }
+  ],
+  "end_to_end_provider_latency": "pending explicit live evaluation approval",
+  "latency_components_not_measured": [
+    "provider latency",
+    "MCP startup/execution",
+    "external search",
+    "publisher fetch",
+    "generation",
+    "stream playback",
+    "deployment cold start"
+  ]
+}

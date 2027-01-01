@@ -29,3 +29,9 @@ Use `python scripts/prepare_live_manifest.py --limit 25` to prepare a current
 corpus subset for review. It explicitly reports that the historical original 25
 were not recovered. Live provider execution and DeepEval judge calls require
 explicit budget approval.
+
+The comprehensive V2.1 freeze and release assessment is documented in
+`docs/V2_RELEASE_VALIDATION.md`. Reproduce its 220-case dataset with
+`python scripts/build_evaluation_suites.py`; hashes are recorded in
+`data/evaluations/v2/manifest.json`. The frozen live and multi-turn suites are
+manifests only until provider budget approval is granted.
