@@ -19,7 +19,7 @@ The adapter was run against the existing pilot capture without provider calls. I
 
 - Targeted repair and affected regression tests: 15 passed.
 - Broader targeted set: 35 passed.
-- Full suite: 98 passed, 1 pre-existing environment-sensitive failure, 2 live-provider tests skipped. The remaining failure is `test_provider_failure_is_safe_after_anonymous_session`; this environment has a working provider path, so the endpoint returns 200 instead of the test's expected simulated 503. It is unrelated to the repairs and was not changed.
+- Full suite after isolation repair: 99 passed, 2 live-provider tests skipped. The provider-failure test now explicitly sets the backend provider client to unavailable, eliminating import-order dependence while retaining its 503 assertion.
 - Static checks: Ruff, bytecode compilation, and `git diff --check` passed.
 
 ## Live retest and budget
@@ -28,4 +28,8 @@ The proposed V2-only retest has 10 cases: AS-004, LI-027, MT-002, LI-017, LI-033
 
 The prior pilot's conservative upper bound was US$0.22017386, leaving approximately US$0.7798 of the authorized US$1.00. The additional retest is estimated at US$0.03–US$0.10 for OpenAI generation/embeddings, US$0 for Tavily if existing free credits are available, and US$0 for DeepEval until reference sign-off. It fits the remaining authorization.
 
-No usable Tavily credential was found in the process environment, `launchctl`, or the checked macOS keychain service names. No credential was printed or committed, and no paid Tavily mode was enabled. Consequently, the live retest remains blocked until the existing key is made available securely; the offline repairs and regression validation are complete.
+At the time of the initial pilot, no usable Tavily credential was available, so that pilot did not execute Tavily search. The current local `.env` now contains the required provider configuration and child-process inheritance has been verified without exposing values. No credential was printed or committed, and no paid Tavily mode was enabled. The live retest remains paused pending human approval of the reference set.
+
+## Follow-up validation prepared
+
+The `.env` configuration is now present and inherited by child processes for OpenAI, Tavily and LangSmith. A separately frozen 15-case challenge set is stored at `data/evaluations/v2/reference/v2.3.0_unseen_challenge.jsonl` with SHA-256 `59ceff8dcb8d9f1240377b811596e477eda3eee0d18911c1e75086fa16b37252`. It contains the requested category counts and has not been executed. DeepEval and MLflow packages are not installed in the current runtime; they must be installed or made available before the paid/reference-dependent evaluation can run.

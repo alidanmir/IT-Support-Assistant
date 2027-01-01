@@ -21,6 +21,7 @@ from src.routing import (
     ToolBudget,
     external_information_required,
     grade_evidence,
+    requires_corrective_rag,  # noqa: F401 - compatibility export for existing test hooks
     rewrite_external_query,
     should_use_web,
     ticket_collection_turn,

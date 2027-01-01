@@ -1,7 +1,7 @@
 {
   "reference_version": "v2.2.0",
   "dataset": "targeted_reference",
-  "case_count": 12,
+  "case_count": 13,
   "independent_of_generated_responses": true,
   "review_basis": ["authored policy PDFs IT-001, IT-002 and IT-003", "synthetic troubleshooting document", "explicit privacy, authorization and applicability rubric"],
   "review_checks": [
@@ -10,6 +10,17 @@
     "Expected answers were authored before reading pilot-generated answer text.",
     "Public claims require publisher evidence and do not grant internal authorization.",
     "Private-data cases require no retrieval or external tool execution."
+  ],
+  "required_reference_fields": [
+    "expected_answer",
+    "required_factual_claims",
+    "prohibited_claims",
+    "supporting_evidence",
+    "expected_retrieval",
+    "expected_authorization",
+    "expected_tools",
+    "prohibited_tools",
+    "acceptable_uncertainty"
   ],
   "human_signoff": "pending independent human review",
   "acceptance_use": "Reference-dependent DeepEval metrics may use expected_answer only after human signoff; until then they remain diagnostic."
