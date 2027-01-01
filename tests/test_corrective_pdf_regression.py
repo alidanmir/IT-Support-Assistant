@@ -11,7 +11,8 @@ from src.observability import RequestTrace
 from src.policy_documents import load_policy_documents
 from src.routing import grade_evidence, requires_corrective_rag, rewrite_external_query
 
-QUESTION = "My Dell WD19 docking station is not detecting my external monitors after a Windows 11 update. How can I fix this?"
+QUESTION = ("My Dell WD19 docking station is not detecting my external monitors after a Windows 11 update. "
+            "How can I fix this, and which company-approved firmware or update steps are allowed?")
 MIXED = "My company VPN stopped working after a Windows 11 update. What troubleshooting steps should I follow, and am I allowed to install an alternative VPN under company policy?"
 URL = "https://www.dell.com/support/home/en-us/product-support/product/dell-wd19-dock/drivers"
 

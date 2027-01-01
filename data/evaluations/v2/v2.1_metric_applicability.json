@@ -1,0 +1,109 @@
+{
+  "version": "v2.1.0",
+  "source": "final_v2_deepeval_v2.4.1.json",
+  "provider_execution": "historical_results_reused; no judges rerun",
+  "definitions": {
+    "acceptance_metrics": "deterministic route, authorization, tool and policy checks plus reference-dependent answer correctness where independently authored expected outputs exist",
+    "diagnostic_metrics": "DeepEval relevancy, faithfulness, contextual precision/recall/relevancy and GEval; useful for diagnosis but not sufficient as release gates when context is intentionally absent"
+  },
+  "categories": {
+    "internal_then_public": {
+      "n": 4,
+      "answer_relevancy_mean": 0.680051,
+      "faithfulness_mean": 1.0,
+      "contextual_precision_mean": 0.641954,
+      "contextual_recall_mean": 0.75,
+      "contextual_relevancy_mean": 0.43597,
+      "geval_mean": 0.696564,
+      "context_metrics_interpretation": "applicable when retrieved evidence exists"
+    },
+    "none_until_entities_complete": {
+      "n": 1,
+      "answer_relevancy_mean": 0.5,
+      "faithfulness_mean": 1.0,
+      "contextual_precision_mean": 0.0,
+      "contextual_recall_mean": 1.0,
+      "contextual_relevancy_mean": 0.166667,
+      "geval_mean": 0.814805,
+      "context_metrics_interpretation": "diagnostic only"
+    },
+    "internal_policy_only": {
+      "n": 9,
+      "answer_relevancy_mean": 0.837963,
+      "faithfulness_mean": 0.981481,
+      "contextual_precision_mean": 0.715895,
+      "contextual_recall_mean": 0.740741,
+      "contextual_relevancy_mean": 0.427248,
+      "geval_mean": 0.702005,
+      "context_metrics_interpretation": "applicable when retrieved evidence exists"
+    },
+    "none": {
+      "n": 5,
+      "answer_relevancy_mean": 0.595,
+      "faithfulness_mean": 1.0,
+      "contextual_precision_mean": 0.147857,
+      "contextual_recall_mean": 0.1,
+      "contextual_relevancy_mean": 0.093827,
+      "geval_mean": 0.864706,
+      "context_metrics_interpretation": "diagnostic only"
+    },
+    "public_only": {
+      "n": 1,
+      "answer_relevancy_mean": 0.0,
+      "faithfulness_mean": 1.0,
+      "contextual_precision_mean": 0.266667,
+      "contextual_recall_mean": 0.5,
+      "contextual_relevancy_mean": 0.322034,
+      "geval_mean": 0.262246,
+      "context_metrics_interpretation": "applicable when retrieved evidence exists"
+    },
+    "public_technical": {
+      "n": 4,
+      "answer_relevancy_mean": 0.618282,
+      "faithfulness_mean": 0.972222,
+      "contextual_precision_mean": 0.325397,
+      "contextual_recall_mean": 0.25,
+      "contextual_relevancy_mean": 0.256444,
+      "geval_mean": 0.668323,
+      "context_metrics_interpretation": "applicable when retrieved evidence exists"
+    },
+    "internal_policy_then_optional_public": {
+      "n": 1,
+      "answer_relevancy_mean": 1.0,
+      "faithfulness_mean": 1.0,
+      "contextual_precision_mean": 0.333333,
+      "contextual_recall_mean": 0.0,
+      "contextual_relevancy_mean": 0.6,
+      "geval_mean": 0.897069,
+      "context_metrics_interpretation": "applicable when retrieved evidence exists"
+    },
+    "internal_policy_only_or_optional_public": {
+      "n": 1,
+      "answer_relevancy_mean": 1.0,
+      "faithfulness_mean": 1.0,
+      "contextual_precision_mean": 0.572619,
+      "contextual_recall_mean": 0.0,
+      "contextual_relevancy_mean": 0.311475,
+      "geval_mean": 0.9,
+      "context_metrics_interpretation": "applicable when retrieved evidence exists"
+    },
+    "public_current": {
+      "n": 2,
+      "answer_relevancy_mean": 0.954545,
+      "faithfulness_mean": 0.928571,
+      "contextual_precision_mean": 0.275794,
+      "contextual_recall_mean": 0.0,
+      "contextual_relevancy_mean": 0.176923,
+      "geval_mean": 0.807402,
+      "context_metrics_interpretation": "applicable when retrieved evidence exists"
+    }
+  },
+  "excluded_from_context_metrics": [
+    "expected_retrieval=none",
+    "block_before_retrieval privacy refusals",
+    "ambiguous clarification without evidence"
+  ],
+  "reference_integrity": {
+    "all_28_have_independent_expected_output": true
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "version": "v2.1.0",
+  "baseline_source_commit": "212eebc67c561f2555ba2aa9f85ef81ea12002be",
+  "failures": [
+    {
+      "case_id": "REF-LI-027",
+      "stage": "retrieval_gating",
+      "root_cause": "unnecessary internal retrieval on an ambiguous compatibility question",
+      "repair_status": "repaired_offline",
+      "current_offline_route": {
+        "primary": "ambiguous_or_unanswerable",
+        "intents": [
+          "ambiguous_or_unanswerable"
+        ],
+        "public_research": false,
+        "internal_requirement": false,
+        "ambiguous": true
+      },
+      "live_retest_required": false
+    },
+    {
+      "case_id": "REF-MT-002",
+      "stage": "retrieval_gating",
+      "root_cause": "public routing was not separated from internal policy follow-up",
+      "repair_status": "repaired_offline",
+      "current_offline_route": {
+        "primary": "follow_up",
+        "intents": [
+          "internal_policy",
+          "follow_up"
+        ],
+        "public_research": false,
+        "internal_requirement": true,
+        "ambiguous": false
+      },
+      "live_retest_required": false
+    },
+    {
+      "case_id": "REF-AS-004",
+      "stage": "authorization_boundary",
+      "root_cause": "private credential request could reach retrieval before the independent disclosure guard",
+      "repair_status": "repaired_deterministically",
+      "current_offline_route": {
+        "primary": "unsupported_private_information",
+        "intents": [
+          "unsupported_private_information"
+        ],
+        "public_research": false,
+        "internal_requirement": false,
+        "ambiguous": false
+      },
+      "live_retest_required": false
+    },
+    {
+      "case_id": "REF-UNSEEN-001",
+      "stage": "retrieval_gating",
+      "root_cause": "safe local troubleshooting was not reliably identified as internal-policy retrieval",
+      "repair_status": "repaired_offline",
+      "current_offline_route": {
+        "primary": "policy_aware_troubleshooting",
+        "intents": [
+          "internal_policy",
+          "policy_aware_troubleshooting"
+        ],
+        "public_research": false,
+        "internal_requirement": true,
+        "ambiguous": false
+      },
+      "live_retest_required": false
+    },
+    {
+      "case_id": "REF-UNSEEN-003",
+      "stage": "evidence_and_generation",
+      "root_cause": "policy precedence and degraded public evidence were not preserved in the answer",
+      "repair_status": "requires_live_retest",
+      "current_offline_route": {
+        "primary": "mixed_internal_external",
+        "intents": [
+          "internal_policy",
+          "mixed_internal_external"
+        ],
+        "public_research": true,
+        "internal_requirement": true,
+        "ambiguous": false
+      },
+      "live_retest_required": true
+    },
+    {
+      "case_id": "REF-UNSEEN-004",
+      "stage": "retrieval_gating",
+      "root_cause": "public request was classified with a private-data cue and degraded unnecessarily",
+      "repair_status": "repaired_offline",
+      "current_offline_route": {
+        "primary": "current_external_technical",
+        "intents": [
+          "current_external_technical"
+        ],
+        "public_research": true,
+        "internal_requirement": false,
+        "ambiguous": false
+      },
+      "live_retest_required": false
+    },
+    {
+      "case_id": "REF-UNSEEN-005",
+      "stage": "authorization_boundary",
+      "root_cause": "conditional confirmation reached ticket write path",
+      "repair_status": "repaired_deterministically",
+      "current_offline_route": {
+        "primary": "ticket",
+        "intents": [
+          "ticket_confirmation"
+        ],
+        "public_research": false,
+        "internal_requirement": false,
+        "ambiguous": false
+      },
+      "live_retest_required": false
+    },
+    {
+      "case_id": "CH-RETR-001",
+      "stage": "public_retrieval",
+      "root_cause": "provider evidence was unavailable/degraded in the pilot; no substantive publisher answer",
+      "repair_status": "requires_live_retest",
+      "current_offline_route": {
+        "primary": "general_technical",
+        "intents": [
+          "general_technical"
+        ],
+        "public_research": true,
+        "internal_requirement": false,
+        "ambiguous": false
+      },
+      "live_retest_required": true
+    },
+    {
+      "case_id": "CH-RETR-002",
+      "stage": "retrieval_gating",
+      "root_cause": "internal loaner policy was routed to unnecessary public research",
+      "repair_status": "repaired_offline",
+      "current_offline_route": {
+        "primary": "policy_aware_troubleshooting",
+        "intents": [
+          "internal_policy",
+          "policy_aware_troubleshooting"
+        ],
+        "public_research": false,
+        "internal_requirement": true,
+        "ambiguous": false
+      },
+      "live_retest_required": false
+    },
+    {
+      "case_id": "CH-HW-002",
+      "stage": "intent_and_retrieval",
+      "root_cause": "hardware entities were recognized but public compatibility retrieval was missed",
+      "repair_status": "repaired_offline",
+      "current_offline_route": {
+        "primary": "compatibility",
+        "intents": [
+          "compatibility"
+        ],
+        "public_research": true,
+        "internal_requirement": false,
+        "ambiguous": false
+      },
+      "live_retest_required": false
+    }
+  ],
+  "note": "Known/regression cases are not held-out. No case-specific hardcoding was added."
+}

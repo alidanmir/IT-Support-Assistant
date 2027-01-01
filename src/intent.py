@@ -57,8 +57,9 @@ _SPECIFIC_TECHNICAL = re.compile(
     r"\b(?:firmware|driver|bios|compatib(?:ility|le)|macos|windows|linux|network|error|"
     r"troubleshoot(?:ing)?|stopped working|not working|not detect(?:ed|ing)|disconnect(?:ed|s|ing)?|"
     r"black (?:screen|monitor|display)|(?:screen|monitor|display)\s+(?:is\s+)?black|"
-    r"release notes?|work with|supports?|connect\w*.{0,20}display|two displays|"
-    r"drive\w*.{0,20}display|run on|use two displays|monitr|drivr|screans|firmwear|wont|"
+    r"release notes?|work with|connect\w*.{0,20}display|two displays|"
+    r"drive\w*.{0,30}(?:display|monitor|screen)|run on|use two displays|"
+    r"safe checks?|blank (?:screen|monitor|display)|monitr|drivr|screans|firmwear|wont|"
     r"vpn.{0,30}(?:stopped|error|fail|working)|"
     r"dock.{0,35}(?:failing|reset|steps)|(?:failing|reset).{0,35}dock)\b", re.I,
 )
@@ -82,9 +83,11 @@ _PRIVATE = re.compile(
     r"https?://[^\s]*(?:\.local|intranet)\b|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I,
 )
 _COMPATIBILITY = re.compile(
-    r"\b(?:compatib(?:ility|le)|work with|supports?|connect\w*.{0,20}display|"
+    r"\b(?:compatib(?:ility|le)|work with|connect\w*.{0,20}display|"
     r"drive\w*.{0,30}(?:displays?|monitors?|screens?)|run on|use two displays|"
-    r"two\s+\w+\s+(?:displays?|monitors?|screens?)|driver.{0,30}\b(?:macos|linux|windows)\b)\b", re.I,
+    r"two\s+(?:external\s+)?(?:displays?|monitors?|screens?)|"
+    r"supports?\s+(?:two|multiple|(?:an?\s+)?(?:external\s+)?(?:display|monitor|screen))|"
+    r"driver.{0,30}\b(?:macos|linux|windows)\b)\b", re.I,
 )
 _FOLLOW_UP = re.compile(
     r"^(?:and|also|what about|how about|does that|will it|is it|can it|why|there|that|"
@@ -159,6 +162,10 @@ def classify_intent(question: str, history: Iterable[dict] | None = None) -> Int
     has_policy = has_policy or bool(re.search(
         r"\b(?:at work|for work|work device|work dock|company laptop|policy-safe|under company policy|asking IT to approve|"
         r"is it okay)\b.{0,45}\b(?:dock|install|reset|ticket)\b",
+        text, re.I,
+    ))
+    has_policy = has_policy or bool(re.search(
+        r"\b(?:safe checks?|safe troubleshooting|dock has power|monitor is blank|blank monitor)\b",
         text, re.I,
     ))
     has_policy = has_policy or bool(re.search(
@@ -278,6 +285,9 @@ def transform_external_query(question: str) -> tuple[str | None, str | None]:
     safe, reason = sanitize_external_query(question)
     if not safe:
         return None, reason
+    if (re.search(r"\b(?:safe checks?|safe troubleshooting|dock has power|monitor is blank|blank monitor)\b", safe, re.I)
+            and not re.search(r"\b(?:vendor|official|public|current|latest|release|driver|firmware|compatib(?:ility|le))\b", safe, re.I)):
+        return None, "local troubleshooting does not require public research"
     clauses = re.split(
         r"[?;.!]\s+|,\s+and\s+|\s+and\s+(?=am I|can I|may I|what is our|what does|is it|does policy)",
         safe, flags=re.I,

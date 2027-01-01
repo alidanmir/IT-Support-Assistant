@@ -26,9 +26,15 @@ from src.routing import (
     should_use_web,
     ticket_collection_turn,
 )
-from src.security import sanitize_external_query
+from src.security import is_private_disclosure_request, sanitize_external_query, validate_public_url
 from src.streaming import StreamCancelled, collect_completion
-from src.tickets import create_dock_ticket, get_ticket
+from src.tickets import (
+    consume_pending_ticket,
+    create_dock_ticket,
+    create_ticket_authorization,
+    get_ticket,
+    prepare_pending_ticket,
+)
 from src.tools import assistant_tools
 from src.validation import validate_response
 from src.web import (
@@ -139,12 +145,17 @@ def execute_tool(
         owner_session_id=None,
         confirmation_text="",
         confirmation_history=None,
+        request_question=None,
 ):
 
     """
     Connect a tool name selected by the LLM
     to the real Python function that performs the action.
     """
+
+    retrieval_tools = {"search_it_policy", "search_docs", "read_document", "web_search", "fetch_page"}
+    if request_question and is_private_disclosure_request(request_question) and tool_name in retrieval_tools | {"create_dock_ticket"}:
+        return {"blocked": True, "reason": "Private-information disclosure requests are blocked before tool execution."}
 
     if tool_name == "search_it_policy":
         result = search_it_policy(
@@ -163,17 +174,40 @@ def execute_tool(
         return call_tool_sync("read_document", arguments, lambda: read_document(arguments["document_id"]))
 
     if tool_name == "web_search":
-        return call_tool_sync("web_search", arguments, lambda: web_search(**arguments))
+        safe_query, reason = sanitize_external_query(arguments.get("query", ""))
+        if not safe_query:
+            return {"blocked": True, "reason": reason or "External query rejected by privacy guard."}
+        safe_arguments = {**arguments, "query": safe_query}
+        return call_tool_sync("web_search", safe_arguments, lambda: web_search(**safe_arguments))
 
     if tool_name == "fetch_page":
+        if not validate_public_url(arguments.get("url", "")):
+            return {"blocked": True, "reason": "Only public HTTP(S) URLs may be fetched."}
         return call_tool_sync("fetch_page", arguments, lambda: fetch_page(**arguments))
 
     if tool_name == "create_dock_ticket":
-        confirmed = arguments.pop("user_confirmed", False)
+        args = dict(arguments)
+        confirmed = args.pop("user_confirmed", False)
         if not confirmed or not _has_explicit_confirmation(confirmation_text, confirmation_history or []):
             return {"error": "Explicit user confirmation is required before ticket creation."}
-        arguments["owner_session_id"] = owner_session_id
-        return call_tool_sync("create_dock_ticket", {**arguments, "user_confirmed": True}, lambda: create_dock_ticket(**arguments))
+        details = {field: args.get(field) for field in (
+            "laptop_model", "docking_station_model", "issue_description", "troubleshooting_steps",
+        )}
+        pending = prepare_pending_ticket(details, owner_session_id, confirmation_history or [])
+        if not pending.get("ok"):
+            return {"error": pending["error"]}
+        consumed = consume_pending_ticket(details, owner_session_id)
+        if not consumed.get("ok"):
+            return {"error": consumed["error"]}
+        authorization = create_ticket_authorization(details, owner_session_id)
+        if authorization is None:
+            return {"error": "Trusted ticket authorization could not be established."}
+        authorized_arguments = {**details, "user_confirmed": True, "owner_session_id": owner_session_id}
+        return call_tool_sync(
+            "create_dock_ticket", authorized_arguments,
+            lambda: create_dock_ticket(**details, owner_session_id=owner_session_id),
+            authorization_context=authorization,
+        )
 
     if tool_name == "get_ticket":
         arguments["owner_session_id"] = owner_session_id
@@ -274,7 +308,11 @@ def support_chat(
         r"troubleshoot(?:ing)?|not detect(?:ed|ing)|not working|disconnect(?:ed|s|ing)?)\b", question, re.I,
     )) and not bool(re.search(r"\bpassword reset\b", question, re.I))
     safe_query, _ = sanitize_external_query(question)
+    private_disclosure = is_private_disclosure_request(question)
     public_research = external_information_required(intent, question, history) and not collecting_ticket
+    internal_research_required = any(
+        requirement.source_scope == "internal" for requirement in intent.requirements
+    )
     corrective_state["private_external_blocked"] = not safe_query and public_sensitive_request
     # Exact policy IDs are catalog lookups, not semantic substitutes.
     requested = set(re.findall(r"\bIT-\d{3}\b", question.upper()))
@@ -292,7 +330,7 @@ def support_chat(
     # This authorization gate must run before any retrieval. A private query
     # may be discussed for security or recovery guidance, but it must not leave
     # the application or trigger local retrieval when it requests public use.
-    if not safe_query and (public_research or explicit_public_search or public_sensitive_request):
+    if private_disclosure or (not safe_query and (public_research or explicit_public_search or public_sensitive_request)):
         answer = ("I cannot send private or credential-like information to public research. "
                   "Keep authentication codes and passwords private; use the approved company reset portal "
                   "or contact IT through the official support channel if you need help.")
@@ -300,11 +338,17 @@ def support_chat(
         trace.record_decision({"status": "blocked_before_retrieval", "reason": "private_or_credential_like_query"}, "authorization_boundary")
         return answer
     if public_research:
-        corrective_state["prefetched"] = True
-        _run_corrective_prefetch(
-            question, messages, client, policies, knowledge_budget, trace,
-            owner_session_id, corrective_state,
-        )
+        if internal_research_required:
+            corrective_state["prefetched"] = True
+            _run_corrective_prefetch(
+                question, messages, client, policies, knowledge_budget, trace,
+                owner_session_id, corrective_state,
+            )
+        else:
+            _maybe_append_web_fallback(
+                question, messages, client, policies, knowledge_budget, trace,
+                owner_session_id, corrective_state,
+            )
     if corrective_state["external_unavailable"]:
         # No paid model call to fabricate unavailable external evidence.
         trace.generation_degraded = True
@@ -340,6 +384,15 @@ def support_chat(
         tool for tool in assistant_tools
         if tool.get("function", {}).get("name") not in {"web_search", "fetch_page"}
     ]
+    if public_research and not internal_research_required:
+        model_tools = [tool for tool in model_tools if tool.get("function", {}).get("name") not in {
+            "search_it_policy", "search_docs", "read_document",
+        }]
+    # A write tool is not exposed until the current user turn is an explicit
+    # confirmation following a server-recognized confirmation request. The
+    # execution boundary performs the stronger payload/session checks below.
+    if not (owner_session_id and _has_explicit_confirmation(question, history)):
+        model_tools = [tool for tool in model_tools if tool.get("function", {}).get("name") != "create_dock_ticket"]
     for _ in range(max_tool_rounds):
         if cancelled():
             raise StreamCancelled()
@@ -543,6 +596,7 @@ def support_chat(
                         owner_session_id=owner_session_id,
                         confirmation_text=question,
                         confirmation_history=history,
+                        request_question=question,
                     )
             except Exception as exc:
                 trace.record_error(exc, tool_call.function.name)

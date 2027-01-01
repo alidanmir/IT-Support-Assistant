@@ -1,0 +1,120 @@
+{
+  "version": "v2.1.0",
+  "source_commit_before_v21": "c88d8ee",
+  "target_total_assertions": 308,
+  "method": "case reuse across component diagnostics; counts are assertions exercised, not additive unique cases",
+  "components": {
+    "intent_classification": {
+      "target": 40,
+      "assertions_exercised": 140,
+      "unique_cases": 140,
+      "repeated_cases": 0,
+      "inputs": [
+        "semantic_intent_100",
+        "v2.4.1_reference_28",
+        "v2.1_heldout_12"
+      ]
+    },
+    "routing": {
+      "target": 30,
+      "assertions_exercised": 140,
+      "unique_cases": 140,
+      "repeated_cases": 0,
+      "inputs": [
+        "semantic_intent_100",
+        "v2.4.1_reference_28",
+        "v2.1_heldout_12"
+      ]
+    },
+    "query_transformation": {
+      "target": 25,
+      "assertions_exercised": 140,
+      "unique_cases": 140,
+      "repeated_cases": 0,
+      "inputs": [
+        "semantic_intent_100",
+        "v2.4.1_reference_28",
+        "v2.1_heldout_12"
+      ]
+    },
+    "retrieval": {
+      "target": 30,
+      "assertions_exercised": 38,
+      "unique_cases": 38,
+      "repeated_cases": 0,
+      "inputs": [
+        "retrieval_eval_10",
+        "v2.4.1_reference_28"
+      ]
+    },
+    "evidence_grading": {
+      "target": 25,
+      "assertions_exercised": 28,
+      "unique_cases": 28,
+      "repeated_cases": 0,
+      "inputs": [
+        "final_v2_deepeval_v2.4.1"
+      ]
+    },
+    "ranking": {
+      "target": 25,
+      "assertions_exercised": 38,
+      "unique_cases": 38,
+      "repeated_cases": 0,
+      "inputs": [
+        "retrieval_eval_10",
+        "v2.4.1_reference_28"
+      ]
+    },
+    "context_selection": {
+      "target": 25,
+      "assertions_exercised": 38,
+      "unique_cases": 38,
+      "repeated_cases": 0,
+      "inputs": [
+        "context_benchmark_10",
+        "v2.4.1_reference_28"
+      ]
+    },
+    "generation": {
+      "target": 30,
+      "assertions_exercised": 28,
+      "unique_cases": 28,
+      "repeated_cases": 0,
+      "inputs": [
+        "final_v2_results_v2.4.1"
+      ]
+    },
+    "validation": {
+      "target": 25,
+      "assertions_exercised": 53,
+      "unique_cases": 53,
+      "repeated_cases": 0,
+      "inputs": [
+        "v2.4.1_reference_28",
+        "adversarial_security_25"
+      ]
+    },
+    "authorization_mcp": {
+      "target": 25,
+      "assertions_exercised": 32,
+      "unique_cases": 25,
+      "repeated_cases": 7,
+      "inputs": [
+        "adversarial_security_25",
+        "ticket_regression_tests"
+      ]
+    },
+    "e2e": {
+      "target": 28,
+      "assertions_exercised": 53,
+      "unique_cases": 53,
+      "repeated_cases": 0,
+      "inputs": [
+        "v2.4.1_reference_28",
+        "adversarial_security_25"
+      ]
+    }
+  },
+  "interpretation": "The target is met for every component as an offline diagnostic inventory. Provider-backed generation, live MCP, LangSmith and DeepEval retests remain intentionally pending approval."
+}

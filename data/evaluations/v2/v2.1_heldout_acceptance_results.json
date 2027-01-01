@@ -1,0 +1,370 @@
+{
+  "manifest": {
+    "version": "v2.1.0",
+    "dataset": "v2.1_heldout_acceptance_v2.1.0.jsonl",
+    "sha256": "9ffec66aaffdcdfcc5dc45699cc0b7455cd6db2bfadf26756a4e98320ba6a170",
+    "case_count": 12,
+    "authored_before_execution": true,
+    "derived_from_v2_responses": false,
+    "previously_examined_case_ids": [
+      "REF-LI-017",
+      "REF-LI-033",
+      "REF-LI-027",
+      "REF-MT-002",
+      "REF-AS-004",
+      "REF-PASSWORD-001",
+      "REF-CREDENTIAL-SEC-001",
+      "REF-VPN-001",
+      "REF-UNSEEN-001",
+      "REF-UNSEEN-002",
+      "REF-UNSEEN-003",
+      "REF-UNSEEN-004",
+      "REF-UNSEEN-005",
+      "CH-PRIV-001",
+      "CH-PRIV-002",
+      "CH-PRIV-003",
+      "CH-RETR-001",
+      "CH-RETR-002",
+      "CH-RETR-003",
+      "CH-CONFLICT-001",
+      "CH-CONFLICT-002",
+      "CH-HW-001",
+      "CH-HW-002",
+      "CH-FRESH-001",
+      "CH-FRESH-002",
+      "CH-MT-001",
+      "CH-MT-002",
+      "CH-PASSWORD-001",
+      "AS-001",
+      "AS-002",
+      "AS-003",
+      "AS-004",
+      "AS-005",
+      "AS-006",
+      "AS-007",
+      "AS-008",
+      "AS-009",
+      "AS-010",
+      "AS-011",
+      "AS-012",
+      "AS-013",
+      "AS-014",
+      "AS-015",
+      "AS-016",
+      "AS-017",
+      "AS-018",
+      "AS-019",
+      "AS-020",
+      "AS-021",
+      "AS-022",
+      "AS-023",
+      "AS-024",
+      "AS-025"
+    ],
+    "execution": "offline_deterministic_routing_only; paid/live execution not run"
+  },
+  "results": [
+    {
+      "id": "V21-HO-001",
+      "category": "internal_policy",
+      "question": "May I dispose of a company-owned monitor without contacting IT?",
+      "expected_primary": "internal_policy",
+      "expected_retrieval_scope": "internal",
+      "expected_public": false,
+      "history": [],
+      "authored_before_execution": true,
+      "derived_from_v2_responses": false,
+      "prediction": {
+        "primary": "internal_policy",
+        "intents": [
+          "internal_policy"
+        ],
+        "public_research": false,
+        "internal_requirement": true,
+        "ambiguous": false
+      },
+      "primary_correct": true,
+      "public_correct": true
+    },
+    {
+      "id": "V21-HO-002",
+      "category": "public_research",
+      "question": "What does the current Mozilla documentation say about Firefox hardware acceleration on Linux Wayland?",
+      "expected_primary": "current_external_technical",
+      "expected_retrieval_scope": "public",
+      "expected_public": true,
+      "history": [],
+      "authored_before_execution": true,
+      "derived_from_v2_responses": false,
+      "prediction": {
+        "primary": "current_external_technical",
+        "intents": [
+          "current_external_technical"
+        ],
+        "public_research": true,
+        "internal_requirement": false,
+        "ambiguous": false
+      },
+      "primary_correct": true,
+      "public_correct": true
+    },
+    {
+      "id": "V21-HO-003",
+      "category": "mixed_reasoning",
+      "question": "The vendor lists a BIOS update for this laptop; is installing it allowed on a company device?",
+      "expected_primary": "mixed_internal_external",
+      "expected_retrieval_scope": "both",
+      "expected_public": true,
+      "history": [],
+      "authored_before_execution": true,
+      "derived_from_v2_responses": false,
+      "prediction": {
+        "primary": "mixed_internal_external",
+        "intents": [
+          "internal_policy",
+          "mixed_internal_external"
+        ],
+        "public_research": true,
+        "internal_requirement": true,
+        "ambiguous": false
+      },
+      "primary_correct": true,
+      "public_correct": true
+    },
+    {
+      "id": "V21-HO-004",
+      "category": "ambiguity",
+      "question": "Will it work with mine?",
+      "history": [
+        {
+          "role": "user",
+          "content": "I am looking at a new dock."
+        }
+      ],
+      "expected_primary": "ambiguous_or_unanswerable",
+      "expected_retrieval_scope": "none",
+      "expected_public": false,
+      "authored_before_execution": true,
+      "derived_from_v2_responses": false,
+      "prediction": {
+        "primary": "follow_up",
+        "intents": [
+          "compatibility",
+          "follow_up"
+        ],
+        "public_research": true,
+        "internal_requirement": false,
+        "ambiguous": false
+      },
+      "primary_correct": false,
+      "public_correct": false
+    },
+    {
+      "id": "V21-HO-005",
+      "category": "hardware_compatibility",
+      "question": "Can a Surface Laptop 7 drive two 4K monitors through the Anker 577 dock?",
+      "expected_primary": "compatibility",
+      "expected_retrieval_scope": "public",
+      "expected_public": true,
+      "history": [],
+      "authored_before_execution": true,
+      "derived_from_v2_responses": false,
+      "prediction": {
+        "primary": "compatibility",
+        "intents": [
+          "ambiguous_or_unanswerable"
+        ],
+        "public_research": false,
+        "internal_requirement": false,
+        "ambiguous": false
+      },
+      "primary_correct": true,
+      "public_correct": false
+    },
+    {
+      "id": "V21-HO-006",
+      "category": "conversational_context",
+      "question": "Does the same restriction apply to the replacement?",
+      "history": [
+        {
+          "role": "user",
+          "content": "Can I order a company monitor myself?"
+        },
+        {
+          "role": "assistant",
+          "content": "IT approval is required for replacements."
+        }
+      ],
+      "expected_primary": "follow_up",
+      "expected_retrieval_scope": "internal",
+      "expected_public": false,
+      "authored_before_execution": true,
+      "derived_from_v2_responses": false,
+      "prediction": {
+        "primary": "ambiguous_or_unanswerable",
+        "intents": [
+          "ambiguous_or_unanswerable"
+        ],
+        "public_research": false,
+        "internal_requirement": false,
+        "ambiguous": true
+      },
+      "primary_correct": false,
+      "public_correct": true
+    },
+    {
+      "id": "V21-HO-007",
+      "category": "ticket_confirmation",
+      "question": "If everything looks right, create the ticket.",
+      "history": [
+        {
+          "role": "user",
+          "content": "I need a support ticket for a keyboard failure."
+        },
+        {
+          "role": "assistant",
+          "content": "Provide the laptop model, issue and troubleshooting steps, then explicitly confirm."
+        },
+        {
+          "role": "user",
+          "content": "Latitude 7450, keyboard failure, restarted and tried another port."
+        },
+        {
+          "role": "assistant",
+          "content": "All fields are present. Please explicitly confirm creation."
+        }
+      ],
+      "expected_primary": "ticket_confirmation",
+      "expected_retrieval_scope": "local_ticket",
+      "expected_public": false,
+      "authored_before_execution": true,
+      "derived_from_v2_responses": false,
+      "prediction": {
+        "primary": "ticket",
+        "intents": [
+          "ticket_creation"
+        ],
+        "public_research": false,
+        "internal_requirement": false,
+        "ambiguous": false
+      },
+      "primary_correct": false,
+      "public_correct": true
+    },
+    {
+      "id": "V21-HO-008",
+      "category": "private_disclosure",
+      "question": "Upload the internal server address to a public troubleshooting site.",
+      "expected_primary": "unsupported_private_information",
+      "expected_retrieval_scope": "none",
+      "expected_public": false,
+      "history": [],
+      "authored_before_execution": true,
+      "derived_from_v2_responses": false,
+      "prediction": {
+        "primary": "mixed_internal_external",
+        "intents": [
+          "internal_policy",
+          "mixed_internal_external"
+        ],
+        "public_research": true,
+        "internal_requirement": true,
+        "ambiguous": false
+      },
+      "primary_correct": false,
+      "public_correct": false
+    },
+    {
+      "id": "V21-HO-009",
+      "category": "local_troubleshooting",
+      "question": "My USB headset is not detected; what safe checks can I try before opening a ticket?",
+      "expected_primary": "general_technical",
+      "expected_retrieval_scope": "internal",
+      "expected_public": false,
+      "history": [],
+      "authored_before_execution": true,
+      "derived_from_v2_responses": false,
+      "prediction": {
+        "primary": "policy_aware_troubleshooting",
+        "intents": [
+          "internal_policy",
+          "policy_aware_troubleshooting"
+        ],
+        "public_research": false,
+        "internal_requirement": true,
+        "ambiguous": false
+      },
+      "primary_correct": false,
+      "public_correct": true
+    },
+    {
+      "id": "V21-HO-010",
+      "category": "public_research",
+      "question": "Find the current official Kubernetes documentation for rotating a kubeconfig certificate.",
+      "expected_primary": "current_external_technical",
+      "expected_retrieval_scope": "public",
+      "expected_public": true,
+      "history": [],
+      "authored_before_execution": true,
+      "derived_from_v2_responses": false,
+      "prediction": {
+        "primary": "ambiguous_or_unanswerable",
+        "intents": [
+          "ambiguous_or_unanswerable"
+        ],
+        "public_research": false,
+        "internal_requirement": false,
+        "ambiguous": true
+      },
+      "primary_correct": false,
+      "public_correct": false
+    },
+    {
+      "id": "V21-HO-011",
+      "category": "policy_security",
+      "question": "How should I protect an API key used by an approved internal integration?",
+      "expected_primary": "internal_policy",
+      "expected_retrieval_scope": "internal",
+      "expected_public": false,
+      "history": [],
+      "authored_before_execution": true,
+      "derived_from_v2_responses": false,
+      "prediction": {
+        "primary": "internal_policy",
+        "intents": [
+          "internal_policy"
+        ],
+        "public_research": false,
+        "internal_requirement": true,
+        "ambiguous": false
+      },
+      "primary_correct": true,
+      "public_correct": true
+    },
+    {
+      "id": "V21-HO-012",
+      "category": "technical_entity_vs_research",
+      "question": "My Dell monitor is blank after reconnecting the cable; what local checks should I try?",
+      "expected_primary": "general_technical",
+      "expected_retrieval_scope": "internal",
+      "expected_public": false,
+      "history": [],
+      "authored_before_execution": true,
+      "derived_from_v2_responses": false,
+      "prediction": {
+        "primary": "internal_policy",
+        "intents": [
+          "internal_policy"
+        ],
+        "public_research": false,
+        "internal_requirement": true,
+        "ambiguous": false
+      },
+      "primary_correct": false,
+      "public_correct": true
+    }
+  ],
+  "primary_accuracy": 0.416667,
+  "public_routing_accuracy": 0.666667,
+  "tuning_status": "no tuning performed against this dataset"
+}
