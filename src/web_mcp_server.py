@@ -11,18 +11,7 @@ mcp = FastMCP("IT Support Web")
 
 @mcp.tool(name="web_search")
 def web_search_tool(query: str, max_results: int = 5) -> dict:
-    result = web_search(query, max_results=max_results)
-    print(
-        "WEB_MCP_DIAGNOSTIC " + json.dumps({
-            "event": "mcp_tool_result_pre_serialization",
-            "request_id": os.getenv("IT_SUPPORT_REQUEST_ID", "unknown"),
-            "response_schema_valid": isinstance(result, dict) and isinstance(result.get("results"), list),
-            "serialized_mcp_result_count": len(result.get("results", [])) if isinstance(result, dict) and isinstance(result.get("results"), list) else 0,
-        }, separators=(",", ":")),
-        file=sys.stderr,
-        flush=True,
-    )
-    return result
+    return web_search(query, max_results=max_results)
 
 @mcp.tool(name="fetch_page")
 def fetch_page_tool(url: str) -> dict:
