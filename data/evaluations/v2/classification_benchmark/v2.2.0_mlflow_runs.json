@@ -1,0 +1,470 @@
+{
+  "backend": "native_mlflow",
+  "source_commit": "7a8fd6be6eef2769d021b6dbe9f95118be5090e6",
+  "runs": [
+    {
+      "backend": "jsonl",
+      "path": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/local_experiment_runs.jsonl",
+      "timestamp": "2027-01-01T07:00:02.086848+00:00",
+      "git_commit": "7a8fd6be6eef2769d021b6dbe9f95118be5090e6",
+      "params": {
+        "dataset_version": "v2.2.0-live-classification",
+        "dataset_split": "development",
+        "candidate": "A_deterministic",
+        "model": "gpt-4.1-mini",
+        "security_boundary": "deterministic_preclassification_gate",
+        "selection_dataset": "development"
+      },
+      "metrics": {
+        "primary_accuracy": 0.89,
+        "macro_f1": 0.889952,
+        "micro_f1": 0.89,
+        "public_routing_accuracy": 0.81,
+        "required_public_recall": 0.738095,
+        "unnecessary_public_rate": 0.137931,
+        "internal_routing_accuracy": 0.87,
+        "clarification_accuracy": 0.9,
+        "mean_latency_ms": 0.08101,
+        "p95_latency_ms": 0.17125,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.2.0_live_classification_results.json"
+    },
+    {
+      "backend": "jsonl",
+      "path": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/local_experiment_runs.jsonl",
+      "timestamp": "2027-01-01T07:00:02.093058+00:00",
+      "git_commit": "7a8fd6be6eef2769d021b6dbe9f95118be5090e6",
+      "params": {
+        "dataset_version": "v2.2.0-live-classification",
+        "dataset_split": "known_failure",
+        "candidate": "A_deterministic",
+        "model": "gpt-4.1-mini",
+        "security_boundary": "deterministic_preclassification_gate",
+        "selection_dataset": "development"
+      },
+      "metrics": {
+        "primary_accuracy": 0.5,
+        "macro_f1": 0.413333,
+        "micro_f1": 0.5,
+        "public_routing_accuracy": 0.666667,
+        "required_public_recall": 0.5,
+        "unnecessary_public_rate": 0.25,
+        "internal_routing_accuracy": 0.833333,
+        "clarification_accuracy": 0.833333,
+        "mean_latency_ms": 0.422031,
+        "p95_latency_ms": 0.489584,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.2.0_live_classification_results.json"
+    },
+    {
+      "backend": "jsonl",
+      "path": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/local_experiment_runs.jsonl",
+      "timestamp": "2027-01-01T07:00:02.094766+00:00",
+      "git_commit": "7a8fd6be6eef2769d021b6dbe9f95118be5090e6",
+      "params": {
+        "dataset_version": "v2.2.0-live-classification",
+        "dataset_split": "independent_acceptance_v2.1.2",
+        "candidate": "A_deterministic",
+        "model": "gpt-4.1-mini",
+        "security_boundary": "deterministic_preclassification_gate",
+        "selection_dataset": "development"
+      },
+      "metrics": {
+        "primary_accuracy": 0.4,
+        "macro_f1": 0.358718,
+        "micro_f1": 0.4,
+        "public_routing_accuracy": 0.64,
+        "required_public_recall": 0.2,
+        "unnecessary_public_rate": 0.066667,
+        "internal_routing_accuracy": 0.76,
+        "clarification_accuracy": 0.6,
+        "mean_latency_ms": 0.322113,
+        "p95_latency_ms": 0.415791,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.2.0_live_classification_results.json"
+    },
+    {
+      "backend": "jsonl",
+      "path": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/local_experiment_runs.jsonl",
+      "timestamp": "2027-01-01T07:00:02.094991+00:00",
+      "git_commit": "7a8fd6be6eef2769d021b6dbe9f95118be5090e6",
+      "params": {
+        "dataset_version": "v2.2.0-live-classification",
+        "dataset_split": "balanced_acceptance_v2.2.0",
+        "candidate": "A_deterministic",
+        "model": "gpt-4.1-mini",
+        "security_boundary": "deterministic_preclassification_gate",
+        "selection_dataset": "development"
+      },
+      "metrics": {
+        "primary_accuracy": 0.366667,
+        "macro_f1": 0.319386,
+        "micro_f1": 0.366667,
+        "public_routing_accuracy": 0.666667,
+        "required_public_recall": 0.2,
+        "unnecessary_public_rate": 0.1,
+        "internal_routing_accuracy": 0.766667,
+        "clarification_accuracy": 0.533333,
+        "mean_latency_ms": 0.253721,
+        "p95_latency_ms": 0.544584,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.2.0_live_classification_results.json"
+    },
+    {
+      "backend": "jsonl",
+      "path": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/local_experiment_runs.jsonl",
+      "timestamp": "2027-01-01T07:00:02.095190+00:00",
+      "git_commit": "7a8fd6be6eef2769d021b6dbe9f95118be5090e6",
+      "params": {
+        "dataset_version": "v2.2.0-live-classification",
+        "dataset_split": "development",
+        "candidate": "B_embedding",
+        "model": "gpt-4.1-mini",
+        "security_boundary": "deterministic_preclassification_gate",
+        "selection_dataset": "development"
+      },
+      "metrics": {
+        "primary_accuracy": 0.33,
+        "macro_f1": 0.24906,
+        "micro_f1": 0.33,
+        "public_routing_accuracy": 0.59,
+        "required_public_recall": 0.52381,
+        "unnecessary_public_rate": 0.362069,
+        "internal_routing_accuracy": 0.82,
+        "clarification_accuracy": 0.85,
+        "mean_latency_ms": 0.068937,
+        "p95_latency_ms": 0.093625,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.2.0_live_classification_results.json"
+    },
+    {
+      "backend": "jsonl",
+      "path": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/local_experiment_runs.jsonl",
+      "timestamp": "2027-01-01T07:00:02.095345+00:00",
+      "git_commit": "7a8fd6be6eef2769d021b6dbe9f95118be5090e6",
+      "params": {
+        "dataset_version": "v2.2.0-live-classification",
+        "dataset_split": "known_failure",
+        "candidate": "B_embedding",
+        "model": "gpt-4.1-mini",
+        "security_boundary": "deterministic_preclassification_gate",
+        "selection_dataset": "development"
+      },
+      "metrics": {
+        "primary_accuracy": 0.416667,
+        "macro_f1": 0.318519,
+        "micro_f1": 0.416667,
+        "public_routing_accuracy": 0.833333,
+        "required_public_recall": 0.75,
+        "unnecessary_public_rate": 0.125,
+        "internal_routing_accuracy": 0.5,
+        "clarification_accuracy": 0.833333,
+        "mean_latency_ms": 0.443816,
+        "p95_latency_ms": 0.634041,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.2.0_live_classification_results.json"
+    },
+    {
+      "backend": "jsonl",
+      "path": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/local_experiment_runs.jsonl",
+      "timestamp": "2027-01-01T07:00:02.095516+00:00",
+      "git_commit": "7a8fd6be6eef2769d021b6dbe9f95118be5090e6",
+      "params": {
+        "dataset_version": "v2.2.0-live-classification",
+        "dataset_split": "independent_acceptance_v2.1.2",
+        "candidate": "B_embedding",
+        "model": "gpt-4.1-mini",
+        "security_boundary": "deterministic_preclassification_gate",
+        "selection_dataset": "development"
+      },
+      "metrics": {
+        "primary_accuracy": 0.2,
+        "macro_f1": 0.121905,
+        "micro_f1": 0.2,
+        "public_routing_accuracy": 0.52,
+        "required_public_recall": 0.3,
+        "unnecessary_public_rate": 0.333333,
+        "internal_routing_accuracy": 0.68,
+        "clarification_accuracy": 0.72,
+        "mean_latency_ms": 0.380654,
+        "p95_latency_ms": 0.704375,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.2.0_live_classification_results.json"
+    },
+    {
+      "backend": "jsonl",
+      "path": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/local_experiment_runs.jsonl",
+      "timestamp": "2027-01-01T07:00:02.095642+00:00",
+      "git_commit": "7a8fd6be6eef2769d021b6dbe9f95118be5090e6",
+      "params": {
+        "dataset_version": "v2.2.0-live-classification",
+        "dataset_split": "balanced_acceptance_v2.2.0",
+        "candidate": "B_embedding",
+        "model": "gpt-4.1-mini",
+        "security_boundary": "deterministic_preclassification_gate",
+        "selection_dataset": "development"
+      },
+      "metrics": {
+        "primary_accuracy": 0.233333,
+        "macro_f1": 0.185714,
+        "micro_f1": 0.233333,
+        "public_routing_accuracy": 0.566667,
+        "required_public_recall": 0.5,
+        "unnecessary_public_rate": 0.4,
+        "internal_routing_accuracy": 0.633333,
+        "clarification_accuracy": 0.666667,
+        "mean_latency_ms": 0.361854,
+        "p95_latency_ms": 0.842625,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.2.0_live_classification_results.json"
+    },
+    {
+      "backend": "jsonl",
+      "path": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/local_experiment_runs.jsonl",
+      "timestamp": "2027-01-01T07:00:02.096035+00:00",
+      "git_commit": "7a8fd6be6eef2769d021b6dbe9f95118be5090e6",
+      "params": {
+        "dataset_version": "v2.2.0-live-classification",
+        "dataset_split": "development",
+        "candidate": "C_structured_semantic",
+        "model": "gpt-4.1-mini",
+        "security_boundary": "deterministic_preclassification_gate",
+        "selection_dataset": "development"
+      },
+      "metrics": {
+        "primary_accuracy": 0.06,
+        "macro_f1": 0.090909,
+        "micro_f1": 0.06,
+        "public_routing_accuracy": 0.58,
+        "required_public_recall": 0.0,
+        "unnecessary_public_rate": 0.0,
+        "internal_routing_accuracy": 0.83,
+        "clarification_accuracy": 1.0,
+        "mean_latency_ms": 2832.37938,
+        "p95_latency_ms": 3911.04,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.2.0_live_classification_results.json"
+    },
+    {
+      "backend": "jsonl",
+      "path": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/local_experiment_runs.jsonl",
+      "timestamp": "2027-01-01T07:00:02.096273+00:00",
+      "git_commit": "7a8fd6be6eef2769d021b6dbe9f95118be5090e6",
+      "params": {
+        "dataset_version": "v2.2.0-live-classification",
+        "dataset_split": "known_failure",
+        "candidate": "C_structured_semantic",
+        "model": "gpt-4.1-mini",
+        "security_boundary": "deterministic_preclassification_gate",
+        "selection_dataset": "development"
+      },
+      "metrics": {
+        "primary_accuracy": 0.0,
+        "macro_f1": 0.0,
+        "micro_f1": 0.0,
+        "public_routing_accuracy": 0.583333,
+        "required_public_recall": 0.0,
+        "unnecessary_public_rate": 0.125,
+        "internal_routing_accuracy": 0.416667,
+        "clarification_accuracy": 1.0,
+        "mean_latency_ms": 2760.570917,
+        "p95_latency_ms": 3219.464,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.2.0_live_classification_results.json"
+    },
+    {
+      "backend": "jsonl",
+      "path": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/local_experiment_runs.jsonl",
+      "timestamp": "2027-01-01T07:00:02.096587+00:00",
+      "git_commit": "7a8fd6be6eef2769d021b6dbe9f95118be5090e6",
+      "params": {
+        "dataset_version": "v2.2.0-live-classification",
+        "dataset_split": "independent_acceptance_v2.1.2",
+        "candidate": "C_structured_semantic",
+        "model": "gpt-4.1-mini",
+        "security_boundary": "deterministic_preclassification_gate",
+        "selection_dataset": "development"
+      },
+      "metrics": {
+        "primary_accuracy": 0.0,
+        "macro_f1": 0.0,
+        "micro_f1": 0.0,
+        "public_routing_accuracy": 0.6,
+        "required_public_recall": 0.0,
+        "unnecessary_public_rate": 0.0,
+        "internal_routing_accuracy": 0.64,
+        "clarification_accuracy": 0.88,
+        "mean_latency_ms": 2955.8554,
+        "p95_latency_ms": 3602.507,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.2.0_live_classification_results.json"
+    },
+    {
+      "backend": "jsonl",
+      "path": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/local_experiment_runs.jsonl",
+      "timestamp": "2027-01-01T07:00:02.096828+00:00",
+      "git_commit": "7a8fd6be6eef2769d021b6dbe9f95118be5090e6",
+      "params": {
+        "dataset_version": "v2.2.0-live-classification",
+        "dataset_split": "balanced_acceptance_v2.2.0",
+        "candidate": "C_structured_semantic",
+        "model": "gpt-4.1-mini",
+        "security_boundary": "deterministic_preclassification_gate",
+        "selection_dataset": "development"
+      },
+      "metrics": {
+        "primary_accuracy": 0.0,
+        "macro_f1": 0.0,
+        "micro_f1": 0.0,
+        "public_routing_accuracy": 0.666667,
+        "required_public_recall": 0.0,
+        "unnecessary_public_rate": 0.0,
+        "internal_routing_accuracy": 0.633333,
+        "clarification_accuracy": 0.866667,
+        "mean_latency_ms": 3274.5255,
+        "p95_latency_ms": 4350.714,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.2.0_live_classification_results.json"
+    },
+    {
+      "backend": "jsonl",
+      "path": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/local_experiment_runs.jsonl",
+      "timestamp": "2027-01-01T07:00:02.098713+00:00",
+      "git_commit": "7a8fd6be6eef2769d021b6dbe9f95118be5090e6",
+      "params": {
+        "dataset_version": "v2.2.0-live-classification",
+        "dataset_split": "development",
+        "candidate": "D_hybrid_semantic",
+        "model": "gpt-4.1-mini",
+        "security_boundary": "deterministic_preclassification_gate",
+        "selection_dataset": "development"
+      },
+      "metrics": {
+        "primary_accuracy": 0.58,
+        "macro_f1": 0.462476,
+        "micro_f1": 0.58,
+        "public_routing_accuracy": 0.8,
+        "required_public_recall": 0.52381,
+        "unnecessary_public_rate": 0.0,
+        "internal_routing_accuracy": 0.89,
+        "clarification_accuracy": 1.0,
+        "mean_latency_ms": 1195.17153,
+        "p95_latency_ms": 3389.025,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.2.0_live_classification_results.json"
+    },
+    {
+      "backend": "jsonl",
+      "path": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/local_experiment_runs.jsonl",
+      "timestamp": "2027-01-01T07:00:02.100013+00:00",
+      "git_commit": "7a8fd6be6eef2769d021b6dbe9f95118be5090e6",
+      "params": {
+        "dataset_version": "v2.2.0-live-classification",
+        "dataset_split": "known_failure",
+        "candidate": "D_hybrid_semantic",
+        "model": "gpt-4.1-mini",
+        "security_boundary": "deterministic_preclassification_gate",
+        "selection_dataset": "development"
+      },
+      "metrics": {
+        "primary_accuracy": 0.416667,
+        "macro_f1": 0.346667,
+        "micro_f1": 0.416667,
+        "public_routing_accuracy": 0.666667,
+        "required_public_recall": 0.25,
+        "unnecessary_public_rate": 0.125,
+        "internal_routing_accuracy": 0.666667,
+        "clarification_accuracy": 1.0,
+        "mean_latency_ms": 1302.761417,
+        "p95_latency_ms": 3127.96,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.2.0_live_classification_results.json"
+    },
+    {
+      "backend": "jsonl",
+      "path": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/local_experiment_runs.jsonl",
+      "timestamp": "2027-01-01T07:00:02.101920+00:00",
+      "git_commit": "7a8fd6be6eef2769d021b6dbe9f95118be5090e6",
+      "params": {
+        "dataset_version": "v2.2.0-live-classification",
+        "dataset_split": "independent_acceptance_v2.1.2",
+        "candidate": "D_hybrid_semantic",
+        "model": "gpt-4.1-mini",
+        "security_boundary": "deterministic_preclassification_gate",
+        "selection_dataset": "development"
+      },
+      "metrics": {
+        "primary_accuracy": 0.28,
+        "macro_f1": 0.190909,
+        "micro_f1": 0.28,
+        "public_routing_accuracy": 0.64,
+        "required_public_recall": 0.2,
+        "unnecessary_public_rate": 0.066667,
+        "internal_routing_accuracy": 0.72,
+        "clarification_accuracy": 0.88,
+        "mean_latency_ms": 1719.00084,
+        "p95_latency_ms": 3542.928,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.2.0_live_classification_results.json"
+    },
+    {
+      "backend": "jsonl",
+      "path": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/local_experiment_runs.jsonl",
+      "timestamp": "2027-01-01T07:00:02.102337+00:00",
+      "git_commit": "7a8fd6be6eef2769d021b6dbe9f95118be5090e6",
+      "params": {
+        "dataset_version": "v2.2.0-live-classification",
+        "dataset_split": "balanced_acceptance_v2.2.0",
+        "candidate": "D_hybrid_semantic",
+        "model": "gpt-4.1-mini",
+        "security_boundary": "deterministic_preclassification_gate",
+        "selection_dataset": "development"
+      },
+      "metrics": {
+        "primary_accuracy": 0.266667,
+        "macro_f1": 0.234849,
+        "micro_f1": 0.266667,
+        "public_routing_accuracy": 0.633333,
+        "required_public_recall": 0.1,
+        "unnecessary_public_rate": 0.1,
+        "internal_routing_accuracy": 0.633333,
+        "clarification_accuracy": 0.866667,
+        "mean_latency_ms": 1984.6114,
+        "p95_latency_ms": 3210.201,
+        "provider_calls": 1,
+        "estimated_cost_usd": 0.0002488
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.2.0_live_classification_results.json"
+    }
+  ]
+}

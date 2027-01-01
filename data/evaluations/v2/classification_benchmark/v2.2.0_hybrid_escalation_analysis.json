@@ -1,0 +1,35 @@
+{
+  "source_results": "v2.2.0_live_classification_results_final_repaired.json",
+  "definition": "A deterministic error means any mismatch in primary intent, public routing, internal routing or clarification. A case is fixed only when all four match after hybrid processing.",
+  "splits": {
+    "development": {
+      "deterministic_errors": 39,
+      "hybrid_escalations": 39,
+      "errors_never_escalated": ["SI-016", "SI-017", "SI-020", "SI-067", "SI-068", "SI-069", "SI-071", "SI-072", "SI-083", "SI-085", "SI-087", "SI-094"],
+      "fixed_after_escalation": ["SI-024", "SI-025", "SI-027", "SI-029", "SI-030"],
+      "worsened_after_escalation": ["SI-015", "SI-021", "SI-037", "SI-041", "SI-044", "SI-046", "SI-061", "SI-062", "SI-063", "SI-066", "SI-080"]
+    },
+    "known_failure": {
+      "deterministic_errors": 7,
+      "hybrid_escalations": 5,
+      "errors_never_escalated": ["V21-HO-005", "V21-HO-008", "V21-HO-012"],
+      "fixed_after_escalation": ["V21-HO-010"],
+      "worsened_after_escalation": ["V21-HO-003"]
+    },
+    "independent_acceptance_v2.1.2": {
+      "deterministic_errors": 17,
+      "hybrid_escalations": 14,
+      "errors_never_escalated": ["V212-ACC-001", "V212-ACC-009", "V212-ACC-011", "V212-ACC-015", "V212-ACC-018"],
+      "fixed_after_escalation": ["V212-ACC-003", "V212-ACC-007", "V212-ACC-014", "V212-ACC-016", "V212-ACC-017", "V212-ACC-019", "V212-ACC-023"],
+      "worsened_after_escalation": ["V212-ACC-006"]
+    },
+    "balanced_acceptance_v2.2.0": {
+      "deterministic_errors": 23,
+      "hybrid_escalations": 20,
+      "errors_never_escalated": ["V220-ACC-001", "V220-ACC-002", "V220-ACC-010", "V220-ACC-024", "V220-ACC-025", "V220-ACC-027"],
+      "fixed_after_escalation": ["V220-ACC-003", "V220-ACC-007", "V220-ACC-008", "V220-ACC-009", "V220-ACC-011", "V220-ACC-017", "V220-ACC-019"],
+      "worsened_after_escalation": ["V220-ACC-018"]
+    }
+  },
+  "interpretation": "Hybrid escalation repairs some deterministic errors but misses entity/generalization failures that do not trigger escalation and can worsen already-correct cases. It is not safe to integrate without another separately approved experiment."
+}

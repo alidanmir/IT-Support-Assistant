@@ -6,8 +6,8 @@
 |---|---|---|
 | A | measured offline | Current deterministic V2.1 classifier and routing gate |
 | B | measured offline | Existing local embedding prototype with representative intent prototypes |
-| C | prepared, not measured live | Validated structured semantic output using the existing OpenAI model interface; provider call disabled |
-| D | prepared, not measured live | Deterministic security + straightforward local classification + semantic escalation for ambiguity/multiple requirements/incomplete entities |
+| C | measured in approved v2.2.0 live classification experiment | Validated structured semantic output using the existing OpenAI model interface; security controls remain external to the interpretation |
+| D | measured in approved v2.2.0 live classification experiment | Deterministic security + straightforward local classification + semantic escalation for ambiguity/multiple requirements/incomplete entities |
 
 Candidate C and D only have mocked schema/routing tests. No mocked result is reported as provider performance.
 
@@ -32,7 +32,9 @@ The complete confusion matrices and per-class precision/recall/F1 are in [the co
 
 Candidate A's errors are concentrated in missing entities, unfamiliar vocabulary and conversational reference resolution. Some primary-label errors do not cause wrong routing: V2.1's `policy_aware_troubleshooting` for local safe checks is functionally internal-only even when a reference calls it `general_technical`. Conversely, HO-004 and HO-010 are true functional routing failures because the system plans no-retrieval/public research incorrectly.
 
-Candidate D is the most maintainable next experiment because it preserves deterministic security and escalates only when the deterministic interpretation is ambiguous or structurally incomplete. It is not selected yet: its semantic-provider performance is unmeasured.
+Candidate D was the most maintainable next experiment because it preserves deterministic security and escalates only when the deterministic interpretation is ambiguous or structurally incomplete. Its live result is now measured but does not satisfy the independent acceptance gate.
+
+The subsequent approved live experiment measured C and D and did not promote either candidate. See the [V2.2 live classification report](V2_2_LIVE_CLASSIFICATION_REPORT.md) for the frozen-selection order, acceptance results, confusion matrices, cost and hybrid escalation analysis.
 
 ## Security
 

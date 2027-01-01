@@ -1,0 +1,19 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "model_alias_used": "gpt-4.1-mini",
+  "pricing_source": "https://developers.openai.com/api/docs/models/gpt-4.1-mini",
+  "confirmed_on": "2027-01-01",
+  "input_usd_per_million": 0.4,
+  "output_usd_per_million": 1.6,
+  "authorized_cap_usd": 0.25,
+  "actual_cumulative_openai_spend_usd": 0.19498,
+  "remaining_headroom_usd": 0.05502,
+  "includes": [
+    "one isolated structured-output smoke call",
+    "first bounded run with provider-output validation failures and retries",
+    "strict-schema transport attempt with no reported token usage",
+    "final JSON-object normalization run and 13 provider-error repair calls"
+  ],
+  "excludes": ["answer generation", "Tavily", "DeepEval", "LangSmith"],
+  "within_cap": true
+}
