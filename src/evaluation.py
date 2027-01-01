@@ -5,6 +5,7 @@ optional and is activated by the evaluation runner when installed explicitly.
 """
 from __future__ import annotations
 
+import os
 import re
 
 
@@ -81,9 +82,10 @@ def evaluate_with_deepeval(question=None, answer=None, contexts=None, expected=N
             ContextualRelevancyMetric,
             FaithfulnessMetric,
         )
+        judge_model = os.environ.get("DEEPEVAL_JUDGE_MODEL", "gpt-4.1-mini")
         try:
             from deepeval.metrics import AnswerCorrectnessMetric
-            correctness = AnswerCorrectnessMetric()
+            correctness = AnswerCorrectnessMetric(model=judge_model)
         except ImportError:
             from deepeval.metrics import GEval
             from deepeval.test_case import LLMTestCaseParams
@@ -91,6 +93,7 @@ def evaluate_with_deepeval(question=None, answer=None, contexts=None, expected=N
                 name="Answer Correctness",
                 criteria="The answer must satisfy the expected facts and not contradict them.",
                 evaluation_params=[LLMTestCaseParams.INPUT, LLMTestCaseParams.ACTUAL_OUTPUT, LLMTestCaseParams.EXPECTED_OUTPUT],
+                model=judge_model,
             )
         from deepeval.test_case import LLMTestCase
         expected_output = (expected or {}).get("expected_answer") or " ".join(
@@ -103,8 +106,8 @@ def evaluate_with_deepeval(question=None, answer=None, contexts=None, expected=N
             retrieval_context=contexts or [],
         )
         metrics = [
-            AnswerRelevancyMetric(), FaithfulnessMetric(),
-            ContextualPrecisionMetric(), ContextualRecallMetric(), ContextualRelevancyMetric(), correctness,
+            AnswerRelevancyMetric(model=judge_model), FaithfulnessMetric(model=judge_model),
+            ContextualPrecisionMetric(model=judge_model), ContextualRecallMetric(model=judge_model), ContextualRelevancyMetric(model=judge_model), correctness,
         ]
         scores = {}
         for metric in metrics:

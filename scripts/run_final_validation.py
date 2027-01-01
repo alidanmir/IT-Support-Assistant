@@ -121,6 +121,7 @@ def main():
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--architecture", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--case-ids", nargs="*", help="Optional minimum matched subset; preserves the source dataset.")
     parser.add_argument("--max-estimated-cost", type=float, default=0.35)
     args = parser.parse_args()
     load_dotenv(dotenv_path=args.source_root / ".env", override=False)
@@ -129,11 +130,24 @@ def main():
     from src.evaluation import evaluate_answer
     from src.observability import RequestTrace
     from src.retrieval import build_policy_index
-    from src.validation import validate_response
+    try:
+        from src.validation import validate_response
+    except ModuleNotFoundError:
+        # The exact production V1 commit predates the V2 response-validator
+        # module. Keep the comparison honest: deterministic and tool checks
+        # still run, while this V2-only validator is explicitly unavailable.
+        def validate_response(question, answer, evidence=None, history=None):
+            return {"valid": True, "material_failure": False, "validator_available": False}
 
     client = _ClientRecorder(OpenAI(api_key=os.environ["OPENAI_API_KEY"], timeout=45, max_retries=1))
     policies = build_policy_index(client)
     rows = _load_rows(args.dataset)
+    if args.case_ids:
+        selected = set(args.case_ids)
+        rows = [row for row in rows if row.get("id") in selected]
+        missing = selected - {row.get("id") for row in rows}
+        if missing:
+            raise ValueError(f"case IDs not found in dataset: {sorted(missing)}")
     results = []
     total_cost = 0.0
     for row in rows:

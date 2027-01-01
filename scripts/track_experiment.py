@@ -19,17 +19,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-def _git_commit():
+def _git_commit(override=None):
+    if override:
+        return override
     try:
         return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=BASE_DIR, text=True).strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
 
 
-def record(metrics: dict, params: dict, artifact: Path | None = None):
+def record(metrics: dict, params: dict, artifact: Path | None = None, git_commit=None):
     run = {
         "timestamp": datetime.now(UTC).isoformat(),
-        "git_commit": _git_commit(),
+        "git_commit": _git_commit(git_commit),
         "params": params,
         "metrics": metrics,
         "artifact": str(artifact) if artifact else None,
@@ -63,13 +65,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--metrics", type=Path, required=True)
     parser.add_argument("--artifact", type=Path)
+    parser.add_argument("--git-commit", help="Explicit architecture/source commit for provenance.")
     parser.add_argument("--param", action="append", default=[], help="key=value; repeatable")
     args = parser.parse_args()
     payload = json.loads(args.metrics.read_text(encoding="utf-8"))
     metrics = {key: value for key, value in payload.items() if isinstance(value, (int, float))}
     params = dict(item.split("=", 1) for item in args.param if "=" in item)
     params.setdefault("dataset_version", args.metrics.name)
-    print(json.dumps(record(metrics, params, args.artifact), indent=2, default=str))
+    print(json.dumps(record(metrics, params, args.artifact, args.git_commit), indent=2, default=str))
 
 
 if __name__ == "__main__":
