@@ -162,6 +162,23 @@ def test_local_ticket_confirmation_is_explicit_and_immediate():
     assert agent._has_explicit_confirmation("Confirmed—open the local ticket now.", history)
 
 
+def test_invalid_confirmation_boundary_does_not_allow_ticket_lookup_or_search(monkeypatch):
+    import src.agent as agent
+
+    calls = []
+    monkeypatch.setenv("IT_SUPPORT_ROUTING_MODE", "planner")
+    monkeypatch.setattr(agent, "execute_tool", lambda *args, **kwargs: calls.append(args[0]) or {"results": []})
+    history = [
+        {"role": "user", "content": "Laptop model: Framework Laptop 13, Docking station model: CalDigit TS4, Issue: second monitor is not detected, Troubleshooting steps: restarted and reconnected the display cable."},
+        {"role": "assistant", "content": "All required details are present. Please explicitly confirm if you want me to create the local demo ticket."},
+    ]
+    answer = agent.support_chat(
+        "If the details look right, go ahead and open it.", history, object(), [], owner_session_id="session-conditional",
+    )
+    assert "conditional" in answer.lower()
+    assert calls == []
+
+
 def test_ticket_extractor_supports_labelled_different_manufacturer_and_device():
     history = [{
         "role": "user",

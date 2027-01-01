@@ -389,6 +389,21 @@ def support_chat(
                 execution="mcp",
             )
             return confirmed_answer
+    # Once the server has asked for confirmation, an invalid or changed
+    # confirmation is a deterministic boundary state. Do not let the model
+    # turn it into a ticket lookup or an internal search.
+    if (owner_session_id and _has_confirmation_prompt(history)
+            and (ticket_collection_turn(question, history)
+                 or re.search(r"\b(?:yes|confirm(?:ed)?|if|unless|proceed|go ahead|open it|create it|do it)\b", question, re.I))):
+        if re.search(r"\b(?:if|unless|provided|provided that|only if)\b", question, re.I):
+            answer = "I cannot create a ticket from conditional confirmation. Please explicitly confirm creation with the exact details shown."
+        elif re.search(r"\b(?:different|change|changed|instead|new laptop|another model)\b", question, re.I):
+            answer = "The ticket details changed, so the prior confirmation cannot be reused. Please provide the exact new details and explicitly confirm creation again."
+        else:
+            answer = "I need a complete, unambiguous confirmation and all required user-provided ticket details before creating the ticket."
+        history[:] = messages[1:] + [{"role": "assistant", "content": answer}]
+        trace.record_decision({"status": "ticket_confirmation_boundary"}, "authorization_boundary")
+        return answer
     if public_research:
         if internal_research_required:
             corrective_state["prefetched"] = True
@@ -864,6 +879,14 @@ def _has_explicit_confirmation(question, history):
         r"|(?:please )?(?:create|submit|open) (?:the|this|a|another) (?:support )?ticket(?: now| please)?[.! ]*",
         text,
     ))
+
+
+def _has_confirmation_prompt(history):
+    previous = next((message for message in reversed(history)
+                     if message.get("role") in {"user", "assistant"}
+                     and message.get("content")), {})
+    prompt = str(previous.get("content", "")).lower()
+    return previous.get("role") == "assistant" and "confirm" in prompt and "ticket" in prompt
 
 
 def _confirmed_ticket_details(question, history, owner_session_id):
