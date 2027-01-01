@@ -78,6 +78,7 @@ def evaluate_with_deepeval(question=None, answer=None, contexts=None, expected=N
             AnswerRelevancyMetric,
             ContextualPrecisionMetric,
             ContextualRecallMetric,
+            ContextualRelevancyMetric,
             FaithfulnessMetric,
         )
         try:
@@ -103,7 +104,7 @@ def evaluate_with_deepeval(question=None, answer=None, contexts=None, expected=N
         )
         metrics = [
             AnswerRelevancyMetric(), FaithfulnessMetric(),
-            ContextualPrecisionMetric(), ContextualRecallMetric(), correctness,
+            ContextualPrecisionMetric(), ContextualRecallMetric(), ContextualRelevancyMetric(), correctness,
         ]
         scores = {}
         for metric in metrics:
