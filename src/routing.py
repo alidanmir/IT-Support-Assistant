@@ -80,7 +80,7 @@ def _applicability_score(query, results):
 # Distinct device/version/platform identifiers matter even when generic
 # troubleshooting guidance is relevant and recently updated.
 _TECH_IDENTIFIERS = re.compile(
-    r"\b(?:[a-z]{1,12}[- ]?\d{2,}[a-z0-9-]*|"
+    r"\b(?:[a-z]{1,12}[- ]?\d+[a-z0-9-]*|"
     r"(?:gen(?:eration)?|mk|series)\s*\d+|windows\s+\d+|macos|linux|dell|lenovo|hp|microsoft)\b",
     re.IGNORECASE,
 )

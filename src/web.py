@@ -65,6 +65,28 @@ def official_domains(query: str):
     return [domain for pattern, domain in vendors if re.search(pattern, query, re.I)]
 
 
+_GENERIC_QUERY_HOST_WORDS = {
+    "official", "support", "compatibility", "compatible", "technical", "documentation",
+    "manual", "page", "product", "specifications", "specification", "laptop", "computer",
+    "device", "dock", "docking", "station", "display", "displays", "monitor", "monitors",
+    "screen", "screens", "external", "dual", "multiple", "work", "works", "with", "connect",
+}
+
+
+def _hostname_matches_query_brand(url, query):
+    """Recognize an unlisted manufacturer by a meaningful query/hostname token."""
+    try:
+        hostname = (urlparse(str(url)).hostname or "").lower()
+    except ValueError:
+        return False
+    labels = {label for label in hostname.split(".") if len(label) >= 3}
+    query_words = {
+        word.lower() for word in re.findall(r"\b[A-Za-z][A-Za-z0-9-]{2,}\b", str(query))
+    } - _GENERIC_QUERY_HOST_WORDS
+    return any(label == word or label.startswith(word) or word.startswith(label)
+               for label in labels for word in query_words)
+
+
 def _matches_domain(url, domains):
     try:
         hostname = (urlparse(url).hostname or "").lower().rstrip(".")
@@ -207,7 +229,7 @@ def _release_evidence(item, query):
             except ValueError:
                 continue
     # Exact product tokens prevent WD19TB or WD22 from standing in for WD19.
-    identifier_pattern = r"\b(?:[A-Za-z]{1,12}\d{2,}[A-Za-z0-9]*|(?:gen(?:eration)?|mk|series)\s*\d+)\b"
+    identifier_pattern = r"\b(?:[A-Za-z]{1,12}\d+[A-Za-z0-9]*|(?:gen(?:eration)?|mk|series)\s*\d+)\b"
     model_ids = {
         re.sub(r"[-\s]+", "", value)
         for value in re.findall(identifier_pattern, query.lower())
@@ -235,7 +257,10 @@ def _release_evidence(item, query):
             "model_match": model_match,
             "generation_match": generation_match,
             "variant_conflict": variant_conflict,
-            "publisher_domain": _matches_domain(item.get("url", ""), official_domains(query))}
+            "publisher_domain": (
+                _matches_domain(item.get("url", ""), official_domains(query))
+                or _hostname_matches_query_brand(item.get("url", ""), query)
+            )}
 
 
 def rank_public_evidence(query, results):
