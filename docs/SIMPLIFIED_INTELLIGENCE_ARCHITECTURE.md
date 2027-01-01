@@ -2,13 +2,15 @@
 
 ## Status
 
-Prepared on `experiment/intelligence-layer-v2` after commit `25b94e2`. This is an implementation and evaluation-preparation change only. No paid provider execution, merge or deployment was performed.
+The repaired candidate was verified with `IT_SUPPORT_ROUTING_MODE=planner` and
+`IT_SUPPORT_PLANNER_PROVIDER=0`. The final release commit and deployment record
+are documented separately in the release-readiness report.
 
 The project returns to its product goal: a secure enterprise IT support assistant using agentic RAG, corrective retrieval and the existing MCP integrations. The former mandatory intent-classification experiment remains preserved for historical comparison but is not required by the simplified path.
 
 ## Reversible routing modes
 
-The existing path remains available as the default:
+The legacy path remains available as a reversible fallback:
 
 ```text
 IT_SUPPORT_ROUTING_MODE=legacy
@@ -32,7 +34,12 @@ IT_SUPPORT_PLANNER_PROVIDER=0   # deterministic planner, safe offline default
 
 It does not emit primary/secondary intent labels, tool names, authorization decisions or ticket actions. A deterministic local planner is the fallback when the provider is unavailable or malformed.
 
-The agent uses the plan only to decide which evidence channel may be considered and whether clarification is needed. The model still cannot execute tools directly: MCP execution remains behind deterministic authorization, sanitization, session binding, confirmation and fail-closed controls.
+Production does not enable the optional provider planner. The lightweight
+planner is deterministic cue-based source-need planning, not an LLM-based
+semantic classifier. GPT-4.1 mini remains the provider-backed response
+generation model.
+
+The agent uses the plan only to decide which evidence channel may be considered and whether clarification is needed. Evidence ranking, corrective retrieval and context construction remain in the existing retrieval path. The model still cannot execute tools directly: MCP execution remains behind deterministic authorization, sanitization, session binding, confirmation and fail-closed controls.
 
 ## Security boundary
 
