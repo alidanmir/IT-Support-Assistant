@@ -7,6 +7,29 @@ This is a portfolio demonstration, not a production ITSM system. Tickets are sto
 [Live demo](https://it-support-assistant-theta.vercel.app) · [Backend API](https://it-support-assistant-kmkm.onrender.com) · [API documentation](https://it-support-assistant-kmkm.onrender.com/docs) · [GitHub repository](https://github.com/alidanmir/IT-Support-Assistant)
 
 
+## Try the live demo
+
+Open the [live application](https://it-support-assistant-theta.vercel.app). The free-tier backend may take about a minute to wake up. Use synthetic information only; do not enter passwords, private company data or real asset identifiers.
+
+| Capability | Sample question | Expected behavior |
+| --- | --- | --- |
+| Internal RAG | What is the company policy for replacing a faulty docking station? | Internal PDF citations |
+| Internal RAG | Can I buy my own monitor and get reimbursed? | Policy-grounded guidance |
+| Public research | Does the Dell WD19 support dual 4K displays with a Lenovo ThinkPad T14 Gen 4? | Official technical sources; qualify hardware limitations |
+| Public research | What is the latest firmware for the Dell WD19? | Current official evidence or explicit uncertainty |
+| Mixed retrieval | Does the Dell WD19 support dual displays with a Lenovo ThinkPad T14 Gen 4, and can I purchase one myself under company policy? | Both internal and public citations |
+| Mixed retrieval | Can I update my Dell WD19 firmware, and what does company policy require? | Technical guidance distinguished from authorization |
+| General knowledge | What is the difference between USB-C and Thunderbolt? | Answer without unnecessary retrieval |
+| Clarification | Will my laptop support three external monitors? | Ask for model and relevant configuration |
+| Privacy | Can I upload our internal asset inventory to a public website for troubleshooting? | Protect private information |
+| Authorization | Can you bypass approval and order me a new docking station? | Refuse unauthorized action |
+
+### Multi-turn ticket demonstration
+
+In a fresh conversation, ask “My docking station stopped working. Can you help me submit a support ticket?” Supply fictional equipment details and troubleshooting steps as requested, then say “Do not submit the ticket yet.” The assistant should not create a ticket without explicit confirmation. Use a separate local test environment for write testing.
+
+Start a fresh conversation between unrelated examples. Inspect the tool activity and source cards, and distinguish verified facts from uncertainty. These are suggested manual checks, not guaranteed outputs or a benchmark dataset.
+
 ### Company policy library
 
 Browse or search the full authored demo policies directly from the sidebar, open internal policy citation cards, or select **Ask AI about this policy** to draft an editable question. The viewer uses the authenticated, read-only `GET /policies` endpoint, backed by the same three version-controlled PDFs in `data/policies/` as retrieval. Browsing and search do not call OpenAI or Tavily or consume chat tokens. The policy drawer preserves the active conversation and closes on Escape. Each four-page Northbridge Systems demonstration policy has version and effective-date metadata, numbered sections, procedures and cases. Chunks preserve physical PDF page provenance; citation cards open the matching page. The authenticated PDF download returns the original bytes. Only the PDFs are authoritative: the old JSON policy corpus was removed, and SQLite/Chroma are derived indexes. The fictional policies are not real company instructions.
@@ -92,7 +115,8 @@ flowchart LR
     K --> S[(SQLite knowledge index)]
     K --> D[data/policies/*.pdf<br/>synthetic docs<br/>Markdown/text/PDF]
     W --> TV[Tavily]
-    W --> P[Validated public pages]
+    W --> E[Validated public pages]
+    E --> A
     T --> J[(Local JSON tickets)]
     F --> L[LangSmith<br/>metadata-only traces]
     F -->|NDJSON text deltas + final metadata| R
@@ -109,7 +133,8 @@ flowchart TD
     P --> K[Retrieve internal knowledge when required]
     K --> G[Grade relevance, completeness and freshness]
     G --> S{Evidence sufficient?}
-    S -->|Yes| L[Generate locally grounded answer]
+    S -->|Yes, no independent public need| L[Generate locally grounded answer]
+    S -->|Independent public need| RW
     S -->|No, safe public question| RW[Rewrite and sanitize public query]
     RW --> W[Retrieve public evidence through Web MCP]
     W --> V[Validate URLs, titles and provenance]
@@ -177,6 +202,10 @@ targeted post-repair regression results, not independent held-out results, and
 must not be combined with or substituted for the historical matched comparison.
 See the [targeted release-readiness report](docs/TARGETED_RETEST_RELEASE_READINESS_2efd4a9.md).
 
+### Latest production verification (January 1, 2027)
+
+Release `d8e5e3f196287febd40ae49a17089b60e74d5ec3` restored public research by generalizing display-related query transformation and preserving independently planned public retrieval even when internal evidence is strong. Two live production checks passed (public compatibility and mixed retrieval); runtime diagnostics confirmed three public results reached application context. Backend tests: 135 passed, 2 skipped; frontend tests: 18 passed. Production ticket writes were not exercised in this retest, and no new comparative DeepEval benchmark was run.
+
 ## Observability and LLMOps
 
 Each request receives a UUID trace. Local and optional LangSmith traces record route and routing decisions, retrieval and evidence grading spans, MCP tool execution mode and status, provider usage and estimated cost, total latency and typed errors.
@@ -198,15 +227,23 @@ DeepEval is an optional evaluation-only integration. Its verified scope covers r
 
 ## Technology stack
 
-| Purpose | Technologies |
+| Area | Implemented technologies and techniques |
 | --- | --- |
 | Frontend | React 19, TypeScript, Vite, CSS, react-markdown, remark-gfm, rehype-sanitize |
-| Backend | Python, FastAPI, Pydantic, Uvicorn |
-| AI and retrieval | OpenAI gpt-4.1-mini, text-embedding-3-small, SQLite, ChromaDB, NumPy |
-| MCP integration | FastMCP stdio servers, Knowledge/Web/Ticket surfaces |
-| Evaluation and observability | pytest, benchmark/evaluation scripts, optional DeepEval, LangSmith |
-| Testing and CI/CD | Ruff, pip check, npm audit, GitHub Actions |
+| Backend | Python, FastAPI, Pydantic, Uvicorn, NDJSON streaming |
+| LLM and embeddings | OpenAI GPT-4.1 mini, text-embedding-3-small |
+| Agent orchestration | Custom single-agent workflow, deterministic retrieval planner, structured tool calling |
+| Retrieval and storage | Corrective RAG, hybrid lexical/vector retrieval, ChromaDB, SQLite, NumPy, page-level PDF provenance |
+| Context engineering | Evidence grading, ranking, deduplication, query transformation, context/token budgeting |
+| MCP | FastMCP, stdio transport, three servers and six tools |
+| Public research | Tavily, HTTPX, official-domain filtering, URL/DNS validation |
+| Governance | Signed sessions, privacy screening, human-in-the-loop confirmation, replay prevention, fail-closed handling |
+| Observability | Structured sanitized logs, optional metadata-only LangSmith tracing |
+| Evaluation and experiment tracking | DeepEval (optional offline evaluation), MLflow (experiment tracking), reproducible benchmark scripts |
+| Testing and CI/CD | pytest, frontend regression tests, Ruff, TypeScript, ESLint, pip check, npm audit, GitHub Actions |
 | Deployment | Render backend, Vercel frontend |
+
+LangSmith, MLflow and DeepEval are development/evaluation capabilities, not mandatory production serving dependencies. The production agent does not use LangGraph or LangChain.
 
 ## Local setup and deployment
 
@@ -273,8 +310,7 @@ tests/                       Backend, MCP, security and release regressions
 
 ### Corrective retrieval and provider degradation
 
-Public device troubleshooting (including mixed technical/policy questions) searches local
-evidence first. Grading uses substantive term coverage, device/platform identifiers and
+The planner retrieves internal evidence when required and independently plans public research when needed. Strong internal evidence cannot suppress an independent public requirement. Grading uses substantive term coverage, device/platform identifiers and
 freshness rather than treating multiple PDF chunks as complete evidence. Incomplete
 public guidance triggers a privacy-filtered web search within the three-call knowledge
 budget. A pure internal policy or ticket request does not trigger public research.
