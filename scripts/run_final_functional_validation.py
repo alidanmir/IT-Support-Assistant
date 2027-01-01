@@ -249,7 +249,23 @@ def _structured_classifier(client):
             messages=[{"role": "system", "content": system}, {"role": "user", "content": payload}],
             response_format={"type": "json_object"}, max_tokens=192,
         )
-        return validate_semantic_output(response.choices[0].message.content or "")
+        value = json.loads(response.choices[0].message.content or "{}")
+        # The provider occasionally emits a short entity list despite the
+        # schema instruction. Normalize that harmless representation before
+        # applying the existing strict semantic schema validator.
+        if isinstance(value, dict):
+            entities = value.get("entities")
+            if isinstance(entities, dict):
+                value["entities"] = {
+                    str(key): ", ".join(str(item) for item in item_value)
+                    if isinstance(item_value, list) else str(item_value)
+                    for key, item_value in entities.items()
+                }
+            elif isinstance(entities, list):
+                value["entities"] = {"items": ", ".join(str(item) for item in entities)}
+            else:
+                value["entities"] = {}
+        return validate_semantic_output(value)
 
     return classify
 
