@@ -153,6 +153,7 @@ def execute_tool(
         confirmation_text="",
         confirmation_history=None,
         request_question=None,
+        trace=None,
 ):
 
     """
@@ -185,12 +186,18 @@ def execute_tool(
         if not safe_query:
             return {"blocked": True, "reason": reason or "External query rejected by privacy guard."}
         safe_arguments = {**arguments, "query": safe_query}
-        return call_tool_sync("web_search", safe_arguments, lambda: web_search(**safe_arguments))
+        return call_tool_sync(
+            "web_search", safe_arguments, lambda: web_search(**safe_arguments),
+            request_id=getattr(trace, "request_id", None),
+        )
 
     if tool_name == "fetch_page":
         if not validate_public_url(arguments.get("url", "")):
             return {"blocked": True, "reason": "Only public HTTP(S) URLs may be fetched."}
-        return call_tool_sync("fetch_page", arguments, lambda: fetch_page(**arguments))
+        return call_tool_sync(
+            "fetch_page", arguments, lambda: fetch_page(**arguments),
+            request_id=getattr(trace, "request_id", None),
+        )
 
     if tool_name == "create_dock_ticket":
         args = dict(arguments)
@@ -664,6 +671,7 @@ def support_chat(
                         confirmation_text=question,
                         confirmation_history=history,
                         request_question=question,
+                        trace=trace,
                     )
             except Exception as exc:
                 trace.record_error(exc, tool_call.function.name)
@@ -759,7 +767,9 @@ def _offline_support(question, history, client, policies, owner_session_id=None,
                 history[:] = messages[1:]
                 return "I could not verify that ticket. Check the ID and try again."
             args = {"ticket_id": ticket_match.group(0)}
-            result = execute_tool("get_ticket", args, client, policies, owner_session_id=owner_session_id)
+            result = execute_tool(
+                "get_ticket", args, client, policies, owner_session_id=owner_session_id, trace=trace,
+            )
             _append_tool_exchange(messages, "get_ticket", args, result)
             history[:] = messages[1:]
             return f"Ticket {args['ticket_id'].upper()} is currently {result.get('status', 'unavailable')}." if "error" not in result else result["error"]
@@ -776,7 +786,7 @@ def _offline_support(question, history, client, policies, owner_session_id=None,
                           "page_number": page.get("page_number"), "text": page.get("content", "")}
                          for page in result["pages"])
     if not local and not state.get("prefetched") and not results:
-        result = execute_tool("search_it_policy", {"query": question}, client, policies)
+        result = execute_tool("search_it_policy", {"query": question}, client, policies, trace=trace)
         _append_tool_exchange(messages, "search_it_policy", {"query": question}, result)
         if trace:
             trace.record_tool("search_it_policy", status=_tool_status(result), execution="local_fallback")
@@ -968,7 +978,10 @@ def _run_corrective_prefetch(question, messages, client, policies, budget, trace
     started = time.perf_counter()
     try:
         with trace.span("search_docs", "retrieval", {"tool": "search_docs", "forced": True}):
-            local = execute_tool("search_docs", {"query": question}, client, policies, owner_session_id=owner_session_id)
+            local = execute_tool(
+                "search_docs", {"query": question}, client, policies,
+                owner_session_id=owner_session_id, trace=trace,
+            )
     except Exception:
         local = {"error": "Internal retrieval unavailable.", "results": []}
     results = local.get("results", []) if isinstance(local, dict) else []
@@ -999,7 +1012,10 @@ def _run_corrective_prefetch(question, messages, client, policies, budget, trace
         if document_id:
             budget.consume("read_document")
             try:
-                full = execute_tool("read_document", {"document_id": document_id}, client, policies, owner_session_id=owner_session_id)
+                full = execute_tool(
+                    "read_document", {"document_id": document_id}, client, policies,
+                    owner_session_id=owner_session_id, trace=trace,
+                )
             except Exception as exc:
                 trace.record_error(exc, "read_document")
                 full = {"error": "Document retrieval unavailable."}
@@ -1041,7 +1057,10 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
         started = time.perf_counter()
         try:
             with trace.span("web_search", "mcp_tool", {"tool": "web_search", "forced": True}):
-                result = execute_tool("web_search", {"query": query}, client, policies, owner_session_id=owner_session_id)
+                result = execute_tool(
+                    "web_search", {"query": query}, client, policies,
+                    owner_session_id=owner_session_id, trace=trace,
+                )
         except Exception:
             result = {"unavailable": True, "results": []}
     if not isinstance(result, dict):
@@ -1067,7 +1086,10 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
                 started = time.perf_counter()
                 try:
                     with trace.span("web_search", "mcp_tool", {"tool": "web_search", "forced": True, "retry": True}):
-                        retry = execute_tool("web_search", {"query": safe_retry}, client, policies, owner_session_id=owner_session_id)
+                        retry = execute_tool(
+                            "web_search", {"query": safe_retry}, client, policies,
+                            owner_session_id=owner_session_id, trace=trace,
+                        )
                 except Exception as exc:
                     trace.record_error(exc, "web_search")
                     retry = {"unavailable": True, "results": []}
@@ -1087,7 +1109,10 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
                 started = time.perf_counter()
                 try:
                     with trace.span("fetch_page", "mcp_tool", {"tool": "fetch_page", "forced": True}):
-                        fetched = execute_tool("fetch_page", {"url": url}, client, policies, owner_session_id=owner_session_id)
+                        fetched = execute_tool(
+                            "fetch_page", {"url": url}, client, policies,
+                            owner_session_id=owner_session_id, trace=trace,
+                        )
                 except Exception as exc:
                     trace.record_error(exc, "fetch_page")
                     fetched = {"error": "Publisher page unavailable."}
