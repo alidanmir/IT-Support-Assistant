@@ -1,8 +1,10 @@
 """Web MCP-compatible tools with SSRF and extraction protections."""
 import ipaddress
+import json
 import os
 import re
 import socket
+import sys
 import threading
 import time
 from collections import deque
@@ -16,6 +18,17 @@ from .security import sanitize_external_query, validate_public_url
 
 _search_lock = threading.Lock()
 _search_times = deque()
+
+
+def _diagnostic(event, **fields):
+    """Write sanitized Web MCP diagnostics to stderr, never protocol stdout."""
+    payload = {
+        "event": event,
+        "request_id": os.getenv("IT_SUPPORT_REQUEST_ID", "unknown"),
+        **fields,
+    }
+    print(f"WEB_MCP_DIAGNOSTIC {json.dumps(payload, separators=(',', ':'))}",
+          file=sys.stderr, flush=True)
 
 
 def _safe_resolve(host):
@@ -61,11 +74,24 @@ def _matches_domain(url, domains):
 
 
 def web_search(query: str, max_results: int = 5):
+    started = time.perf_counter()
     safe, reason = sanitize_external_query(query)
     if not safe:
+        _diagnostic(
+            "provider_request_not_attempted",
+            credential_present=bool(os.getenv("TAVILY_API_KEY")),
+            reason_category="query_blocked",
+            duration_ms=round((time.perf_counter() - started) * 1000, 2),
+        )
         return {"blocked": True, "reason": reason, "results": []}
     key = os.getenv("TAVILY_API_KEY")
     if not key:
+        _diagnostic(
+            "provider_request_not_attempted",
+            credential_present=False,
+            reason_category="credential_missing",
+            duration_ms=round((time.perf_counter() - started) * 1000, 2),
+        )
         return {"unavailable": True, "reason": "TAVILY_API_KEY is not configured", "results": []}
     limit = max(1, int(os.getenv("DEMO_TAVILY_MAX_SEARCHES_PER_MINUTE", "10")))
     now = time.monotonic()
@@ -73,21 +99,37 @@ def web_search(query: str, max_results: int = 5):
         while _search_times and now - _search_times[0] >= 60:
             _search_times.popleft()
         if len(_search_times) >= limit:
+            _diagnostic(
+                "provider_request_not_attempted",
+                credential_present=True,
+                reason_category="local_rate_limit",
+                duration_ms=round((time.perf_counter() - started) * 1000, 2),
+            )
             return {"rate_limited": True, "reason": "Tavily search allowance exhausted", "results": []}
         _search_times.append(now)
     try:
         from tavily import TavilyClient
         domains = official_domains(safe)
         options = {"include_domains": domains} if domains else {}
+        _diagnostic("provider_request_attempted", credential_present=True)
         result = TavilyClient(api_key=key).search(
             query=safe,
             max_results=min(max_results, int(os.getenv("DEMO_TAVILY_MAX_RESULTS", "3"))),
             **options,
         )
+        schema_valid = isinstance(result, dict) and isinstance(result.get("results"), list)
+        raw_items = result.get("results", []) if isinstance(result, dict) else []
+        raw_count = len(raw_items) if isinstance(raw_items, list) else 0
+        domain_items = [
+            item for item in raw_items
+            if isinstance(item, dict)
+            and isinstance(item.get("url"), str)
+            and _matches_domain(item["url"], domains)
+        ] if domains else [item for item in raw_items if isinstance(item, dict)]
         results = []
-        for item in result.get("results", []):
+        for item in domain_items:
             url = item.get("url")
-            if not url or not _safe_url(url) or (domains and not _matches_domain(url, domains)):
+            if not url or not _safe_url(url):
                 continue
             results.append({
                 "title": item.get("title") or url,
@@ -95,9 +137,30 @@ def web_search(query: str, max_results: int = 5):
                 "content": item.get("content") or "",
                 "source_type": "external",
             })
+        _diagnostic(
+            "provider_response_processed",
+            http_status_code=None,
+            response_schema_valid=schema_valid,
+            raw_result_count=raw_count,
+            domain_filtered_result_count=len(domain_items),
+            evidence_filtered_result_count=len(results),
+            duration_ms=round((time.perf_counter() - started) * 1000, 2),
+        )
+        if not schema_valid:
+            return {"unavailable": True, "reason": "InvalidTavilyResponse", "results": []}
         return {"query": safe, "results": results, "source_type": "external",
                 **({"unavailable": True, "reason": "No matching public evidence"} if not results else {})}
     except Exception as exc:
+        status_code = getattr(exc, "status_code", None)
+        if not isinstance(status_code, int):
+            response = getattr(exc, "response", None)
+            status_code = getattr(response, "status_code", None)
+        _diagnostic(
+            "provider_request_failed",
+            http_status_code=status_code if isinstance(status_code, int) else None,
+            exception_category=type(exc).__name__,
+            duration_ms=round((time.perf_counter() - started) * 1000, 2),
+        )
         return {"unavailable": True, "reason": type(exc).__name__, "results": []}
 
 def fetch_page(url: str):
