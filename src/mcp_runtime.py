@@ -36,45 +36,49 @@ def _result_count(result):
     return 0
 
 
-def _decode(result, request_id=None):
+def _decode(result, request_id=None, diagnostics_enabled=True):
     structured = getattr(result, "structuredContent", None) or getattr(result, "structured_content", None)
     if isinstance(structured, dict):
-        _diagnostic(
-            "mcp_response_decoded",
-            request_id,
-            response_schema_valid=isinstance(structured.get("results", []), list),
-            application_received_result_count=_result_count(structured),
-        )
+        if diagnostics_enabled:
+            _diagnostic(
+                "mcp_response_decoded",
+                request_id,
+                response_schema_valid=isinstance(structured.get("results", []), list),
+                application_received_result_count=_result_count(structured),
+            )
         return structured
     for block in getattr(result, "content", []) or []:
         value = getattr(block, "text", None)
         if value:
             try:
                 decoded = json.loads(value)
-                _diagnostic(
-                    "mcp_response_decoded",
-                    request_id,
-                    response_schema_valid=isinstance(decoded, dict),
-                    application_received_result_count=_result_count(decoded),
-                )
+                if diagnostics_enabled:
+                    _diagnostic(
+                        "mcp_response_decoded",
+                        request_id,
+                        response_schema_valid=isinstance(decoded, dict),
+                        application_received_result_count=_result_count(decoded),
+                    )
                 return decoded
             except json.JSONDecodeError: pass
     if getattr(result, "isError", False):
         # Some MCP SDK versions expose only the isError flag for a rejected
         # tool call. Preserve a structured result so callers can fail closed.
+        if diagnostics_enabled:
+            _diagnostic(
+                "mcp_response_error",
+                request_id,
+                response_schema_valid=False,
+                application_received_result_count=0,
+            )
+        return {"error": "MCP tool returned an error"}
+    if diagnostics_enabled:
         _diagnostic(
-            "mcp_response_error",
+            "mcp_response_invalid",
             request_id,
             response_schema_valid=False,
             application_received_result_count=0,
         )
-        return {"error": "MCP tool returned an error"}
-    _diagnostic(
-        "mcp_response_invalid",
-        request_id,
-        response_schema_valid=False,
-        application_received_result_count=0,
-    )
     raise RuntimeError("MCP response did not contain structured JSON")
 
 async def _call(module: str, name: str, arguments: dict, env_extra=None, request_id=None):
@@ -86,31 +90,35 @@ async def _call(module: str, name: str, arguments: dict, env_extra=None, request
         environment.update(env_extra or {})
         if request_id:
             environment["IT_SUPPORT_REQUEST_ID"] = request_id
-        _diagnostic(
-            "mcp_subprocess_starting",
-            request_id,
-            module=module,
-            tool=name,
-            tavily_credential_inherited=bool(environment.get("TAVILY_API_KEY")),
-        )
+        diagnostics_enabled = module == "src.web_mcp_server"
+        if diagnostics_enabled:
+            _diagnostic(
+                "mcp_subprocess_starting",
+                request_id,
+                module=module,
+                tool=name,
+                tavily_credential_inherited=bool(environment.get("TAVILY_API_KEY")),
+            )
         params = StdioServerParameters(command=sys.executable, args=["-m", module], cwd=str(ROOT), env=environment)
         read, write = await stack.enter_async_context(stdio_client(params))
         session = await stack.enter_async_context(ClientSession(read, write))
         await session.initialize()
-        _diagnostic("mcp_session_initialized", request_id, module=module, tool=name)
+        if diagnostics_enabled:
+            _diagnostic("mcp_session_initialized", request_id, module=module, tool=name)
         tools = await session.list_tools()
         names = {tool.name for tool in tools.tools}
         if name not in names:
             raise RuntimeError(f"MCP server did not advertise {name}; discovered {sorted(names)}")
         result = await asyncio.wait_for(session.call_tool(name, arguments=arguments), timeout=15)
-        decoded = _decode(result, request_id)
-        _diagnostic(
-            "mcp_call_completed",
-            request_id,
-            tool=name,
-            application_received_result_count=_result_count(decoded),
-            duration_ms=round((time.perf_counter() - started) * 1000, 2),
-        )
+        decoded = _decode(result, request_id, diagnostics_enabled=diagnostics_enabled)
+        if diagnostics_enabled:
+            _diagnostic(
+                "mcp_call_completed",
+                request_id,
+                tool=name,
+                application_received_result_count=_result_count(decoded),
+                duration_ms=round((time.perf_counter() - started) * 1000, 2),
+            )
         return decoded
 
 
@@ -125,12 +133,6 @@ def call_tool_sync(name: str, arguments: dict, fallback, authorization_context=N
         ))
         if isinstance(result, dict):
             result.setdefault("_execution", {"mode": "mcp", "status": "completed"})
-        _diagnostic(
-            "application_received_mcp_result",
-            request_id,
-            tool=name,
-            application_received_result_count=_result_count(result),
-        )
         return result
     except (ImportError, ModuleNotFoundError):
         _diagnostic("mcp_call_failed", request_id, tool=name, exception_category="MCPUnavailable")

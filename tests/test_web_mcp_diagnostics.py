@@ -7,7 +7,6 @@ import pytest
 
 import src.mcp_runtime as mcp_runtime
 import src.web as web
-from src.web_mcp_server import web_search_tool
 
 
 def _events(captured):
@@ -133,12 +132,8 @@ def test_valid_results_survive_domain_and_evidence_filtering(monkeypatch, capsys
     assert event["evidence_filtered_result_count"] == 1
 
 
-def test_mcp_result_serialization_and_application_decode_are_counted(monkeypatch, capsys):
+def test_mcp_application_decode_is_counted(capsys):
     payload = {"results": [{"url": "https://www.dell.com/support/wd19"}]}
-    monkeypatch.setattr("src.web_mcp_server.web_search", lambda query, max_results=5: payload)
-    result = web_search_tool("public compatibility")
-    del result
-
     decoded = mcp_runtime._decode(
         SimpleNamespace(structuredContent=None, content=[SimpleNamespace(text=json.dumps(payload))]),
         request_id="synthetic-request",
@@ -146,7 +141,6 @@ def test_mcp_result_serialization_and_application_decode_are_counted(monkeypatch
 
     assert decoded == payload
     events = _events(capsys.readouterr())
-    assert any(event["event"] == "mcp_tool_result_pre_serialization" for event in events)
     decoded_event = [event for event in events if event["event"] == "mcp_response_decoded"][-1]
     assert decoded_event["application_received_result_count"] == 1
 

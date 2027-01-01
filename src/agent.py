@@ -416,7 +416,7 @@ def support_chat(
             corrective_state["prefetched"] = True
             _run_corrective_prefetch(
                 question, messages, client, policies, knowledge_budget, trace,
-                owner_session_id, corrective_state,
+                owner_session_id, corrective_state, public_required=public_research,
             )
         else:
                 _maybe_append_web_fallback(
@@ -969,7 +969,10 @@ def _local_compatibility_result(results, grade):
     return result
 
 
-def _run_corrective_prefetch(question, messages, client, policies, budget, trace, owner_session_id, state):
+def _run_corrective_prefetch(
+        question, messages, client, policies, budget, trace, owner_session_id, state,
+        public_required=False,
+):
     try:
         budget.consume("search_docs")
     except RuntimeError:
@@ -1035,7 +1038,9 @@ def _run_corrective_prefetch(question, messages, client, policies, budget, trace
         state["external_unavailable"] = True
         trace.record_decision({"web_used": False, "web_status": "blocked_private_query"}, "web_fallback")
         return
-    if should_use_web(grade, bool(state["local_results"])):
+    # Internal evidence quality cannot cancel an independent public requirement
+    # from the retrieval plan. The two evidence channels remain separate.
+    if public_required or should_use_web(grade, bool(state["local_results"])):
         _maybe_append_web_fallback(
             question, messages, client, policies, budget, trace, owner_session_id, state,
             public_query=state.get("public_query"),
