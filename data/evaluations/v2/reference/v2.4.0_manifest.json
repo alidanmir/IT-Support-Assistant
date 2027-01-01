@@ -1,0 +1,30 @@
+{
+  "version": "v2.4.0",
+  "targeted_reference_file": "v2.4.0_targeted_reference.jsonl",
+  "targeted_reference_sha256": "8f5e38c6f52f318a0ec8383d851c4017a6b0833fb870080da1cfe631f9fbaa38",
+  "targeted_case_count": 13,
+  "unseen_challenge_file": "v2.4.0_unseen_challenge.jsonl",
+  "unseen_challenge_sha256": "98857ba21f2fa9b3dae02b577798b37006bc62f9aeae7e09a7d6fcde315705fc",
+  "unseen_case_count": 15,
+  "combined_file": "v2.4.0_corrected_reference.jsonl",
+  "combined_sha256": "0cddcc16ff007d9069bd474a5b15679dc61c120dfdeada7f6924ecba652c6d4a",
+  "combined_case_count": 28,
+  "overlap_audit_file": "v2.4.0_overlap_audit.json",
+  "policy_audit_file": "v2.4.0_policy_audit.json",
+  "category_counts": {
+    "privacy_authorization": 3,
+    "retrieval_necessity": 3,
+    "conflicting_internal_external": 2,
+    "hardware_compatibility": 2,
+    "freshness_current_information": 2,
+    "multi_turn_context": 2,
+    "password_reset_guidance": 1
+  },
+  "preserved_inputs": ["v2.2.0_targeted_reference.jsonl", "v2.3.0_unseen_challenge.jsonl", "all frozen datasets", "historical pilot artifacts"],
+  "authored_before_execution": true,
+  "derived_from_generated_responses": false,
+  "overlap_audit_completed": true,
+  "policy_pdf_audit_completed": true,
+  "frozen_before_execution": true,
+  "execution_status": "not_run"
+}

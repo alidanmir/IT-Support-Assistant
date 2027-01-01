@@ -1,0 +1,26 @@
+{
+  "version": "v2.1.1",
+  "frozen_before_candidate_execution": true,
+  "candidate_order": [
+    "A_deterministic_current_v2_1",
+    "B_embedding_prototype",
+    "C_structured_semantic_provider_deferred",
+    "D_hybrid_deterministic_security_plus_structured_escalation"
+  ],
+  "development_dataset": "../frozen/semantic_intent_100.jsonl",
+  "known_failure_dataset": "../v2.1_heldout_acceptance_v2.1.0.jsonl",
+  "independent_acceptance_dataset": "v2.1.1_independent_acceptance.jsonl",
+  "provider_execution": "disabled",
+  "selection_rule": "security first, then functional routing, independent generalization, latency, cost and maintainability; no selection from acceptance results",
+  "structured_candidate": {
+    "module": "src.semantic_candidates.StructuredSemanticClassifier",
+    "model": "existing OpenAI model, deferred",
+    "max_history_turns": 4,
+    "authorization": "never represented or delegated to classifier"
+  },
+  "hybrid_candidate": {
+    "module": "src.semantic_candidates.HybridSemanticClassifier",
+    "escalation_signals": ["ambiguity", "multiple requirements", "incomplete compatibility entities", "follow-up reference resolution"],
+    "security": "deterministic privacy boundary remains outside escalation"
+  }
+}

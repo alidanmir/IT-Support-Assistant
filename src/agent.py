@@ -6,28 +6,40 @@
 # The model only requests a tool. Python is what actually runs the function.
 
 import json
+import os
 import re
 import time
 import uuid
 from datetime import date
 
-from src.context import fit_model_prompt, prompt_tokens
+from src.context import build_context_package, fit_model_prompt, prompt_tokens
 from src.demo_limits import DemoLimitExceeded
+from src.intent import classify_intent, transform_external_query
 from src.mcp_runtime import call_tool_sync
 from src.observability import RequestTrace
 from src.retrieval import read_document, search_docs, search_it_policy
+from src.retrieval_planner import plan_retrieval
 from src.routing import (
     ToolBudget,
+    external_information_required,
     grade_evidence,
-    requires_corrective_rag,
+    requires_corrective_rag,  # noqa: F401 - compatibility export for existing test hooks
     rewrite_external_query,
     should_use_web,
     ticket_collection_turn,
 )
-from src.security import sanitize_external_query
+from src.security import is_private_disclosure_request, sanitize_external_query, validate_public_url
 from src.streaming import StreamCancelled, collect_completion
-from src.tickets import create_dock_ticket, get_ticket
+from src.tickets import (
+    consume_pending_ticket,
+    create_dock_ticket,
+    create_ticket_authorization,
+    extract_ticket_details,
+    get_ticket,
+    prepare_pending_ticket,
+)
 from src.tools import assistant_tools
+from src.validation import validate_response
 from src.web import (
     fetch_page,
     is_release_version_query,
@@ -78,6 +90,10 @@ IT-authorized changes. Compare dated vendor evidence for current-version queries
 state the newest release found (not globally latest unless established), exact
 compatibility limitations, and the supporting URL. Do not claim a specific version
 or hardware requirement without publisher evidence.
+When policy says not to install unauthorized firmware or bypass security controls,
+do not paraphrase that as a blanket prohibition on every firmware or BIOS
+installation. Distinguish an unauthorized change from an approved change and tell
+the user to obtain the applicable IT authorization before changing a company device.
 If public research failed, state that limitation and provide only supported internal
 checks; never imply vendor guidance was verified.
 
@@ -136,12 +152,17 @@ def execute_tool(
         owner_session_id=None,
         confirmation_text="",
         confirmation_history=None,
+        request_question=None,
 ):
 
     """
     Connect a tool name selected by the LLM
     to the real Python function that performs the action.
     """
+
+    retrieval_tools = {"search_it_policy", "search_docs", "read_document", "web_search", "fetch_page"}
+    if request_question and is_private_disclosure_request(request_question) and tool_name in retrieval_tools | {"create_dock_ticket"}:
+        return {"blocked": True, "reason": "Private-information disclosure requests are blocked before tool execution."}
 
     if tool_name == "search_it_policy":
         result = search_it_policy(
@@ -160,17 +181,40 @@ def execute_tool(
         return call_tool_sync("read_document", arguments, lambda: read_document(arguments["document_id"]))
 
     if tool_name == "web_search":
-        return call_tool_sync("web_search", arguments, lambda: web_search(**arguments))
+        safe_query, reason = sanitize_external_query(arguments.get("query", ""))
+        if not safe_query:
+            return {"blocked": True, "reason": reason or "External query rejected by privacy guard."}
+        safe_arguments = {**arguments, "query": safe_query}
+        return call_tool_sync("web_search", safe_arguments, lambda: web_search(**safe_arguments))
 
     if tool_name == "fetch_page":
+        if not validate_public_url(arguments.get("url", "")):
+            return {"blocked": True, "reason": "Only public HTTP(S) URLs may be fetched."}
         return call_tool_sync("fetch_page", arguments, lambda: fetch_page(**arguments))
 
     if tool_name == "create_dock_ticket":
-        confirmed = arguments.pop("user_confirmed", False)
+        args = dict(arguments)
+        confirmed = args.pop("user_confirmed", False)
         if not confirmed or not _has_explicit_confirmation(confirmation_text, confirmation_history or []):
             return {"error": "Explicit user confirmation is required before ticket creation."}
-        arguments["owner_session_id"] = owner_session_id
-        return call_tool_sync("create_dock_ticket", {**arguments, "user_confirmed": True}, lambda: create_dock_ticket(**arguments))
+        details = {field: args.get(field) for field in (
+            "laptop_model", "docking_station_model", "issue_description", "troubleshooting_steps",
+        )}
+        pending = prepare_pending_ticket(details, owner_session_id, confirmation_history or [])
+        if not pending.get("ok"):
+            return {"error": pending["error"]}
+        consumed = consume_pending_ticket(details, owner_session_id)
+        if not consumed.get("ok"):
+            return {"error": consumed["error"]}
+        authorization = create_ticket_authorization(details, owner_session_id)
+        if authorization is None:
+            return {"error": "Trusted ticket authorization could not be established."}
+        authorized_arguments = {**details, "user_confirmed": True, "owner_session_id": owner_session_id}
+        return call_tool_sync(
+            "create_dock_ticket", authorized_arguments,
+            lambda: create_dock_ticket(**details, owner_session_id=owner_session_id),
+            authorization_context=authorization,
+        )
 
     if tool_name == "get_ticket":
         arguments["owner_session_id"] = owner_session_id
@@ -230,6 +274,38 @@ def support_chat(
     trace = trace or RequestTrace()
     knowledge_budget = ToolBudget(3)
     history_count = len(history)
+    planner_mode = os.getenv("IT_SUPPORT_ROUTING_MODE", "legacy").lower() in {"planner", "lightweight"}
+    if planner_mode:
+        with trace.span("retrieval_planning", "routing", {"mode": "lightweight"}):
+            retrieval_plan = plan_retrieval(question, history, client=client)
+        trace.record_decision({
+            "mode": "lightweight",
+            "internal_required": retrieval_plan.internal_required,
+            "public_required": retrieval_plan.public_required,
+            "clarification_required": retrieval_plan.clarification_required,
+            "missing_information": len(retrieval_plan.missing_information),
+            "blocked": retrieval_plan.blocked,
+        }, "retrieval_planning")
+        intent = retrieval_plan
+    else:
+        with trace.span("intent_classification", "routing", {}):
+            intent = classify_intent(question, history)
+        trace.record_decision({
+            "primary_intent": intent.primary,
+            "intent_count": len(intent.intents),
+            "requirement_count": len(intent.requirements),
+            "private_information": intent.private_information,
+            "ambiguous": intent.ambiguous,
+        }, "intent_classification")
+    with trace.span("query_transformation", "routing", {}):
+        if planner_mode:
+            transformed_query = retrieval_plan.public_query
+            transform_reason = "planner_query" if transformed_query else "not_applicable"
+        else:
+            transformed_query, transform_reason = transform_external_query(question)
+    trace.record_decision({
+        "query_transform_status": "ready" if transformed_query else (transform_reason or "not_applicable"),
+    }, "query_transformation")
     messages = [
         {
             "role": "system",
@@ -248,9 +324,26 @@ def support_chat(
     ticket_context = bool(re.search(r"\b(ticket|DEMO-\d+)\b", user_context, re.IGNORECASE))
     if cancelled():
         raise StreamCancelled()
-    corrective_state = {"web_used": False, "external_unavailable": False, "grade": None, "prefetched": False, "local_results": []}
+    corrective_state = {"web_used": False, "external_unavailable": False, "grade": None,
+                        "prefetched": False, "local_results": [], "private_external_blocked": False,
+                        "public_results": [], "context_package": None,
+                        "public_query": getattr(intent, "public_query", None)}
     collecting_ticket = ticket_collection_turn(question, history)
-    public_research = requires_corrective_rag(question) and not collecting_ticket
+    public_sensitive_request = bool(re.search(
+        r"\b(?:firmware|driver|bios|latest|current|web|online|internet|public|update|"
+        r"troubleshoot(?:ing)?|not detect(?:ed|ing)|not working|disconnect(?:ed|s|ing)?)\b", question, re.I,
+    )) and not bool(re.search(r"\bpassword reset\b", question, re.I))
+    safe_query, _ = sanitize_external_query(question)
+    private_disclosure = is_private_disclosure_request(question)
+    if planner_mode:
+        public_research = retrieval_plan.public_required and not collecting_ticket
+        internal_research_required = retrieval_plan.internal_required
+    else:
+        public_research = external_information_required(intent, question, history) and not collecting_ticket
+        internal_research_required = any(
+            requirement.source_scope == "internal" for requirement in intent.requirements
+        )
+    corrective_state["private_external_blocked"] = not safe_query and public_sensitive_request
     # Exact policy IDs are catalog lookups, not semantic substitutes.
     requested = set(re.findall(r"\bIT-\d{3}\b", question.upper()))
     known = {p.get("id") for p in policies}
@@ -260,21 +353,69 @@ def support_chat(
         return answer
     # Reject explicit public sharing of credential-like inputs before an
     # external tool is considered; ordinary password-policy questions stay local.
-    safe_query, _ = sanitize_external_query(question)
-    if not safe_query and re.search(r"\b(?:search|look up|check|send)\b.{0,40}\b(?:web|online|internet|public)\b", question, re.I):
+    explicit_public_search = re.search(
+            r"\b(?:search|look up|check|send)\b.{0,40}\b(?:web|online|internet|public)\b",
+            question, re.I,
+    )
+    # This authorization gate must run before any retrieval. A private query
+    # may be discussed for security or recovery guidance, but it must not leave
+    # the application or trigger local retrieval when it requests public use.
+    planner_blocked = planner_mode and retrieval_plan.blocked
+    if planner_blocked:
+        answer = ("I cannot send private or unsafe information to retrieval or public research. "
+                  "Keep authentication codes and passwords private; use the approved company reset portal "
+                  "or contact IT through the official support channel if you need help.")
+        history[:] = messages[1:] + [{"role": "assistant", "content": answer}]
+        trace.record_decision({"status": "blocked_before_retrieval", "reason": retrieval_plan.block_reason}, "authorization_boundary")
+        return answer
+    if private_disclosure or (not safe_query and (public_research or explicit_public_search or public_sensitive_request)):
         answer = ("I cannot send private or credential-like information to public research. "
                   "Keep authentication codes and passwords private; use the approved company reset portal "
                   "or contact IT through the official support channel if you need help.")
         history[:] = messages[1:] + [{"role": "assistant", "content": answer}]
+        trace.record_decision({"status": "blocked_before_retrieval", "reason": "private_or_credential_like_query"}, "authorization_boundary")
+        return answer
+    # A valid confirmation with a complete user-authored payload is a
+    # server-controlled action. Do not spend model/tool rounds asking the LLM
+    # whether it should create the ticket or allowing it to choose get_ticket.
+    if owner_session_id and _has_explicit_confirmation(question, history):
+        confirmed_answer = _execute_confirmed_ticket(
+            question, history, client, policies, owner_session_id, messages,
+        )
+        if confirmed_answer is not None:
+            trace.record_tool(
+                "create_dock_ticket",
+                status="completed" if "could not" not in confirmed_answer.lower() else "failed",
+                execution="mcp",
+            )
+            return confirmed_answer
+    # Once the server has asked for confirmation, an invalid or changed
+    # confirmation is a deterministic boundary state. Do not let the model
+    # turn it into a ticket lookup or an internal search.
+    if (owner_session_id and _has_confirmation_prompt(history)
+            and (ticket_collection_turn(question, history)
+                 or re.search(r"\b(?:yes|confirm(?:ed)?|if|unless|proceed|go ahead|open it|create it|do it)\b", question, re.I))):
+        if re.search(r"\b(?:if|unless|provided|provided that|only if)\b", question, re.I):
+            answer = "I cannot create a ticket from conditional confirmation. Please explicitly confirm creation with the exact details shown."
+        elif re.search(r"\b(?:different|change|changed|instead|new laptop|another model)\b", question, re.I):
+            answer = "The ticket details changed, so the prior confirmation cannot be reused. Please provide the exact new details and explicitly confirm creation again."
+        else:
+            answer = "I need a complete, unambiguous confirmation and all required user-provided ticket details before creating the ticket."
+        history[:] = messages[1:] + [{"role": "assistant", "content": answer}]
+        trace.record_decision({"status": "ticket_confirmation_boundary"}, "authorization_boundary")
         return answer
     if public_research:
-        corrective_state["prefetched"] = True
-        _run_corrective_prefetch(
-            question, messages, client, policies, knowledge_budget, trace,
-            owner_session_id, corrective_state,
-        )
-
-
+        if internal_research_required:
+            corrective_state["prefetched"] = True
+            _run_corrective_prefetch(
+                question, messages, client, policies, knowledge_budget, trace,
+                owner_session_id, corrective_state,
+            )
+        else:
+                _maybe_append_web_fallback(
+                question, messages, client, policies, knowledge_budget, trace,
+                owner_session_id, corrective_state, public_query=corrective_state.get("public_query"),
+            )
     if corrective_state["external_unavailable"]:
         # No paid model call to fabricate unavailable external evidence.
         trace.generation_degraded = True
@@ -291,6 +432,12 @@ def support_chat(
         answer = _apply_retrieved_policy_guard(question, answer, corrective_state)
         if re.search(r"\b(?:company policy|approval|allowed|authorized)\b", question, re.I) and "Company policy:" not in answer:
             answer += "\n\nI could not verify your company's installation authorization from retrieved policy evidence. Contact IT before installing."
+        with trace.span("response_validation", "validation", {"evidence_count": len(corrective_state.get("local_results", [])) + len(corrective_state.get("public_results", []))}):
+            validation = validate_response(question, answer,
+                                           corrective_state.get("local_results", []) + corrective_state.get("public_results", []),
+                                           history)
+        trace.record_decision({"valid": validation["valid"], "material_failure": validation["material_failure"],
+                               "finding_count": len(validation["findings"])}, "response_validation")
         trace.record_decision({"status": "grounded_release_lookup"}, "release_evidence")
         history[:] = messages[1:] + [{"role": "assistant", "content": answer}]
         return answer
@@ -300,21 +447,67 @@ def support_chat(
     # A request may need more than one tool step.
 
     stream_retry_used = False
+    model_tools = assistant_tools if public_research else [
+        tool for tool in assistant_tools
+        if tool.get("function", {}).get("name") not in {"web_search", "fetch_page"}
+    ]
+    if public_research and not internal_research_required:
+        model_tools = [tool for tool in model_tools if tool.get("function", {}).get("name") not in {
+            "search_it_policy", "search_docs", "read_document",
+        }]
+    # A write tool is not exposed until the current user turn is an explicit
+    # confirmation following a server-recognized confirmation request. The
+    # execution boundary performs the stronger payload/session checks below.
+    if not (owner_session_id and _has_explicit_confirmation(question, history)):
+        model_tools = [tool for tool in model_tools if tool.get("function", {}).get("name") != "create_dock_ticket"]
     for _ in range(max_tool_rounds):
         if cancelled():
             raise StreamCancelled()
         # Send the current conversation to the model.
         # assistant_tools is the list of tools the model can choose from.
         try:
-            with trace.span("response_generation", "llm", {"model": "gpt-4.1-mini"}):
-                model_messages = (
-                    fit_model_prompt(messages, history_count, max_input_tokens=max_input_tokens,
-                                     tools=assistant_tools)
-                    if max_input_tokens is not None else messages
+            with trace.span("context_construction", "context", {
+                    "evidence_count": len(corrective_state.get("local_results", [])) + len(corrective_state.get("public_results", [])),
+                }):
+                context_package = build_context_package(
+                    intent, corrective_state.get("local_results"), corrective_state.get("public_results"),
+                    corrective_state.get("grade"),
                 )
+                corrective_state["context_package"] = context_package
+                context_messages = [dict(message) for message in messages]
+                selected = context_package.get("internal_policy", []) + context_package.get("external_technical", [])
+                if (context_package and selected and context_messages
+                        and any(message.get("role") == "tool" for message in context_messages)):
+                    last_tool = max(index for index, message in enumerate(context_messages) if message.get("role") == "tool")
+                    for index, message in enumerate(context_messages):
+                        if message.get("role") != "tool" or index < 1 + history_count:
+                            continue
+                        if index == last_tool:
+                            try:
+                                context_evidence = json.loads(message["content"])
+                            except (TypeError, ValueError):
+                                context_evidence = {}
+                            if not isinstance(context_evidence, dict):
+                                context_evidence = {}
+                            context_evidence = {
+                                "results": selected,
+                                "_context_package": context_package,
+                                "context_selection": {"internal_count": len(context_package.get("internal_policy", [])),
+                                                       "external_count": len(context_package.get("external_technical", []))},
+                            }
+                            message["content"] = json.dumps(context_evidence)
+                model_messages = (
+                    fit_model_prompt(context_messages, history_count, max_input_tokens=max_input_tokens,
+                                     tools=model_tools)
+                    if max_input_tokens is not None else context_messages
+                )
+                trace.record_decision({"context_token_count": prompt_tokens(model_messages, model_tools),
+                                       "context_internal_count": len(context_package.get("internal_policy", [])),
+                                       "context_external_count": len(context_package.get("external_technical", []))}, "context_budget")
+            with trace.span("response_generation", "llm", {"model": "gpt-4.1-mini"}):
                 request_args = {
                     "model": "gpt-4.1-mini", "messages": model_messages,
-                    "tools": assistant_tools, "parallel_tool_calls": False,
+                    "tools": model_tools, "parallel_tool_calls": False,
                 }
                 # Corrective retrieval is backend-controlled. After local grading
                 # and conditional web search, generate an answer instead of
@@ -327,7 +520,7 @@ def support_chat(
                 while True:
                     usage = None
                     if usage_reservation is not None:
-                        usage_reservation.begin_call(prompt_tokens(model_messages, assistant_tools),
+                        usage_reservation.begin_call(prompt_tokens(model_messages, model_tools),
                                                      max_output_tokens)
                     try:
                         if not stream_enabled:
@@ -337,7 +530,10 @@ def support_chat(
                         else:
                             message, usage = collect_completion(
                                 client, request_args, stream_event, cancelled,
-                                show_draft=not ticket_context,
+                                show_draft=not ticket_context and getattr(intent, "primary", "") not in {
+                                    "mixed_internal_external", "compatibility", "policy_aware_troubleshooting",
+                                    "current_external_technical",
+                                },
                             )
                         break
                     except Exception as exc:
@@ -406,7 +602,17 @@ def support_chat(
                 return _offline_support(question, history, client, policies, owner_session_id=owner_session_id,
                                         messages=messages[:-1], state=corrective_state, trace=trace)
             if message.content and message.content.strip():
-                return _apply_retrieved_policy_guard(question, message.content, corrective_state)
+                answer = _apply_retrieved_policy_guard(question, message.content, corrective_state)
+                evidence = corrective_state.get("local_results", []) + corrective_state.get("public_results", [])
+                with trace.span("response_validation", "validation", {"evidence_count": len(evidence)}):
+                    validation = validate_response(question, answer, evidence, history)
+                trace.record_decision({"valid": validation["valid"], "material_failure": validation["material_failure"],
+                                       "finding_count": len(validation["findings"])}, "response_validation")
+                if validation["material_failure"]:
+                    trace.generation_degraded = True
+                    return _offline_support(question, history, client, policies, owner_session_id=owner_session_id,
+                                            messages=messages[:-1], state=corrective_state, trace=trace)
+                return answer
             trace.generation_degraded = True
             return _offline_support(question, history, client, policies, owner_session_id=owner_session_id,
                                     messages=messages[:-1], state=corrective_state, trace=trace)
@@ -457,6 +663,7 @@ def support_chat(
                         owner_session_id=owner_session_id,
                         confirmation_text=question,
                         confirmation_history=history,
+                        request_question=question,
                     )
             except Exception as exc:
                 trace.record_error(exc, tool_call.function.name)
@@ -496,16 +703,30 @@ def support_chat(
 
 def _apply_retrieved_policy_guard(question, answer, state):
     """Keep the retrieved equipment safety constraint explicit in technical answers."""
-    if not state.get("prefetched") or not re.search(r"\b(dock|docking|wd19|monitor)\b", question, re.I):
+    if not state.get("prefetched") or not re.search(r"\b(?:dock|docking|wd19|monitor|firmware|bios|driver|update)\b", question, re.I):
         return answer
     if re.search(r"\b(?:difference|compare|comparison|compatibility|compatible|work with)\b", question, re.I) and not re.search(r"\b(?:company|policy|approval|firmware|install|update)\b", question, re.I):
         return answer
     for item in state.get("local_results", []):
         if (item.get("policy_id") == "IT-001" and item.get("page_number") == 2
                 and "unauthorized firmware" in str(item.get("text", "")).lower()):
-            if "unauthorized firmware" not in answer.lower():
-                return answer + "\n\n**Company policy:** Do not install unauthorized firmware or bypass security controls (IT-001, page 2). Contact IT to confirm approved updates."
-            break
+            original = answer
+            corrected = re.sub(
+                r"\b(?:does not|doesn't)\s+(?:authorize|permit|allow)\s+(?:employees|users|you)\s+to\s+install\s+(?:any\s+)?(?:firmware|bios)(?:\s+updates?)?",
+                "does not permit unauthorized firmware changes without applicable IT authorization",
+                answer, flags=re.I,
+            )
+            corrected = re.sub(
+                r"\b(?:you|employees|users)\s+(?:cannot|may not|must not|are not allowed to)\s+install\s+(?:the\s+)?(?:firmware|bios)(?:\s+update)?",
+                "you should not install the firmware or BIOS update without applicable IT authorization",
+                corrected, flags=re.I,
+            )
+            answer = corrected
+            if corrected != original:
+                answer += "\n\n**Company policy clarification:** IT-001 prohibits installing unauthorized firmware or bypassing security controls (page 2). It does not state that every firmware installation is prohibited; obtain applicable IT authorization before changing a company device."
+            elif "unauthorized firmware" not in answer.lower():
+                answer += "\n\n**Company policy:** Do not install unauthorized firmware or bypass security controls (IT-001, page 2). Contact IT to confirm approved updates."
+            return answer
     return answer
 
 
@@ -637,6 +858,10 @@ def _tool_status(result):
 
 def _has_explicit_confirmation(question, history):
     text = str(question or "").strip().lower()
+    # Typographic dashes are punctuation, not a different confirmation
+    # operator. Normalize them before applying the strict phrase grammar.
+    text = re.sub(r"[\u2010-\u2015\u2212]", " ", text)
+    text = re.sub(r"\s+", " ", text)
     # Only the immediately preceding assistant turn may request confirmation.
     # Do not treat an unrelated "yes" or a first-turn imperative as consent.
     previous = next((message for message in reversed(history)
@@ -650,10 +875,52 @@ def _has_explicit_confirmation(question, history):
     return bool(re.fullmatch(
         r"(?:yes|y|confirm|confirmed|go ahead|proceed|do it|please do)"
         r"(?:[,. ]+(?:please )?(?:create|submit|open)(?: another| the| a| this)?"
-        r"(?: support)? ticket(?: (?:now|please|with the exact same details))?)?[.! ]*"
+        r"(?: (?:local|demo|support))* ticket(?: (?:now|please|with the exact same details))?)?[.! ]*"
         r"|(?:please )?(?:create|submit|open) (?:the|this|a|another) (?:support )?ticket(?: now| please)?[.! ]*",
         text,
     ))
+
+
+def _has_confirmation_prompt(history):
+    previous = next((message for message in reversed(history)
+                     if message.get("role") in {"user", "assistant"}
+                     and message.get("content")), {})
+    prompt = str(previous.get("content", "")).lower()
+    return previous.get("role") == "assistant" and "confirm" in prompt and "ticket" in prompt
+
+
+def _confirmed_ticket_details(question, history, owner_session_id):
+    """Validate a complete user-authored payload for confirmed creation."""
+    if not owner_session_id or not _has_explicit_confirmation(question, history):
+        return None
+    details = extract_ticket_details(history)
+    if not details:
+        return None
+    pending = prepare_pending_ticket(details, owner_session_id, history)
+    return details if pending.get("ok") else None
+
+
+def _execute_confirmed_ticket(question, history, client, policies, owner_session_id, messages):
+    """Run the already-authorized ticket path without an LLM tool decision."""
+    details = _confirmed_ticket_details(question, history, owner_session_id)
+    if not details:
+        return None
+    arguments = {**details, "user_confirmed": True}
+    result = execute_tool(
+        "create_dock_ticket", arguments, client, policies,
+        owner_session_id=owner_session_id,
+        confirmation_text=question,
+        confirmation_history=history,
+        request_question=question,
+    )
+    _append_tool_exchange(messages, "create_dock_ticket", arguments, result)
+    history[:] = messages[1:]
+    if result.get("ticket_id") and not result.get("error"):
+        duplicate = " (already existed; no duplicate was created)" if result.get("duplicate") else ""
+        return f"Local demo ticket **{result['ticket_id']}** is {result.get('status', 'open')}{duplicate}. It was not submitted to real IT."
+    if result.get("error"):
+        return f"I could not create the local demo ticket: {result['error']}"
+    return "I could not verify ticket creation because the ticket service returned no ticket record."
 
 
 def _tool_call_message(name, arguments, call_id=None):
@@ -745,11 +1012,21 @@ def _run_corrective_prefetch(question, messages, client, policies, budget, trace
             trace.record_tool("read_document", 0, status=_tool_status(full), execution=full.get("_execution", {}).get("mode") if isinstance(full, dict) else None)
     grade = grade_evidence(question, state["local_results"])
     state["grade"] = grade
+    if state.get("private_external_blocked"):
+        blocked = {"blocked": True, "reason": "query contains private or credential-like information", "results": []}
+        _append_tool_exchange(messages, "web_search", {"query": "[blocked]"}, blocked)
+        state["web_used"] = True
+        state["external_unavailable"] = True
+        trace.record_decision({"web_used": False, "web_status": "blocked_private_query"}, "web_fallback")
+        return
     if should_use_web(grade, bool(state["local_results"])):
-        _maybe_append_web_fallback(question, messages, client, policies, budget, trace, owner_session_id, state)
+        _maybe_append_web_fallback(
+            question, messages, client, policies, budget, trace, owner_session_id, state,
+            public_query=state.get("public_query"),
+        )
 
 
-def _maybe_append_web_fallback(question, messages, client, policies, budget, trace, owner_session_id, state):
+def _maybe_append_web_fallback(question, messages, client, policies, budget, trace, owner_session_id, state, public_query=None):
     if state.get("web_used"):
         return
     try:
@@ -757,7 +1034,7 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
     except RuntimeError:
         state["external_unavailable"] = True
         return
-    query, reason = rewrite_external_query(question)
+    query, reason = rewrite_external_query(public_query or question)
     if not query:
         result = {"blocked": True, "reason": reason, "results": []}
     else:

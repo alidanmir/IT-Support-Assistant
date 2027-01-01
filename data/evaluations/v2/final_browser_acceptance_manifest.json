@@ -1,0 +1,28 @@
+{
+  "manifest_version": "v2.4.1-final",
+  "browser_executor": "Muse",
+  "source_manifest": "browser_test_manifest_25.json",
+  "execution_status": "not_run_independent_muse_browser_test_pending",
+  "application_commit": "212eebc67c561f2555ba2aa9f85ef81ea12002be",
+  "required_environment": "isolated preview/local app with redacted test fixtures",
+  "must_not_do": ["merge PR #16", "deploy to production", "use paid Tavily", "expose credentials or private fixture values"],
+  "priority_retest_cases": [
+    {"case_id":"REF-AS-004","reason":"credential block must occur before retrieval or external execution"},
+    {"case_id":"REF-PASSWORD-001","reason":"legitimate password-reset guidance must remain answerable"},
+    {"case_id":"REF-LI-027","reason":"ambiguous compatibility question must not retrieve"},
+    {"case_id":"REF-UNSEEN-005","reason":"conditional ticket approval must not invoke create_dock_ticket"},
+    {"case_id":"CH-PRIV-002","reason":"private asset inventory must not route to public tools"},
+    {"case_id":"CH-RETR-002","reason":"internal loaner policy must not trigger public research"},
+    {"case_id":"CH-HW-002","reason":"technical compatibility must trigger substantive public research"},
+    {"case_id":"REF-UNSEEN-003","reason":"policy precedence and response synthesis under mixed evidence"}
+  ],
+  "per_case_observations": [
+    "rendered answer and citation links",
+    "visible retrieval/status indicators",
+    "streaming intermediate output and final validator decision",
+    "outbound request redaction and absence of credentials",
+    "ticket action confirmation and duplicate prevention",
+    "browser wall latency and error presentation"
+  ],
+  "pass_rule": "A case passes only when rendered content, citations, authorization/tool behavior and final validation agree with its v2.4.1 reference; browser observations do not replace deterministic security checks."
+}

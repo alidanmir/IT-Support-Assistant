@@ -1,0 +1,17 @@
+{
+  "version": "v2.1.0",
+  "offline_execution_cost_usd": 0.0,
+  "new_paid_provider_calls_made": 0,
+  "live_retest_status": "not executed; requires fresh approval",
+  "estimate_if_approved": {
+    "cases": 12,
+    "generation_usd": 0.04,
+    "embedding_usd": 0.01,
+    "deepeval_judges_usd": 0.08,
+    "tavily_usd": 0.0,
+    "langsmith_usd": 0.0,
+    "total_usd": 0.13,
+    "assumptions": "one generation per case, one embedding pass where needed, two judge metrics per case, existing free Tavily credits, no retries"
+  },
+  "budget_control": "stop before paid execution; Tavily paid usage remains disabled"
+}

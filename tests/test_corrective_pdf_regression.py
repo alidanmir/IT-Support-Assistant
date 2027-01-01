@@ -11,7 +11,8 @@ from src.observability import RequestTrace
 from src.policy_documents import load_policy_documents
 from src.routing import grade_evidence, requires_corrective_rag, rewrite_external_query
 
-QUESTION = "My Dell WD19 docking station is not detecting my external monitors after a Windows 11 update. How can I fix this?"
+QUESTION = ("My Dell WD19 docking station is not detecting my external monitors after a Windows 11 update. "
+            "How can I fix this, and which company-approved firmware or update steps are allowed?")
 MIXED = "My company VPN stopped working after a Windows 11 update. What troubleshooting steps should I follow, and am I allowed to install an alternative VPN under company policy?"
 URL = "https://www.dell.com/support/home/en-us/product-support/product/dell-wd19-dock/drivers"
 
@@ -169,8 +170,8 @@ def test_private_mixed_technical_query_never_calls_web(monkeypatch, policy_pages
     history = []
     answer = agent.support_chat(QUESTION + " My password is example.", history, None, [])
     assert "private" in answer
-    assert [name for name, _ in calls] == ["search_docs"]
-    assert any(json.loads(m["content"]).get("blocked") for m in history if m["role"] == "tool")
+    assert [name for name, _ in calls] == []
+    assert not any(m["role"] == "tool" for m in history)
 
 
 def test_flattened_retrieval_chunks_include_useful_actionable_page_two(monkeypatch, policy_pages):

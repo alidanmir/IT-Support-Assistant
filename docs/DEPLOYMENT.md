@@ -11,6 +11,8 @@ Configure these in Render, never in committed files:
 - `OPENAI_API_KEY` — required for chat and embeddings.
 - `TAVILY_API_KEY` — optional public research provider.
 - `LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT` — optional metadata-only tracing.
+- `IT_SUPPORT_ROUTING_MODE=planner` — selects the deterministic lightweight retrieval planner.
+- `IT_SUPPORT_PLANNER_PROVIDER=0` — keeps the experimental provider-based planner disabled.
 - `DEMO_SESSION_SECRET` — long random secret used to sign session tokens.
 - `DEMO_ALLOWED_ORIGINS` — comma-separated frontend origins; production should contain only the Vercel URL.
 - `DEMO_ALLOWED_ORIGIN_REGEX` — narrowly scoped Vercel preview-origin pattern; keep it restricted to this project slug.
@@ -38,10 +40,13 @@ keys or session secrets in Vercel.
 2. Add the required secret environment variables in Render and generate a
    unique `DEMO_SESSION_SECRET`.
 3. Set `DEMO_ALLOWED_ORIGINS` to the exact Vercel production URL.
-4. Verify Render health at `/`; this endpoint is intentionally public.
-5. Configure Vercel's `VITE_API_URL`, build with `npm run build`, and preserve
+4. Verify the Render environment reports `routing_mode=planner` and
+   `planner_provider_configured=false` at `/`; this endpoint exposes booleans,
+   never secret values.
+5. Verify Render health at `/`; this endpoint is intentionally public.
+6. Configure Vercel's `VITE_API_URL`, build with `npm run build`, and preserve
    the existing project/domain.
-6. Open the Vercel site; it creates an anonymous session automatically, then run the smoke test.
+7. Open the Vercel site; it creates an anonymous session automatically, then run the smoke test.
 
 ## Smoke test
 
@@ -67,9 +72,11 @@ keys or session secrets in Vercel.
 
 ## Rollback and hosting limits
 
-Rollback by selecting the previous successful commit in the Render and Vercel
-deployment histories, or by reverting the feature branch through a reviewed
-commit. Do not force-push or edit production secrets during rollback.
+Rollback the Render service and Vercel project independently to the previous
+successful deployment for the last known-good commit. If a Git rollback is
+needed, revert the release merge through a reviewed commit; do not force-push
+or edit production secrets during rollback. After rollback, verify `/`, the
+frontend, and the routing booleans before reopening traffic.
 
 The free Render tier can cold-start, sleep, and have limited memory. ChromaDB,
 SQLite, session state, rate counters, and demo tickets are local/ephemeral;

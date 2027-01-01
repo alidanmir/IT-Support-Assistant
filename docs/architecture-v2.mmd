@@ -1,0 +1,19 @@
+flowchart TD
+    A[FastAPI request] --> B[Anonymous session and deterministic limits]
+    B --> C[IntentResult and query decomposition]
+    C -->|internal requirement| D[Internal policy and knowledge retrieval]
+    C -->|public technical requirement| E[Privacy-safe transformed query]
+    E --> F[Web MCP search and bounded publisher fetch]
+    D --> G[Evidence grading]
+    F --> G
+    G --> H[Focused context package]
+    H --> I[Single OpenAI agent]
+    I -->|ticket action| J[MCP ticket server]
+    I --> K[Selective response validation]
+    K --> L[Page/URL citation reconciliation]
+    L --> M[JSON or NDJSON response]
+    B --> N[Metadata-only RequestTrace]
+    C --> N
+    G --> N
+    I --> N
+    K --> N

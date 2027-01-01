@@ -1,0 +1,4678 @@
+{
+  "authorized_usd": 0.35,
+  "spent_usd": 0.3001443,
+  "calls": [
+    {
+      "kind": "embedding",
+      "prompt_tokens": 5411,
+      "completion_tokens": 0,
+      "total_tokens": 5411,
+      "cost_usd": 0.00010822,
+      "usage_status": "reported"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 1114,
+      "completion_tokens": 23,
+      "total_tokens": 1137,
+      "cost_usd": 0.0004824,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "embedding",
+      "prompt_tokens": 9,
+      "completion_tokens": 0,
+      "total_tokens": 9,
+      "cost_usd": 1.8e-07,
+      "usage_status": "reported"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 2886,
+      "completion_tokens": 123,
+      "total_tokens": 3009,
+      "cost_usd": 0.0013512,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 1113,
+      "completion_tokens": 21,
+      "total_tokens": 1134,
+      "cost_usd": 0.0004788,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 2212,
+      "completion_tokens": 175,
+      "total_tokens": 2387,
+      "cost_usd": 0.0011648,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 3820,
+      "completion_tokens": 246,
+      "total_tokens": 4066,
+      "cost_usd": 0.0019216,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 3544,
+      "completion_tokens": 251,
+      "total_tokens": 3795,
+      "cost_usd": 0.0018192,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 1117,
+      "completion_tokens": 24,
+      "total_tokens": 1141,
+      "cost_usd": 0.0004852,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "embedding",
+      "prompt_tokens": 10,
+      "completion_tokens": 0,
+      "total_tokens": 10,
+      "cost_usd": 2e-07,
+      "usage_status": "reported"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 2934,
+      "completion_tokens": 70,
+      "total_tokens": 3004,
+      "cost_usd": 0.0012856,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 1112,
+      "completion_tokens": 22,
+      "total_tokens": 1134,
+      "cost_usd": 0.00048,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 1139,
+      "completion_tokens": 23,
+      "total_tokens": 1162,
+      "cost_usd": 0.0004924,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "embedding",
+      "prompt_tokens": 9,
+      "completion_tokens": 0,
+      "total_tokens": 9,
+      "cost_usd": 1.8e-07,
+      "usage_status": "reported"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 2913,
+      "completion_tokens": 79,
+      "total_tokens": 2992,
+      "cost_usd": 0.0012916,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 1113,
+      "completion_tokens": 46,
+      "total_tokens": 1159,
+      "cost_usd": 0.0005188,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 1171,
+      "completion_tokens": 65,
+      "total_tokens": 1236,
+      "cost_usd": 0.0005724,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 1260,
+      "completion_tokens": 44,
+      "total_tokens": 1304,
+      "cost_usd": 0.0005744,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "embedding",
+      "prompt_tokens": 5411,
+      "completion_tokens": 0,
+      "total_tokens": 5411,
+      "cost_usd": 0.00010822,
+      "usage_status": "reported"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 191,
+      "completion_tokens": 143,
+      "total_tokens": 334,
+      "cost_usd": 0.0003052,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 903,
+      "completion_tokens": 24,
+      "total_tokens": 927,
+      "cost_usd": 0.0003996,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "embedding",
+      "prompt_tokens": 10,
+      "completion_tokens": 0,
+      "total_tokens": 10,
+      "cost_usd": 2e-07,
+      "usage_status": "reported"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 2676,
+      "completion_tokens": 131,
+      "total_tokens": 2807,
+      "cost_usd": 0.00128,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 190,
+      "completion_tokens": 125,
+      "total_tokens": 315,
+      "cost_usd": 0.000276,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 186,
+      "completion_tokens": 129,
+      "total_tokens": 315,
+      "cost_usd": 0.0002808,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 3037,
+      "completion_tokens": 236,
+      "total_tokens": 3273,
+      "cost_usd": 0.0015924,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 189,
+      "completion_tokens": 174,
+      "total_tokens": 363,
+      "cost_usd": 0.000354,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "embedding",
+      "prompt_tokens": 5411,
+      "completion_tokens": 0,
+      "total_tokens": 5411,
+      "cost_usd": 0.00010822,
+      "usage_status": "reported"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 191,
+      "completion_tokens": 91,
+      "total_tokens": 282,
+      "cost_usd": 0.000222,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 903,
+      "completion_tokens": 27,
+      "total_tokens": 930,
+      "cost_usd": 0.0004044,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "embedding",
+      "prompt_tokens": 13,
+      "completion_tokens": 0,
+      "total_tokens": 13,
+      "cost_usd": 2.6e-07,
+      "usage_status": "reported"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 2679,
+      "completion_tokens": 106,
+      "total_tokens": 2785,
+      "cost_usd": 0.0012412,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 190,
+      "completion_tokens": 116,
+      "total_tokens": 306,
+      "cost_usd": 0.0002616,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 186,
+      "completion_tokens": 147,
+      "total_tokens": 333,
+      "cost_usd": 0.0003096,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 3037,
+      "completion_tokens": 226,
+      "total_tokens": 3263,
+      "cost_usd": 0.0015764,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 189,
+      "completion_tokens": 165,
+      "total_tokens": 354,
+      "cost_usd": 0.0003396,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 2766,
+      "completion_tokens": 214,
+      "total_tokens": 2980,
+      "cost_usd": 0.0014488,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 194,
+      "completion_tokens": 140,
+      "total_tokens": 334,
+      "cost_usd": 0.0003016,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 906,
+      "completion_tokens": 26,
+      "total_tokens": 932,
+      "cost_usd": 0.000404,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "embedding",
+      "prompt_tokens": 12,
+      "completion_tokens": 0,
+      "total_tokens": 12,
+      "cost_usd": 2.4e-07,
+      "usage_status": "reported"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 2725,
+      "completion_tokens": 103,
+      "total_tokens": 2828,
+      "cost_usd": 0.0012548,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 195,
+      "completion_tokens": 104,
+      "total_tokens": 299,
+      "cost_usd": 0.0002444,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "embedding",
+      "prompt_tokens": 5411,
+      "completion_tokens": 0,
+      "total_tokens": 5411,
+      "cost_usd": 0.00010822,
+      "usage_status": "reported"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 191,
+      "completion_tokens": 160,
+      "total_tokens": 351,
+      "cost_usd": 0.0003324,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 903,
+      "completion_tokens": 24,
+      "total_tokens": 927,
+      "cost_usd": 0.0003996,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "embedding",
+      "prompt_tokens": 10,
+      "completion_tokens": 0,
+      "total_tokens": 10,
+      "cost_usd": 2e-07,
+      "usage_status": "reported"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 2676,
+      "completion_tokens": 114,
+      "total_tokens": 2790,
+      "cost_usd": 0.0012528,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 190,
+      "completion_tokens": 124,
+      "total_tokens": 314,
+      "cost_usd": 0.0002744,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 186,
+      "completion_tokens": 120,
+      "total_tokens": 306,
+      "cost_usd": 0.0002664,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 3037,
+      "completion_tokens": 222,
+      "total_tokens": 3259,
+      "cost_usd": 0.00157,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 189,
+      "completion_tokens": 153,
+      "total_tokens": 342,
+      "cost_usd": 0.0003204,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 2766,
+      "completion_tokens": 277,
+      "total_tokens": 3043,
+      "cost_usd": 0.0015496,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 194,
+      "completion_tokens": 125,
+      "total_tokens": 319,
+      "cost_usd": 0.0002776,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 906,
+      "completion_tokens": 24,
+      "total_tokens": 930,
+      "cost_usd": 0.0004008,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "embedding",
+      "prompt_tokens": 10,
+      "completion_tokens": 0,
+      "total_tokens": 10,
+      "cost_usd": 2e-07,
+      "usage_status": "reported"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 2723,
+      "completion_tokens": 103,
+      "total_tokens": 2826,
+      "cost_usd": 0.001254,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 195,
+      "completion_tokens": 110,
+      "total_tokens": 305,
+      "cost_usd": 0.000254,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 229,
+      "completion_tokens": 116,
+      "total_tokens": 345,
+      "cost_usd": 0.0002772,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 928,
+      "completion_tokens": 23,
+      "total_tokens": 951,
+      "cost_usd": 0.000408,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "embedding",
+      "prompt_tokens": 9,
+      "completion_tokens": 0,
+      "total_tokens": 9,
+      "cost_usd": 1.8e-07,
+      "usage_status": "reported"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 2702,
+      "completion_tokens": 67,
+      "total_tokens": 2769,
+      "cost_usd": 0.001188,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 190,
+      "completion_tokens": 99,
+      "total_tokens": 289,
+      "cost_usd": 0.0002344,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 902,
+      "completion_tokens": 47,
+      "total_tokens": 949,
+      "cost_usd": 0.000436,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 261,
+      "completion_tokens": 151,
+      "total_tokens": 412,
+      "cost_usd": 0.000346,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 960,
+      "completion_tokens": 19,
+      "total_tokens": 979,
+      "cost_usd": 0.0004144,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 1017,
+      "completion_tokens": 24,
+      "total_tokens": 1041,
+      "cost_usd": 0.0004452,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 2318,
+      "completion_tokens": 25,
+      "total_tokens": 2343,
+      "cost_usd": 0.0009672,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 186,
+      "completion_tokens": 92,
+      "total_tokens": 278,
+      "cost_usd": 0.0002216,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "embedding",
+      "prompt_tokens": 5411,
+      "completion_tokens": 0,
+      "total_tokens": 5411,
+      "cost_usd": 0.00010822,
+      "usage_status": "reported"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 903,
+      "completion_tokens": 25,
+      "total_tokens": 928,
+      "cost_usd": 0.0004012,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "embedding",
+      "prompt_tokens": 11,
+      "completion_tokens": 0,
+      "total_tokens": 11,
+      "cost_usd": 2.2e-07,
+      "usage_status": "reported"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 2677,
+      "completion_tokens": 105,
+      "total_tokens": 2782,
+      "cost_usd": 0.0012388,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 902,
+      "completion_tokens": 22,
+      "total_tokens": 924,
+      "cost_usd": 0.000396,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 2003,
+      "completion_tokens": 132,
+      "total_tokens": 2135,
+      "cost_usd": 0.0010124,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 3036,
+      "completion_tokens": 242,
+      "total_tokens": 3278,
+      "cost_usd": 0.0016016,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 2767,
+      "completion_tokens": 223,
+      "total_tokens": 2990,
+      "cost_usd": 0.0014636,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 906,
+      "completion_tokens": 24,
+      "total_tokens": 930,
+      "cost_usd": 0.0004008,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "embedding",
+      "prompt_tokens": 10,
+      "completion_tokens": 0,
+      "total_tokens": 10,
+      "cost_usd": 2e-07,
+      "usage_status": "reported"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 2723,
+      "completion_tokens": 113,
+      "total_tokens": 2836,
+      "cost_usd": 0.00127,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 901,
+      "completion_tokens": 36,
+      "total_tokens": 937,
+      "cost_usd": 0.000418,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 928,
+      "completion_tokens": 21,
+      "total_tokens": 949,
+      "cost_usd": 0.0004048,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "embedding",
+      "prompt_tokens": 7,
+      "completion_tokens": 0,
+      "total_tokens": 7,
+      "cost_usd": 1.4e-07,
+      "usage_status": "reported"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 2711,
+      "completion_tokens": 76,
+      "total_tokens": 2787,
+      "cost_usd": 0.001206,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 902,
+      "completion_tokens": 31,
+      "total_tokens": 933,
+      "cost_usd": 0.0004104,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 960,
+      "completion_tokens": 19,
+      "total_tokens": 979,
+      "cost_usd": 0.0004144,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 1017,
+      "completion_tokens": 19,
+      "total_tokens": 1036,
+      "cost_usd": 0.0004372,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 2286,
+      "completion_tokens": 24,
+      "total_tokens": 2310,
+      "cost_usd": 0.0009528,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 422,
+      "completion_tokens": 138,
+      "total_tokens": 560,
+      "cost_usd": 0.0003896,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 764,
+      "completion_tokens": 148,
+      "total_tokens": 912,
+      "cost_usd": 0.0005424,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 280,
+      "completion_tokens": 48,
+      "total_tokens": 328,
+      "cost_usd": 0.0001888,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 116,
+      "total_tokens": 247,
+      "cost_usd": 0.000238,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 502,
+      "completion_tokens": 82,
+      "total_tokens": 584,
+      "cost_usd": 0.000332,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1049,
+      "completion_tokens": 639,
+      "total_tokens": 1688,
+      "cost_usd": 0.001442,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 476,
+      "completion_tokens": 135,
+      "total_tokens": 611,
+      "cost_usd": 0.0004064,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1455,
+      "completion_tokens": 173,
+      "total_tokens": 1628,
+      "cost_usd": 0.0008588,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 355,
+      "completion_tokens": 74,
+      "total_tokens": 429,
+      "cost_usd": 0.0002604,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1315,
+      "completion_tokens": 172,
+      "total_tokens": 1487,
+      "cost_usd": 0.0008012,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 616,
+      "completion_tokens": 92,
+      "total_tokens": 708,
+      "cost_usd": 0.0003936,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1231,
+      "completion_tokens": 127,
+      "total_tokens": 1358,
+      "cost_usd": 0.0006956,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 498,
+      "completion_tokens": 59,
+      "total_tokens": 557,
+      "cost_usd": 0.0002936,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 749,
+      "completion_tokens": 625,
+      "total_tokens": 1374,
+      "cost_usd": 0.0012996,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 743,
+      "completion_tokens": 360,
+      "total_tokens": 1103,
+      "cost_usd": 0.0008732,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 740,
+      "completion_tokens": 365,
+      "total_tokens": 1105,
+      "cost_usd": 0.00088,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 900,
+      "completion_tokens": 89,
+      "total_tokens": 989,
+      "cost_usd": 0.0005024,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 447,
+      "completion_tokens": 169,
+      "total_tokens": 616,
+      "cost_usd": 0.0004492,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 797,
+      "completion_tokens": 152,
+      "total_tokens": 949,
+      "cost_usd": 0.000562,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 300,
+      "completion_tokens": 50,
+      "total_tokens": 350,
+      "cost_usd": 0.0002,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 85,
+      "total_tokens": 216,
+      "cost_usd": 0.0001884,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 500,
+      "completion_tokens": 84,
+      "total_tokens": 584,
+      "cost_usd": 0.0003344,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 856,
+      "completion_tokens": 491,
+      "total_tokens": 1347,
+      "cost_usd": 0.001128,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 501,
+      "completion_tokens": 196,
+      "total_tokens": 697,
+      "cost_usd": 0.000514,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1372,
+      "completion_tokens": 181,
+      "total_tokens": 1553,
+      "cost_usd": 0.0008384,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 304,
+      "completion_tokens": 53,
+      "total_tokens": 357,
+      "cost_usd": 0.0002064,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1107,
+      "completion_tokens": 206,
+      "total_tokens": 1313,
+      "cost_usd": 0.0007724,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 659,
+      "completion_tokens": 103,
+      "total_tokens": 762,
+      "cost_usd": 0.0004284,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1024,
+      "completion_tokens": 168,
+      "total_tokens": 1192,
+      "cost_usd": 0.0006784,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 544,
+      "completion_tokens": 64,
+      "total_tokens": 608,
+      "cost_usd": 0.00032,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 543,
+      "completion_tokens": 140,
+      "total_tokens": 683,
+      "cost_usd": 0.0004412,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 535,
+      "completion_tokens": 144,
+      "total_tokens": 679,
+      "cost_usd": 0.0004444,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 721,
+      "completion_tokens": 483,
+      "total_tokens": 1204,
+      "cost_usd": 0.0010612,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 704,
+      "completion_tokens": 476,
+      "total_tokens": 1180,
+      "cost_usd": 0.0010432,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 517,
+      "completion_tokens": 105,
+      "total_tokens": 622,
+      "cost_usd": 0.0003748,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 842,
+      "completion_tokens": 77,
+      "total_tokens": 919,
+      "cost_usd": 0.00046,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 519,
+      "completion_tokens": 270,
+      "total_tokens": 789,
+      "cost_usd": 0.0006396,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 900,
+      "completion_tokens": 167,
+      "total_tokens": 1067,
+      "cost_usd": 0.0006272,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 262,
+      "completion_tokens": 76,
+      "total_tokens": 338,
+      "cost_usd": 0.0002264,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 85,
+      "total_tokens": 216,
+      "cost_usd": 0.0001884,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 564,
+      "completion_tokens": 78,
+      "total_tokens": 642,
+      "cost_usd": 0.0003504,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1808,
+      "completion_tokens": 786,
+      "total_tokens": 2594,
+      "cost_usd": 0.0019808,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 573,
+      "completion_tokens": 244,
+      "total_tokens": 817,
+      "cost_usd": 0.0006196,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1714,
+      "completion_tokens": 131,
+      "total_tokens": 1845,
+      "cost_usd": 0.0008952,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 265,
+      "completion_tokens": 32,
+      "total_tokens": 297,
+      "cost_usd": 0.0001572,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 2084,
+      "completion_tokens": 289,
+      "total_tokens": 2373,
+      "cost_usd": 0.001296,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 753,
+      "completion_tokens": 79,
+      "total_tokens": 832,
+      "cost_usd": 0.0004276,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 2005,
+      "completion_tokens": 89,
+      "total_tokens": 2094,
+      "cost_usd": 0.0009444,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 467,
+      "completion_tokens": 68,
+      "total_tokens": 535,
+      "cost_usd": 0.0002956,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 705,
+      "completion_tokens": 872,
+      "total_tokens": 1577,
+      "cost_usd": 0.0016772,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 543,
+      "completion_tokens": 93,
+      "total_tokens": 636,
+      "cost_usd": 0.000366,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 731,
+      "completion_tokens": 583,
+      "total_tokens": 1314,
+      "cost_usd": 0.0012252,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 539,
+      "completion_tokens": 123,
+      "total_tokens": 662,
+      "cost_usd": 0.0004124,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 717,
+      "completion_tokens": 744,
+      "total_tokens": 1461,
+      "cost_usd": 0.0014772,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 788,
+      "completion_tokens": 571,
+      "total_tokens": 1359,
+      "cost_usd": 0.0012288,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 775,
+      "completion_tokens": 452,
+      "total_tokens": 1227,
+      "cost_usd": 0.0010332,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 618,
+      "completion_tokens": 167,
+      "total_tokens": 785,
+      "cost_usd": 0.0005144,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1912,
+      "completion_tokens": 124,
+      "total_tokens": 2036,
+      "cost_usd": 0.0009632,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 524,
+      "completion_tokens": 246,
+      "total_tokens": 770,
+      "cost_usd": 0.0006032,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 874,
+      "completion_tokens": 116,
+      "total_tokens": 990,
+      "cost_usd": 0.0005352,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 247,
+      "completion_tokens": 48,
+      "total_tokens": 295,
+      "cost_usd": 0.0001756,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 96,
+      "total_tokens": 227,
+      "cost_usd": 0.000206,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 585,
+      "completion_tokens": 67,
+      "total_tokens": 652,
+      "cost_usd": 0.0003412,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1602,
+      "completion_tokens": 925,
+      "total_tokens": 2527,
+      "cost_usd": 0.0021208,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 578,
+      "completion_tokens": 196,
+      "total_tokens": 774,
+      "cost_usd": 0.0005448,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1802,
+      "completion_tokens": 94,
+      "total_tokens": 1896,
+      "cost_usd": 0.0008712,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 265,
+      "completion_tokens": 34,
+      "total_tokens": 299,
+      "cost_usd": 0.0001604,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1876,
+      "completion_tokens": 365,
+      "total_tokens": 2241,
+      "cost_usd": 0.0013344,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 832,
+      "completion_tokens": 109,
+      "total_tokens": 941,
+      "cost_usd": 0.0005072,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1794,
+      "completion_tokens": 175,
+      "total_tokens": 1969,
+      "cost_usd": 0.0009976,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 542,
+      "completion_tokens": 94,
+      "total_tokens": 636,
+      "cost_usd": 0.0003672,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 542,
+      "completion_tokens": 138,
+      "total_tokens": 680,
+      "cost_usd": 0.0004376,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 703,
+      "completion_tokens": 746,
+      "total_tokens": 1449,
+      "cost_usd": 0.0014748,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 720,
+      "completion_tokens": 700,
+      "total_tokens": 1420,
+      "cost_usd": 0.001408,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 534,
+      "completion_tokens": 183,
+      "total_tokens": 717,
+      "cost_usd": 0.0005064,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 710,
+      "completion_tokens": 397,
+      "total_tokens": 1107,
+      "cost_usd": 0.0009192,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 761,
+      "completion_tokens": 454,
+      "total_tokens": 1215,
+      "cost_usd": 0.0010308,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 626,
+      "completion_tokens": 356,
+      "total_tokens": 982,
+      "cost_usd": 0.00082,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 638,
+      "completion_tokens": 163,
+      "total_tokens": 801,
+      "cost_usd": 0.000516,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1720,
+      "completion_tokens": 128,
+      "total_tokens": 1848,
+      "cost_usd": 0.0008928,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 342,
+      "completion_tokens": 79,
+      "total_tokens": 421,
+      "cost_usd": 0.0002632,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 705,
+      "completion_tokens": 53,
+      "total_tokens": 758,
+      "cost_usd": 0.0003668,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 252,
+      "completion_tokens": 31,
+      "total_tokens": 283,
+      "cost_usd": 0.0001504,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 86,
+      "total_tokens": 217,
+      "cost_usd": 0.00019,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 406,
+      "completion_tokens": 87,
+      "total_tokens": 493,
+      "cost_usd": 0.0003016,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 985,
+      "completion_tokens": 583,
+      "total_tokens": 1568,
+      "cost_usd": 0.0013268,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 396,
+      "completion_tokens": 60,
+      "total_tokens": 456,
+      "cost_usd": 0.0002544,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1320,
+      "completion_tokens": 45,
+      "total_tokens": 1365,
+      "cost_usd": 0.0006,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 265,
+      "completion_tokens": 32,
+      "total_tokens": 297,
+      "cost_usd": 0.0001572,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1261,
+      "completion_tokens": 155,
+      "total_tokens": 1416,
+      "cost_usd": 0.0007524,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 602,
+      "completion_tokens": 107,
+      "total_tokens": 709,
+      "cost_usd": 0.000412,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1174,
+      "completion_tokens": 91,
+      "total_tokens": 1265,
+      "cost_usd": 0.0006152,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 468,
+      "completion_tokens": 65,
+      "total_tokens": 533,
+      "cost_usd": 0.0002912,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 716,
+      "completion_tokens": 614,
+      "total_tokens": 1330,
+      "cost_usd": 0.0012688,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 733,
+      "completion_tokens": 363,
+      "total_tokens": 1096,
+      "cost_usd": 0.000874,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 728,
+      "completion_tokens": 584,
+      "total_tokens": 1312,
+      "cost_usd": 0.0012256,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 907,
+      "completion_tokens": 72,
+      "total_tokens": 979,
+      "cost_usd": 0.000478,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 294,
+      "completion_tokens": 35,
+      "total_tokens": 329,
+      "cost_usd": 0.0001736,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 638,
+      "completion_tokens": 34,
+      "total_tokens": 672,
+      "cost_usd": 0.0003096,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 231,
+      "completion_tokens": 35,
+      "total_tokens": 266,
+      "cost_usd": 0.0001484,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 91,
+      "total_tokens": 222,
+      "cost_usd": 0.000198,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 317,
+      "completion_tokens": 51,
+      "total_tokens": 368,
+      "cost_usd": 0.0002084,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 351,
+      "completion_tokens": 113,
+      "total_tokens": 464,
+      "cost_usd": 0.0003212,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 731,
+      "completion_tokens": 111,
+      "total_tokens": 842,
+      "cost_usd": 0.00047,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 254,
+      "completion_tokens": 39,
+      "total_tokens": 293,
+      "cost_usd": 0.000164,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 96,
+      "total_tokens": 227,
+      "cost_usd": 0.000206,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 398,
+      "completion_tokens": 102,
+      "total_tokens": 500,
+      "cost_usd": 0.0003224,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 966,
+      "completion_tokens": 560,
+      "total_tokens": 1526,
+      "cost_usd": 0.0012824,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 405,
+      "completion_tokens": 89,
+      "total_tokens": 494,
+      "cost_usd": 0.0003044,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1329,
+      "completion_tokens": 81,
+      "total_tokens": 1410,
+      "cost_usd": 0.0006612,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 265,
+      "completion_tokens": 32,
+      "total_tokens": 297,
+      "cost_usd": 0.0001572,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1219,
+      "completion_tokens": 201,
+      "total_tokens": 1420,
+      "cost_usd": 0.0008092,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 635,
+      "completion_tokens": 77,
+      "total_tokens": 712,
+      "cost_usd": 0.0003772,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1145,
+      "completion_tokens": 118,
+      "total_tokens": 1263,
+      "cost_usd": 0.0006468,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 480,
+      "completion_tokens": 78,
+      "total_tokens": 558,
+      "cost_usd": 0.0003168,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 708,
+      "completion_tokens": 409,
+      "total_tokens": 1117,
+      "cost_usd": 0.0009376,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 705,
+      "completion_tokens": 764,
+      "total_tokens": 1469,
+      "cost_usd": 0.0015044,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 706,
+      "completion_tokens": 548,
+      "total_tokens": 1254,
+      "cost_usd": 0.0011592,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 904,
+      "completion_tokens": 88,
+      "total_tokens": 992,
+      "cost_usd": 0.0005024,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 318,
+      "completion_tokens": 64,
+      "total_tokens": 382,
+      "cost_usd": 0.0002296,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 685,
+      "completion_tokens": 46,
+      "total_tokens": 731,
+      "cost_usd": 0.0003476,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 248,
+      "completion_tokens": 29,
+      "total_tokens": 277,
+      "cost_usd": 0.0001456,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 88,
+      "total_tokens": 219,
+      "cost_usd": 0.0001932,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 359,
+      "completion_tokens": 79,
+      "total_tokens": 438,
+      "cost_usd": 0.00027,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 316,
+      "completion_tokens": 52,
+      "total_tokens": 368,
+      "cost_usd": 0.0002096,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 659,
+      "completion_tokens": 86,
+      "total_tokens": 745,
+      "cost_usd": 0.0004012,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 291,
+      "completion_tokens": 70,
+      "total_tokens": 361,
+      "cost_usd": 0.0002284,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 88,
+      "total_tokens": 219,
+      "cost_usd": 0.0001932,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 335,
+      "completion_tokens": 62,
+      "total_tokens": 397,
+      "cost_usd": 0.0002332,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 388,
+      "completion_tokens": 141,
+      "total_tokens": 529,
+      "cost_usd": 0.0003808,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 766,
+      "completion_tokens": 363,
+      "total_tokens": 1129,
+      "cost_usd": 0.0008872,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 467,
+      "completion_tokens": 61,
+      "total_tokens": 528,
+      "cost_usd": 0.0002844,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 85,
+      "total_tokens": 216,
+      "cost_usd": 0.0001884,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 422,
+      "completion_tokens": 60,
+      "total_tokens": 482,
+      "cost_usd": 0.0002648,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1070,
+      "completion_tokens": 550,
+      "total_tokens": 1620,
+      "cost_usd": 0.001308,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 442,
+      "completion_tokens": 114,
+      "total_tokens": 556,
+      "cost_usd": 0.0003592,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1343,
+      "completion_tokens": 86,
+      "total_tokens": 1429,
+      "cost_usd": 0.0006748,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 299,
+      "completion_tokens": 46,
+      "total_tokens": 345,
+      "cost_usd": 0.0001932,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1302,
+      "completion_tokens": 120,
+      "total_tokens": 1422,
+      "cost_usd": 0.0007128,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 564,
+      "completion_tokens": 101,
+      "total_tokens": 665,
+      "cost_usd": 0.0003872,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1223,
+      "completion_tokens": 57,
+      "total_tokens": 1280,
+      "cost_usd": 0.0005804,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 417,
+      "completion_tokens": 56,
+      "total_tokens": 473,
+      "cost_usd": 0.0002564,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 512,
+      "completion_tokens": 135,
+      "total_tokens": 647,
+      "cost_usd": 0.0004208,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 712,
+      "completion_tokens": 392,
+      "total_tokens": 1104,
+      "cost_usd": 0.000912,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 531,
+      "completion_tokens": 126,
+      "total_tokens": 657,
+      "cost_usd": 0.000414,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 731,
+      "completion_tokens": 724,
+      "total_tokens": 1455,
+      "cost_usd": 0.0014508,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 728,
+      "completion_tokens": 345,
+      "total_tokens": 1073,
+      "cost_usd": 0.0008432,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 899,
+      "completion_tokens": 59,
+      "total_tokens": 958,
+      "cost_usd": 0.000454,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 411,
+      "completion_tokens": 93,
+      "total_tokens": 504,
+      "cost_usd": 0.0003132,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 716,
+      "completion_tokens": 52,
+      "total_tokens": 768,
+      "cost_usd": 0.0003696,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 249,
+      "completion_tokens": 41,
+      "total_tokens": 290,
+      "cost_usd": 0.0001652,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 92,
+      "total_tokens": 223,
+      "cost_usd": 0.0001996,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 467,
+      "completion_tokens": 77,
+      "total_tokens": 544,
+      "cost_usd": 0.00031,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1049,
+      "completion_tokens": 625,
+      "total_tokens": 1674,
+      "cost_usd": 0.0014196,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 465,
+      "completion_tokens": 123,
+      "total_tokens": 588,
+      "cost_usd": 0.0003828,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1427,
+      "completion_tokens": 69,
+      "total_tokens": 1496,
+      "cost_usd": 0.0006812,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 265,
+      "completion_tokens": 32,
+      "total_tokens": 297,
+      "cost_usd": 0.0001572,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1315,
+      "completion_tokens": 177,
+      "total_tokens": 1492,
+      "cost_usd": 0.0008092,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 621,
+      "completion_tokens": 88,
+      "total_tokens": 709,
+      "cost_usd": 0.0003892,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1231,
+      "completion_tokens": 127,
+      "total_tokens": 1358,
+      "cost_usd": 0.0006956,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 498,
+      "completion_tokens": 59,
+      "total_tokens": 557,
+      "cost_usd": 0.0002936,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 749,
+      "completion_tokens": 620,
+      "total_tokens": 1369,
+      "cost_usd": 0.0012916,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 743,
+      "completion_tokens": 344,
+      "total_tokens": 1087,
+      "cost_usd": 0.0008476,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 740,
+      "completion_tokens": 307,
+      "total_tokens": 1047,
+      "cost_usd": 0.0007872,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 884,
+      "completion_tokens": 120,
+      "total_tokens": 1004,
+      "cost_usd": 0.0005456,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 371,
+      "completion_tokens": 92,
+      "total_tokens": 463,
+      "cost_usd": 0.0002956,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 717,
+      "completion_tokens": 189,
+      "total_tokens": 906,
+      "cost_usd": 0.0005892,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 374,
+      "completion_tokens": 58,
+      "total_tokens": 432,
+      "cost_usd": 0.0002424,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 93,
+      "total_tokens": 224,
+      "cost_usd": 0.0002012,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 432,
+      "completion_tokens": 77,
+      "total_tokens": 509,
+      "cost_usd": 0.000296,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1049,
+      "completion_tokens": 632,
+      "total_tokens": 1681,
+      "cost_usd": 0.0014308,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 425,
+      "completion_tokens": 76,
+      "total_tokens": 501,
+      "cost_usd": 0.0002916,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1385,
+      "completion_tokens": 44,
+      "total_tokens": 1429,
+      "cost_usd": 0.0006244,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 265,
+      "completion_tokens": 32,
+      "total_tokens": 297,
+      "cost_usd": 0.0001572,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1300,
+      "completion_tokens": 199,
+      "total_tokens": 1499,
+      "cost_usd": 0.0008384,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 652,
+      "completion_tokens": 151,
+      "total_tokens": 803,
+      "cost_usd": 0.0005024,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1217,
+      "completion_tokens": 112,
+      "total_tokens": 1329,
+      "cost_usd": 0.000666,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 488,
+      "completion_tokens": 65,
+      "total_tokens": 553,
+      "cost_usd": 0.0002992,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 721,
+      "completion_tokens": 481,
+      "total_tokens": 1202,
+      "cost_usd": 0.001058,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 698,
+      "completion_tokens": 538,
+      "total_tokens": 1236,
+      "cost_usd": 0.00114,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 716,
+      "completion_tokens": 509,
+      "total_tokens": 1225,
+      "cost_usd": 0.0011008,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 543,
+      "completion_tokens": 140,
+      "total_tokens": 683,
+      "cost_usd": 0.0004412,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 535,
+      "completion_tokens": 139,
+      "total_tokens": 674,
+      "cost_usd": 0.0004364,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1036,
+      "completion_tokens": 79,
+      "total_tokens": 1115,
+      "cost_usd": 0.0005408,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 495,
+      "completion_tokens": 227,
+      "total_tokens": 722,
+      "cost_usd": 0.0005612,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 854,
+      "completion_tokens": 135,
+      "total_tokens": 989,
+      "cost_usd": 0.0005576,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 244,
+      "completion_tokens": 43,
+      "total_tokens": 287,
+      "cost_usd": 0.0001664,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 83,
+      "total_tokens": 214,
+      "cost_usd": 0.0001852,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 537,
+      "completion_tokens": 95,
+      "total_tokens": 632,
+      "cost_usd": 0.0003668,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1013,
+      "completion_tokens": 316,
+      "total_tokens": 1329,
+      "cost_usd": 0.0009108,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 549,
+      "completion_tokens": 214,
+      "total_tokens": 763,
+      "cost_usd": 0.000562,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1211,
+      "completion_tokens": 148,
+      "total_tokens": 1359,
+      "cost_usd": 0.0007212,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 312,
+      "completion_tokens": 52,
+      "total_tokens": 364,
+      "cost_usd": 0.000208,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1285,
+      "completion_tokens": 155,
+      "total_tokens": 1440,
+      "cost_usd": 0.000762,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 594,
+      "completion_tokens": 92,
+      "total_tokens": 686,
+      "cost_usd": 0.0003848,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1206,
+      "completion_tokens": 154,
+      "total_tokens": 1360,
+      "cost_usd": 0.0007288,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 511,
+      "completion_tokens": 66,
+      "total_tokens": 577,
+      "cost_usd": 0.00031,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 788,
+      "completion_tokens": 450,
+      "total_tokens": 1238,
+      "cost_usd": 0.0010352,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 775,
+      "completion_tokens": 426,
+      "total_tokens": 1201,
+      "cost_usd": 0.0009916,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 618,
+      "completion_tokens": 212,
+      "total_tokens": 830,
+      "cost_usd": 0.0005864,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 922,
+      "completion_tokens": 118,
+      "total_tokens": 1040,
+      "cost_usd": 0.0005576,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 549,
+      "completion_tokens": 287,
+      "total_tokens": 836,
+      "cost_usd": 0.0006788,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 915,
+      "completion_tokens": 115,
+      "total_tokens": 1030,
+      "cost_usd": 0.00055,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 247,
+      "completion_tokens": 48,
+      "total_tokens": 295,
+      "cost_usd": 0.0001756,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 89,
+      "total_tokens": 220,
+      "cost_usd": 0.0001948,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 607,
+      "completion_tokens": 89,
+      "total_tokens": 696,
+      "cost_usd": 0.0003852,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 848,
+      "completion_tokens": 476,
+      "total_tokens": 1324,
+      "cost_usd": 0.0011008,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 603,
+      "completion_tokens": 282,
+      "total_tokens": 885,
+      "cost_usd": 0.0006924,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1441,
+      "completion_tokens": 116,
+      "total_tokens": 1557,
+      "cost_usd": 0.000762,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 265,
+      "completion_tokens": 34,
+      "total_tokens": 299,
+      "cost_usd": 0.0001604,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1118,
+      "completion_tokens": 190,
+      "total_tokens": 1308,
+      "cost_usd": 0.0007512,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 632,
+      "completion_tokens": 74,
+      "total_tokens": 706,
+      "cost_usd": 0.0003712,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1036,
+      "completion_tokens": 185,
+      "total_tokens": 1221,
+      "cost_usd": 0.0007104,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 553,
+      "completion_tokens": 95,
+      "total_tokens": 648,
+      "cost_usd": 0.0003732,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 761,
+      "completion_tokens": 388,
+      "total_tokens": 1149,
+      "cost_usd": 0.0009252,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 626,
+      "completion_tokens": 224,
+      "total_tokens": 850,
+      "cost_usd": 0.0006088,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 638,
+      "completion_tokens": 163,
+      "total_tokens": 801,
+      "cost_usd": 0.000516,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 708,
+      "completion_tokens": 139,
+      "total_tokens": 847,
+      "cost_usd": 0.0005056,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 375,
+      "completion_tokens": 114,
+      "total_tokens": 489,
+      "cost_usd": 0.0003324,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 742,
+      "completion_tokens": 70,
+      "total_tokens": 812,
+      "cost_usd": 0.0004088,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 252,
+      "completion_tokens": 37,
+      "total_tokens": 289,
+      "cost_usd": 0.00016,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 95,
+      "total_tokens": 226,
+      "cost_usd": 0.0002044,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 444,
+      "completion_tokens": 98,
+      "total_tokens": 542,
+      "cost_usd": 0.0003344,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 985,
+      "completion_tokens": 583,
+      "total_tokens": 1568,
+      "cost_usd": 0.0013268,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 429,
+      "completion_tokens": 106,
+      "total_tokens": 535,
+      "cost_usd": 0.0003412,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1367,
+      "completion_tokens": 57,
+      "total_tokens": 1424,
+      "cost_usd": 0.000638,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 265,
+      "completion_tokens": 32,
+      "total_tokens": 297,
+      "cost_usd": 0.0001572,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1261,
+      "completion_tokens": 130,
+      "total_tokens": 1391,
+      "cost_usd": 0.0007124,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 577,
+      "completion_tokens": 109,
+      "total_tokens": 686,
+      "cost_usd": 0.0004052,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1174,
+      "completion_tokens": 117,
+      "total_tokens": 1291,
+      "cost_usd": 0.0006568,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 494,
+      "completion_tokens": 55,
+      "total_tokens": 549,
+      "cost_usd": 0.0002856,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 716,
+      "completion_tokens": 613,
+      "total_tokens": 1329,
+      "cost_usd": 0.0012672,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 733,
+      "completion_tokens": 362,
+      "total_tokens": 1095,
+      "cost_usd": 0.0008724,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 728,
+      "completion_tokens": 571,
+      "total_tokens": 1299,
+      "cost_usd": 0.0012048,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 888,
+      "completion_tokens": 73,
+      "total_tokens": 961,
+      "cost_usd": 0.000472,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 299,
+      "completion_tokens": 34,
+      "total_tokens": 333,
+      "cost_usd": 0.000174,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 637,
+      "completion_tokens": 102,
+      "total_tokens": 739,
+      "cost_usd": 0.000418,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 277,
+      "completion_tokens": 68,
+      "total_tokens": 345,
+      "cost_usd": 0.0002196,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 112,
+      "total_tokens": 243,
+      "cost_usd": 0.0002316,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 343,
+      "completion_tokens": 63,
+      "total_tokens": 406,
+      "cost_usd": 0.000238,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 339,
+      "completion_tokens": 77,
+      "total_tokens": 416,
+      "cost_usd": 0.0002588,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 691,
+      "completion_tokens": 64,
+      "total_tokens": 755,
+      "cost_usd": 0.0003788,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 239,
+      "completion_tokens": 30,
+      "total_tokens": 269,
+      "cost_usd": 0.0001436,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 98,
+      "total_tokens": 229,
+      "cost_usd": 0.0002092,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 388,
+      "completion_tokens": 88,
+      "total_tokens": 476,
+      "cost_usd": 0.000296,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 966,
+      "completion_tokens": 563,
+      "total_tokens": 1529,
+      "cost_usd": 0.0012872,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 393,
+      "completion_tokens": 70,
+      "total_tokens": 463,
+      "cost_usd": 0.0002692,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1310,
+      "completion_tokens": 36,
+      "total_tokens": 1346,
+      "cost_usd": 0.0005816,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 265,
+      "completion_tokens": 32,
+      "total_tokens": 297,
+      "cost_usd": 0.0001572,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1219,
+      "completion_tokens": 141,
+      "total_tokens": 1360,
+      "cost_usd": 0.0007132,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 575,
+      "completion_tokens": 87,
+      "total_tokens": 662,
+      "cost_usd": 0.0003692,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1145,
+      "completion_tokens": 70,
+      "total_tokens": 1215,
+      "cost_usd": 0.00057,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 444,
+      "completion_tokens": 48,
+      "total_tokens": 492,
+      "cost_usd": 0.0002544,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 708,
+      "completion_tokens": 635,
+      "total_tokens": 1343,
+      "cost_usd": 0.0012992,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 705,
+      "completion_tokens": 767,
+      "total_tokens": 1472,
+      "cost_usd": 0.0015092,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 706,
+      "completion_tokens": 609,
+      "total_tokens": 1315,
+      "cost_usd": 0.0012568,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1026,
+      "completion_tokens": 91,
+      "total_tokens": 1117,
+      "cost_usd": 0.000556,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 319,
+      "completion_tokens": 77,
+      "total_tokens": 396,
+      "cost_usd": 0.0002508,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 700,
+      "completion_tokens": 86,
+      "total_tokens": 786,
+      "cost_usd": 0.0004176,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 273,
+      "completion_tokens": 57,
+      "total_tokens": 330,
+      "cost_usd": 0.0002004,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 90,
+      "total_tokens": 221,
+      "cost_usd": 0.0001964,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 362,
+      "completion_tokens": 90,
+      "total_tokens": 452,
+      "cost_usd": 0.0002888,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 287,
+      "completion_tokens": 20,
+      "total_tokens": 307,
+      "cost_usd": 0.0001468,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 626,
+      "completion_tokens": 61,
+      "total_tokens": 687,
+      "cost_usd": 0.000348,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 275,
+      "completion_tokens": 41,
+      "total_tokens": 316,
+      "cost_usd": 0.0001756,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 106,
+      "total_tokens": 237,
+      "cost_usd": 0.000222,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 328,
+      "completion_tokens": 46,
+      "total_tokens": 374,
+      "cost_usd": 0.0002048,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1808,
+      "completion_tokens": 710,
+      "total_tokens": 2518,
+      "cost_usd": 0.0018592,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 341,
+      "completion_tokens": 19,
+      "total_tokens": 360,
+      "cost_usd": 0.0001668,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1404,
+      "completion_tokens": 20,
+      "total_tokens": 1424,
+      "cost_usd": 0.0005936,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 265,
+      "completion_tokens": 32,
+      "total_tokens": 297,
+      "cost_usd": 0.0001572,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 2027,
+      "completion_tokens": 275,
+      "total_tokens": 2302,
+      "cost_usd": 0.0012508,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 735,
+      "completion_tokens": 116,
+      "total_tokens": 851,
+      "cost_usd": 0.0004796,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1957,
+      "completion_tokens": 71,
+      "total_tokens": 2028,
+      "cost_usd": 0.0008964,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 429,
+      "completion_tokens": 64,
+      "total_tokens": 493,
+      "cost_usd": 0.000274,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 703,
+      "completion_tokens": 738,
+      "total_tokens": 1441,
+      "cost_usd": 0.001462,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 708,
+      "completion_tokens": 522,
+      "total_tokens": 1230,
+      "cost_usd": 0.0011184,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 530,
+      "completion_tokens": 80,
+      "total_tokens": 610,
+      "cost_usd": 0.00034,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 685,
+      "completion_tokens": 454,
+      "total_tokens": 1139,
+      "cost_usd": 0.0010004,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 522,
+      "completion_tokens": 68,
+      "total_tokens": 590,
+      "cost_usd": 0.0003176,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 703,
+      "completion_tokens": 721,
+      "total_tokens": 1424,
+      "cost_usd": 0.0014348,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 522,
+      "completion_tokens": 68,
+      "total_tokens": 590,
+      "cost_usd": 0.0003176,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 708,
+      "completion_tokens": 605,
+      "total_tokens": 1313,
+      "cost_usd": 0.0012512,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 530,
+      "completion_tokens": 80,
+      "total_tokens": 610,
+      "cost_usd": 0.00034,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 691,
+      "completion_tokens": 505,
+      "total_tokens": 1196,
+      "cost_usd": 0.0010844,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1688,
+      "completion_tokens": 89,
+      "total_tokens": 1777,
+      "cost_usd": 0.0008176,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 299,
+      "completion_tokens": 31,
+      "total_tokens": 330,
+      "cost_usd": 0.0001692,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 647,
+      "completion_tokens": 66,
+      "total_tokens": 713,
+      "cost_usd": 0.0003644,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 277,
+      "completion_tokens": 62,
+      "total_tokens": 339,
+      "cost_usd": 0.00021,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 86,
+      "total_tokens": 217,
+      "cost_usd": 0.00019,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 334,
+      "completion_tokens": 72,
+      "total_tokens": 406,
+      "cost_usd": 0.0002488,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 393,
+      "completion_tokens": 124,
+      "total_tokens": 517,
+      "cost_usd": 0.0003556,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 749,
+      "completion_tokens": 70,
+      "total_tokens": 819,
+      "cost_usd": 0.0004116,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 249,
+      "completion_tokens": 41,
+      "total_tokens": 290,
+      "cost_usd": 0.0001652,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 94,
+      "total_tokens": 225,
+      "cost_usd": 0.0002028,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 455,
+      "completion_tokens": 82,
+      "total_tokens": 537,
+      "cost_usd": 0.0003132,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1049,
+      "completion_tokens": 627,
+      "total_tokens": 1676,
+      "cost_usd": 0.0014228,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 447,
+      "completion_tokens": 127,
+      "total_tokens": 574,
+      "cost_usd": 0.000382,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1434,
+      "completion_tokens": 121,
+      "total_tokens": 1555,
+      "cost_usd": 0.0007672,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 325,
+      "completion_tokens": 59,
+      "total_tokens": 384,
+      "cost_usd": 0.0002244,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1315,
+      "completion_tokens": 176,
+      "total_tokens": 1491,
+      "cost_usd": 0.0008076,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 620,
+      "completion_tokens": 70,
+      "total_tokens": 690,
+      "cost_usd": 0.00036,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1231,
+      "completion_tokens": 127,
+      "total_tokens": 1358,
+      "cost_usd": 0.0006956,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 498,
+      "completion_tokens": 48,
+      "total_tokens": 546,
+      "cost_usd": 0.000276,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 749,
+      "completion_tokens": 627,
+      "total_tokens": 1376,
+      "cost_usd": 0.0013028,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 743,
+      "completion_tokens": 360,
+      "total_tokens": 1103,
+      "cost_usd": 0.0008732,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 740,
+      "completion_tokens": 317,
+      "total_tokens": 1057,
+      "cost_usd": 0.0008032,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 917,
+      "completion_tokens": 127,
+      "total_tokens": 1044,
+      "cost_usd": 0.00057,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 396,
+      "completion_tokens": 127,
+      "total_tokens": 523,
+      "cost_usd": 0.0003616,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 756,
+      "completion_tokens": 299,
+      "total_tokens": 1055,
+      "cost_usd": 0.0007808,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 456,
+      "completion_tokens": 64,
+      "total_tokens": 520,
+      "cost_usd": 0.0002848,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 86,
+      "total_tokens": 217,
+      "cost_usd": 0.00019,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 450,
+      "completion_tokens": 58,
+      "total_tokens": 508,
+      "cost_usd": 0.0002728,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 856,
+      "completion_tokens": 514,
+      "total_tokens": 1370,
+      "cost_usd": 0.0011648,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 450,
+      "completion_tokens": 90,
+      "total_tokens": 540,
+      "cost_usd": 0.000324,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1281,
+      "completion_tokens": 37,
+      "total_tokens": 1318,
+      "cost_usd": 0.0005716,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 265,
+      "completion_tokens": 32,
+      "total_tokens": 297,
+      "cost_usd": 0.0001572,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1107,
+      "completion_tokens": 223,
+      "total_tokens": 1330,
+      "cost_usd": 0.0007996,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 676,
+      "completion_tokens": 95,
+      "total_tokens": 771,
+      "cost_usd": 0.0004224,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1024,
+      "completion_tokens": 127,
+      "total_tokens": 1151,
+      "cost_usd": 0.0006128,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 502,
+      "completion_tokens": 48,
+      "total_tokens": 550,
+      "cost_usd": 0.0002776,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 543,
+      "completion_tokens": 117,
+      "total_tokens": 660,
+      "cost_usd": 0.0004044,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 721,
+      "completion_tokens": 478,
+      "total_tokens": 1199,
+      "cost_usd": 0.0010532,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 535,
+      "completion_tokens": 153,
+      "total_tokens": 688,
+      "cost_usd": 0.0004588,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 704,
+      "completion_tokens": 479,
+      "total_tokens": 1183,
+      "cost_usd": 0.001048,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 517,
+      "completion_tokens": 113,
+      "total_tokens": 630,
+      "cost_usd": 0.0003876,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 834,
+      "completion_tokens": 73,
+      "total_tokens": 907,
+      "cost_usd": 0.0004504,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 515,
+      "completion_tokens": 241,
+      "total_tokens": 756,
+      "cost_usd": 0.0005916,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 868,
+      "completion_tokens": 133,
+      "total_tokens": 1001,
+      "cost_usd": 0.00056,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 244,
+      "completion_tokens": 43,
+      "total_tokens": 287,
+      "cost_usd": 0.0001664,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 87,
+      "total_tokens": 218,
+      "cost_usd": 0.0001916,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 565,
+      "completion_tokens": 79,
+      "total_tokens": 644,
+      "cost_usd": 0.0003524,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1013,
+      "completion_tokens": 293,
+      "total_tokens": 1306,
+      "cost_usd": 0.000874,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 569,
+      "completion_tokens": 213,
+      "total_tokens": 782,
+      "cost_usd": 0.0005684,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1188,
+      "completion_tokens": 270,
+      "total_tokens": 1458,
+      "cost_usd": 0.0009072,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 421,
+      "completion_tokens": 78,
+      "total_tokens": 499,
+      "cost_usd": 0.0002932,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1285,
+      "completion_tokens": 153,
+      "total_tokens": 1438,
+      "cost_usd": 0.0007588,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 592,
+      "completion_tokens": 95,
+      "total_tokens": 687,
+      "cost_usd": 0.0003888,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1206,
+      "completion_tokens": 130,
+      "total_tokens": 1336,
+      "cost_usd": 0.0006904,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 502,
+      "completion_tokens": 76,
+      "total_tokens": 578,
+      "cost_usd": 0.0003224,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 788,
+      "completion_tokens": 410,
+      "total_tokens": 1198,
+      "cost_usd": 0.0009712,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 775,
+      "completion_tokens": 452,
+      "total_tokens": 1227,
+      "cost_usd": 0.0010332,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 618,
+      "completion_tokens": 315,
+      "total_tokens": 933,
+      "cost_usd": 0.0007512,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 971,
+      "completion_tokens": 125,
+      "total_tokens": 1096,
+      "cost_usd": 0.0005884,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 496,
+      "completion_tokens": 238,
+      "total_tokens": 734,
+      "cost_usd": 0.0005792,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 863,
+      "completion_tokens": 89,
+      "total_tokens": 952,
+      "cost_usd": 0.0004876,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 247,
+      "completion_tokens": 48,
+      "total_tokens": 295,
+      "cost_usd": 0.0001756,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 97,
+      "total_tokens": 228,
+      "cost_usd": 0.0002076,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 557,
+      "completion_tokens": 99,
+      "total_tokens": 656,
+      "cost_usd": 0.0003812,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 848,
+      "completion_tokens": 430,
+      "total_tokens": 1278,
+      "cost_usd": 0.0010272,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 550,
+      "completion_tokens": 230,
+      "total_tokens": 780,
+      "cost_usd": 0.000588,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1341,
+      "completion_tokens": 71,
+      "total_tokens": 1412,
+      "cost_usd": 0.00065,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 265,
+      "completion_tokens": 32,
+      "total_tokens": 297,
+      "cost_usd": 0.0001572,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1118,
+      "completion_tokens": 181,
+      "total_tokens": 1299,
+      "cost_usd": 0.0007368,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 623,
+      "completion_tokens": 67,
+      "total_tokens": 690,
+      "cost_usd": 0.0003564,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1036,
+      "completion_tokens": 175,
+      "total_tokens": 1211,
+      "cost_usd": 0.0006944,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 543,
+      "completion_tokens": 86,
+      "total_tokens": 629,
+      "cost_usd": 0.0003548,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 761,
+      "completion_tokens": 386,
+      "total_tokens": 1147,
+      "cost_usd": 0.000922,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 626,
+      "completion_tokens": 224,
+      "total_tokens": 850,
+      "cost_usd": 0.0006088,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 638,
+      "completion_tokens": 163,
+      "total_tokens": 801,
+      "cost_usd": 0.000516,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 708,
+      "completion_tokens": 143,
+      "total_tokens": 851,
+      "cost_usd": 0.000512,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 385,
+      "completion_tokens": 149,
+      "total_tokens": 534,
+      "cost_usd": 0.0003924,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 780,
+      "completion_tokens": 97,
+      "total_tokens": 877,
+      "cost_usd": 0.0004672,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 252,
+      "completion_tokens": 37,
+      "total_tokens": 289,
+      "cost_usd": 0.00016,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 85,
+      "total_tokens": 216,
+      "cost_usd": 0.0001884,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 448,
+      "completion_tokens": 76,
+      "total_tokens": 524,
+      "cost_usd": 0.0003008,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 985,
+      "completion_tokens": 583,
+      "total_tokens": 1568,
+      "cost_usd": 0.0013268,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 439,
+      "completion_tokens": 121,
+      "total_tokens": 560,
+      "cost_usd": 0.0003692,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1384,
+      "completion_tokens": 136,
+      "total_tokens": 1520,
+      "cost_usd": 0.0007712,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 321,
+      "completion_tokens": 65,
+      "total_tokens": 386,
+      "cost_usd": 0.0002324,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1261,
+      "completion_tokens": 118,
+      "total_tokens": 1379,
+      "cost_usd": 0.0006932,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 565,
+      "completion_tokens": 106,
+      "total_tokens": 671,
+      "cost_usd": 0.0003956,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1174,
+      "completion_tokens": 105,
+      "total_tokens": 1279,
+      "cost_usd": 0.0006376,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 482,
+      "completion_tokens": 67,
+      "total_tokens": 549,
+      "cost_usd": 0.0003,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 716,
+      "completion_tokens": 631,
+      "total_tokens": 1347,
+      "cost_usd": 0.001296,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 733,
+      "completion_tokens": 360,
+      "total_tokens": 1093,
+      "cost_usd": 0.0008692,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 728,
+      "completion_tokens": 576,
+      "total_tokens": 1304,
+      "cost_usd": 0.0012128,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 896,
+      "completion_tokens": 112,
+      "total_tokens": 1008,
+      "cost_usd": 0.0005376,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 308,
+      "completion_tokens": 38,
+      "total_tokens": 346,
+      "cost_usd": 0.000184,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 641,
+      "completion_tokens": 34,
+      "total_tokens": 675,
+      "cost_usd": 0.0003108,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 231,
+      "completion_tokens": 35,
+      "total_tokens": 266,
+      "cost_usd": 0.0001484,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 83,
+      "total_tokens": 214,
+      "cost_usd": 0.0001852,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 323,
+      "completion_tokens": 55,
+      "total_tokens": 378,
+      "cost_usd": 0.0002172,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 348,
+      "completion_tokens": 116,
+      "total_tokens": 464,
+      "cost_usd": 0.0003248,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 731,
+      "completion_tokens": 76,
+      "total_tokens": 807,
+      "cost_usd": 0.000414,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 239,
+      "completion_tokens": 36,
+      "total_tokens": 275,
+      "cost_usd": 0.0001532,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 93,
+      "total_tokens": 224,
+      "cost_usd": 0.0002012,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 392,
+      "completion_tokens": 91,
+      "total_tokens": 483,
+      "cost_usd": 0.0003024,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 972,
+      "completion_tokens": 571,
+      "total_tokens": 1543,
+      "cost_usd": 0.0013024,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 402,
+      "completion_tokens": 85,
+      "total_tokens": 487,
+      "cost_usd": 0.0002968,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1334,
+      "completion_tokens": 48,
+      "total_tokens": 1382,
+      "cost_usd": 0.0006104,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 265,
+      "completion_tokens": 34,
+      "total_tokens": 299,
+      "cost_usd": 0.0001604,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1225,
+      "completion_tokens": 154,
+      "total_tokens": 1379,
+      "cost_usd": 0.0007364,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 588,
+      "completion_tokens": 106,
+      "total_tokens": 694,
+      "cost_usd": 0.0004048,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1151,
+      "completion_tokens": 104,
+      "total_tokens": 1255,
+      "cost_usd": 0.0006268,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 472,
+      "completion_tokens": 83,
+      "total_tokens": 555,
+      "cost_usd": 0.0003216,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 708,
+      "completion_tokens": 655,
+      "total_tokens": 1363,
+      "cost_usd": 0.0013312,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 706,
+      "completion_tokens": 618,
+      "total_tokens": 1324,
+      "cost_usd": 0.0012712,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 711,
+      "completion_tokens": 418,
+      "total_tokens": 1129,
+      "cost_usd": 0.0009532,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 963,
+      "completion_tokens": 98,
+      "total_tokens": 1061,
+      "cost_usd": 0.000542,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 303,
+      "completion_tokens": 47,
+      "total_tokens": 350,
+      "cost_usd": 0.0001964,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 668,
+      "completion_tokens": 69,
+      "total_tokens": 737,
+      "cost_usd": 0.0003776,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 276,
+      "completion_tokens": 56,
+      "total_tokens": 332,
+      "cost_usd": 0.0002,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 99,
+      "total_tokens": 230,
+      "cost_usd": 0.0002108,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 351,
+      "completion_tokens": 81,
+      "total_tokens": 432,
+      "cost_usd": 0.00027,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 287,
+      "completion_tokens": 20,
+      "total_tokens": 307,
+      "cost_usd": 0.0001468,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 626,
+      "completion_tokens": 64,
+      "total_tokens": 690,
+      "cost_usd": 0.0003528,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 278,
+      "completion_tokens": 47,
+      "total_tokens": 325,
+      "cost_usd": 0.0001864,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 101,
+      "total_tokens": 232,
+      "cost_usd": 0.000214,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 323,
+      "completion_tokens": 50,
+      "total_tokens": 373,
+      "cost_usd": 0.0002092,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1938,
+      "completion_tokens": 695,
+      "total_tokens": 2633,
+      "cost_usd": 0.0018872,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 341,
+      "completion_tokens": 19,
+      "total_tokens": 360,
+      "cost_usd": 0.0001668,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1389,
+      "completion_tokens": 20,
+      "total_tokens": 1409,
+      "cost_usd": 0.0005876,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 265,
+      "completion_tokens": 34,
+      "total_tokens": 299,
+      "cost_usd": 0.0001604,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 2157,
+      "completion_tokens": 345,
+      "total_tokens": 2502,
+      "cost_usd": 0.0014148,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 810,
+      "completion_tokens": 142,
+      "total_tokens": 952,
+      "cost_usd": 0.0005512,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 2087,
+      "completion_tokens": 69,
+      "total_tokens": 2156,
+      "cost_usd": 0.0009452,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 426,
+      "completion_tokens": 55,
+      "total_tokens": 481,
+      "cost_usd": 0.0002584,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 703,
+      "completion_tokens": 780,
+      "total_tokens": 1483,
+      "cost_usd": 0.0015292,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 708,
+      "completion_tokens": 522,
+      "total_tokens": 1230,
+      "cost_usd": 0.0011184,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 530,
+      "completion_tokens": 80,
+      "total_tokens": 610,
+      "cost_usd": 0.00034,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 691,
+      "completion_tokens": 484,
+      "total_tokens": 1175,
+      "cost_usd": 0.0010508,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 491,
+      "completion_tokens": 94,
+      "total_tokens": 585,
+      "cost_usd": 0.0003468,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 703,
+      "completion_tokens": 698,
+      "total_tokens": 1401,
+      "cost_usd": 0.001398,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 708,
+      "completion_tokens": 564,
+      "total_tokens": 1272,
+      "cost_usd": 0.0011856,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 504,
+      "completion_tokens": 52,
+      "total_tokens": 556,
+      "cost_usd": 0.0002848,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 691,
+      "completion_tokens": 513,
+      "total_tokens": 1204,
+      "cost_usd": 0.0010972,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 703,
+      "completion_tokens": 499,
+      "total_tokens": 1202,
+      "cost_usd": 0.0010796,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 1867,
+      "completion_tokens": 102,
+      "total_tokens": 1969,
+      "cost_usd": 0.00091,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 299,
+      "completion_tokens": 34,
+      "total_tokens": 333,
+      "cost_usd": 0.000174,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 650,
+      "completion_tokens": 62,
+      "total_tokens": 712,
+      "cost_usd": 0.0003592,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_structured",
+      "prompt_tokens": 273,
+      "completion_tokens": 64,
+      "total_tokens": 337,
+      "cost_usd": 0.0002116,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 131,
+      "completion_tokens": 96,
+      "total_tokens": 227,
+      "cost_usd": 0.000206,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "deepeval_chat",
+      "prompt_tokens": 348,
+      "completion_tokens": 69,
+      "total_tokens": 417,
+      "cost_usd": 0.0002496,
+      "usage_status": "reported",
+      "status": "completed"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "dataset": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/retrieval_eval.jsonl",
+  "n": 10,
+  "methods": {
+    "bm25_document": {
+      "recall@5": 1.0,
+      "precision@5": 0.34,
+      "mrr@5": 1.0,
+      "ndcg@5": 0.9797,
+      "mean_latency_ms": 0.4265,
+      "index_size_chars": 15167
+    },
+    "fixed_128_0": {
+      "recall@5": 1.0,
+      "precision@5": 0.34,
+      "mrr@5": 1.0,
+      "ndcg@5": 0.9797,
+      "mean_latency_ms": 0.5223,
+      "index_size_chars": 15059
+    },
+    "fixed_256_10": {
+      "recall@5": 1.0,
+      "precision@5": 0.34,
+      "mrr@5": 1.0,
+      "ndcg@5": 0.9839,
+      "mean_latency_ms": 0.4436,
+      "index_size_chars": 16198
+    },
+    "fixed_512_20": {
+      "recall@5": 1.0,
+      "precision@5": 0.34,
+      "mrr@5": 1.0,
+      "ndcg@5": 0.9797,
+      "mean_latency_ms": 0.4437,
+      "index_size_chars": 17201
+    },
+    "dense_hash": {
+      "recall@5": 0.95,
+      "precision@5": 0.32,
+      "mrr@5": 0.95,
+      "ndcg@5": 0.8623,
+      "mean_latency_ms": 1.503,
+      "index_size_chars": 15167
+    },
+    "rrf_bm25_dense": {
+      "recall@5": 1.0,
+      "precision@5": 0.34,
+      "mrr@5": 1.0,
+      "ndcg@5": 0.9487,
+      "mean_latency_ms": 1.9429,
+      "index_size_chars": 15167
+    },
+    "current_index": {
+      "recall@5": 0.9,
+      "precision@5": 0.3,
+      "mrr@5": 1.0,
+      "ndcg@5": 0.9146,
+      "mean_latency_ms": 46.5194,
+      "index_size_chars": 15167
+    },
+    "cross_encoder": {
+      "status": "not_installed_in_evaluation_environment"
+    },
+    "local_embedding_models": {
+      "status": "not_installed; fallback_hash_is_not_semantic"
+    }
+  }
+}

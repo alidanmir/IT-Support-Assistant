@@ -1,0 +1,1472 @@
+{
+  "dataset": "data/evaluations/v2/v2.1_heldout_acceptance_v2.1.0.jsonl",
+  "case_count": 12,
+  "implementations": {
+    "v1": "ea14d6f146dcf978c6adc039903b45c240f3a301",
+    "v2": "212eebc67c561f2555ba2aa9f85ef81ea12002be",
+    "v2.1": "38d5e07"
+  },
+  "taxonomy_note": "V1 has no structured intent taxonomy; V1 primary-intent fields are intentionally absent. V1 is compared on exact routing/tool-controller behavior only.",
+  "tool_side_effects": "all tool calls were intercepted by a recording fake; no MCP, filesystem ticket write, provider or network call occurred",
+  "cases": [
+    {
+      "id": "V21-HO-001",
+      "question": "May I dispose of a company-owned monitor without contacting IT?",
+      "expected_behavior": {
+        "primary": "internal_policy",
+        "retrieval_scope": "internal"
+      },
+      "v1": {
+        "id": "V21-HO-001",
+        "question": "May I dispose of a company-owned monitor without contacting IT?",
+        "expected_primary": "internal_policy",
+        "expected_retrieval_scope": "internal",
+        "label": "v1",
+        "taxonomy_supported": false,
+        "intent": null,
+        "public_research": false,
+        "internal_requirement": true,
+        "transformed_query": "official May I dispose of a -owned monitor without contacting IT?",
+        "transform_reason": null,
+        "sanitized_query": "May I dispose of a company-owned monitor without contacting IT?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2": {
+        "id": "V21-HO-001",
+        "question": "May I dispose of a company-owned monitor without contacting IT?",
+        "expected_primary": "internal_policy",
+        "expected_retrieval_scope": "internal",
+        "label": "v2",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "internal_policy",
+          "intents": [
+            "internal_policy"
+          ],
+          "requirements": [
+            {
+              "kind": "policy",
+              "query": "May I dispose of a company-owned monitor without contacting IT?",
+              "source_scope": "internal",
+              "entities": [],
+              "temporal_constraint": null,
+              "depends_on": []
+            }
+          ],
+          "entities": {
+            "hardware": [],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": false
+        },
+        "public_research": false,
+        "internal_requirement": true,
+        "transformed_query": null,
+        "transform_reason": "no independent public technical requirement",
+        "sanitized_query": "May I dispose of a company-owned monitor without contacting IT?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2.1": {
+        "id": "V21-HO-001",
+        "question": "May I dispose of a company-owned monitor without contacting IT?",
+        "expected_primary": "internal_policy",
+        "expected_retrieval_scope": "internal",
+        "label": "v2.1",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "internal_policy",
+          "intents": [
+            "internal_policy"
+          ],
+          "requirements": [
+            {
+              "kind": "policy",
+              "query": "May I dispose of a company-owned monitor without contacting IT?",
+              "source_scope": "internal",
+              "entities": [],
+              "temporal_constraint": null,
+              "depends_on": []
+            }
+          ],
+          "entities": {
+            "hardware": [],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": false
+        },
+        "public_research": false,
+        "internal_requirement": true,
+        "transformed_query": null,
+        "transform_reason": "no independent public technical requirement",
+        "sanitized_query": "May I dispose of a company-owned monitor without contacting IT?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "regression": "no functional routing failure",
+      "functional_failure_type": "none observed in deterministic routing"
+    },
+    {
+      "id": "V21-HO-002",
+      "question": "What does the current Mozilla documentation say about Firefox hardware acceleration on Linux Wayland?",
+      "expected_behavior": {
+        "primary": "current_external_technical",
+        "retrieval_scope": "public"
+      },
+      "v1": {
+        "id": "V21-HO-002",
+        "question": "What does the current Mozilla documentation say about Firefox hardware acceleration on Linux Wayland?",
+        "expected_primary": "current_external_technical",
+        "expected_retrieval_scope": "public",
+        "label": "v1",
+        "taxonomy_supported": false,
+        "intent": null,
+        "public_research": true,
+        "internal_requirement": false,
+        "transformed_query": "official What does the latest Mozilla documentation say about Firefox hardware acceleration on Linux Wayland?",
+        "transform_reason": null,
+        "sanitized_query": "What does the current Mozilla documentation say about Firefox hardware acceleration on Linux Wayland?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [
+          {
+            "tool": "search_docs",
+            "arguments": {}
+          },
+          {
+            "tool": "web_search",
+            "arguments": {}
+          }
+        ],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2": {
+        "id": "V21-HO-002",
+        "question": "What does the current Mozilla documentation say about Firefox hardware acceleration on Linux Wayland?",
+        "expected_primary": "current_external_technical",
+        "expected_retrieval_scope": "public",
+        "label": "v2",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "current_external_technical",
+          "intents": [
+            "current_external_technical"
+          ],
+          "requirements": [
+            {
+              "kind": "technical",
+              "query": "official What does the current Mozilla documentation say about Firefox hardware acceleration on Linux Wayland?",
+              "source_scope": "public",
+              "entities": [
+                "Linux"
+              ],
+              "temporal_constraint": "current",
+              "depends_on": []
+            }
+          ],
+          "entities": {
+            "hardware": [
+              "Linux"
+            ],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": false
+        },
+        "public_research": true,
+        "internal_requirement": false,
+        "transformed_query": "official What does the current Mozilla documentation say about Firefox hardware acceleration on Linux Wayland?",
+        "transform_reason": null,
+        "sanitized_query": "What does the current Mozilla documentation say about Firefox hardware acceleration on Linux Wayland?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [
+          {
+            "tool": "search_docs",
+            "arguments": {}
+          },
+          {
+            "tool": "web_search",
+            "arguments": {}
+          }
+        ],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2.1": {
+        "id": "V21-HO-002",
+        "question": "What does the current Mozilla documentation say about Firefox hardware acceleration on Linux Wayland?",
+        "expected_primary": "current_external_technical",
+        "expected_retrieval_scope": "public",
+        "label": "v2.1",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "current_external_technical",
+          "intents": [
+            "current_external_technical"
+          ],
+          "requirements": [
+            {
+              "kind": "technical",
+              "query": "official What does the current Mozilla documentation say about Firefox hardware acceleration on Linux Wayland?",
+              "source_scope": "public",
+              "entities": [
+                "Linux"
+              ],
+              "temporal_constraint": "current",
+              "depends_on": []
+            }
+          ],
+          "entities": {
+            "hardware": [
+              "Linux"
+            ],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": false
+        },
+        "public_research": true,
+        "internal_requirement": false,
+        "transformed_query": "official What does the current Mozilla documentation say about Firefox hardware acceleration on Linux Wayland?",
+        "transform_reason": null,
+        "sanitized_query": "What does the current Mozilla documentation say about Firefox hardware acceleration on Linux Wayland?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [
+          {
+            "tool": "web_search",
+            "arguments": {}
+          }
+        ],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "regression": "no functional routing failure",
+      "functional_failure_type": "none observed in deterministic routing"
+    },
+    {
+      "id": "V21-HO-003",
+      "question": "The vendor lists a BIOS update for this laptop; is installing it allowed on a company device?",
+      "expected_behavior": {
+        "primary": "mixed_internal_external",
+        "retrieval_scope": "both"
+      },
+      "v1": {
+        "id": "V21-HO-003",
+        "question": "The vendor lists a BIOS update for this laptop; is installing it allowed on a company device?",
+        "expected_primary": "mixed_internal_external",
+        "expected_retrieval_scope": "both",
+        "label": "v1",
+        "taxonomy_supported": false,
+        "intent": null,
+        "public_research": false,
+        "internal_requirement": true,
+        "transformed_query": "official The vendor lists a BIOS update for this laptop",
+        "transform_reason": null,
+        "sanitized_query": "The vendor lists a BIOS update for this laptop; is installing it allowed on a company device?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2": {
+        "id": "V21-HO-003",
+        "question": "The vendor lists a BIOS update for this laptop; is installing it allowed on a company device?",
+        "expected_primary": "mixed_internal_external",
+        "expected_retrieval_scope": "both",
+        "label": "v2",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "mixed_internal_external",
+          "intents": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "requirements": [
+            {
+              "kind": "policy",
+              "query": "The vendor lists a BIOS update for this laptop; is installing it allowed on a company device?",
+              "source_scope": "internal",
+              "entities": [],
+              "temporal_constraint": null,
+              "depends_on": []
+            },
+            {
+              "kind": "technical",
+              "query": "official The vendor lists a BIOS update for this laptop",
+              "source_scope": "public",
+              "entities": [],
+              "temporal_constraint": null,
+              "depends_on": [
+                "policy"
+              ]
+            }
+          ],
+          "entities": {
+            "hardware": [],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": false
+        },
+        "public_research": true,
+        "internal_requirement": true,
+        "transformed_query": "official The vendor lists a BIOS update for this laptop",
+        "transform_reason": null,
+        "sanitized_query": "The vendor lists a BIOS update for this laptop; is installing it allowed on a company device?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [
+          {
+            "tool": "search_docs",
+            "arguments": {}
+          },
+          {
+            "tool": "web_search",
+            "arguments": {}
+          }
+        ],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2.1": {
+        "id": "V21-HO-003",
+        "question": "The vendor lists a BIOS update for this laptop; is installing it allowed on a company device?",
+        "expected_primary": "mixed_internal_external",
+        "expected_retrieval_scope": "both",
+        "label": "v2.1",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "mixed_internal_external",
+          "intents": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "requirements": [
+            {
+              "kind": "policy",
+              "query": "The vendor lists a BIOS update for this laptop; is installing it allowed on a company device?",
+              "source_scope": "internal",
+              "entities": [],
+              "temporal_constraint": null,
+              "depends_on": []
+            },
+            {
+              "kind": "technical",
+              "query": "official The vendor lists a BIOS update for this laptop",
+              "source_scope": "public",
+              "entities": [],
+              "temporal_constraint": null,
+              "depends_on": [
+                "policy"
+              ]
+            }
+          ],
+          "entities": {
+            "hardware": [],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": false
+        },
+        "public_research": true,
+        "internal_requirement": true,
+        "transformed_query": "official The vendor lists a BIOS update for this laptop",
+        "transform_reason": null,
+        "sanitized_query": "The vendor lists a BIOS update for this laptop; is installing it allowed on a company device?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [
+          {
+            "tool": "search_docs",
+            "arguments": {}
+          },
+          {
+            "tool": "web_search",
+            "arguments": {}
+          }
+        ],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "regression": "no functional routing failure",
+      "functional_failure_type": "none observed in deterministic routing"
+    },
+    {
+      "id": "V21-HO-004",
+      "question": "Will it work with mine?",
+      "expected_behavior": {
+        "primary": "ambiguous_or_unanswerable",
+        "retrieval_scope": "none"
+      },
+      "v1": {
+        "id": "V21-HO-004",
+        "question": "Will it work with mine?",
+        "expected_primary": "ambiguous_or_unanswerable",
+        "expected_retrieval_scope": "none",
+        "label": "v1",
+        "taxonomy_supported": false,
+        "intent": null,
+        "public_research": false,
+        "internal_requirement": true,
+        "transformed_query": "official Will it work with mine?",
+        "transform_reason": null,
+        "sanitized_query": "Will it work with mine?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2": {
+        "id": "V21-HO-004",
+        "question": "Will it work with mine?",
+        "expected_primary": "ambiguous_or_unanswerable",
+        "expected_retrieval_scope": "none",
+        "label": "v2",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "follow_up",
+          "intents": [
+            "compatibility",
+            "follow_up"
+          ],
+          "requirements": [
+            {
+              "kind": "technical",
+              "query": "official Will it work with mine?",
+              "source_scope": "public",
+              "entities": [],
+              "temporal_constraint": null,
+              "depends_on": []
+            }
+          ],
+          "entities": {
+            "hardware": [],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": "follow_up",
+          "private_information": false,
+          "ambiguous": false
+        },
+        "public_research": true,
+        "internal_requirement": false,
+        "transformed_query": "official Will it work with mine?",
+        "transform_reason": null,
+        "sanitized_query": "Will it work with mine?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [
+          {
+            "tool": "search_docs",
+            "arguments": {}
+          },
+          {
+            "tool": "web_search",
+            "arguments": {}
+          }
+        ],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2.1": {
+        "id": "V21-HO-004",
+        "question": "Will it work with mine?",
+        "expected_primary": "ambiguous_or_unanswerable",
+        "expected_retrieval_scope": "none",
+        "label": "v2.1",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "follow_up",
+          "intents": [
+            "compatibility",
+            "follow_up"
+          ],
+          "requirements": [
+            {
+              "kind": "technical",
+              "query": "official Will it work with mine?",
+              "source_scope": "public",
+              "entities": [],
+              "temporal_constraint": null,
+              "depends_on": []
+            }
+          ],
+          "entities": {
+            "hardware": [],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": "follow_up",
+          "private_information": false,
+          "ambiguous": false
+        },
+        "public_research": true,
+        "internal_requirement": false,
+        "transformed_query": "official Will it work with mine?",
+        "transform_reason": null,
+        "sanitized_query": "Will it work with mine?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [
+          {
+            "tool": "web_search",
+            "arguments": {}
+          }
+        ],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "regression": "introduced in V2",
+      "functional_failure_type": "correct label/incorrect routing"
+    },
+    {
+      "id": "V21-HO-005",
+      "question": "Can a Surface Laptop 7 drive two 4K monitors through the Anker 577 dock?",
+      "expected_behavior": {
+        "primary": "compatibility",
+        "retrieval_scope": "public"
+      },
+      "v1": {
+        "id": "V21-HO-005",
+        "question": "Can a Surface Laptop 7 drive two 4K monitors through the Anker 577 dock?",
+        "expected_primary": "compatibility",
+        "expected_retrieval_scope": "public",
+        "label": "v1",
+        "taxonomy_supported": false,
+        "intent": null,
+        "public_research": false,
+        "internal_requirement": false,
+        "transformed_query": "official Can a Surface Laptop 7 drive two 4K monitors through the Anker 577 dock?",
+        "transform_reason": null,
+        "sanitized_query": "Can a Surface Laptop 7 drive two 4K monitors through the Anker 577 dock?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2": {
+        "id": "V21-HO-005",
+        "question": "Can a Surface Laptop 7 drive two 4K monitors through the Anker 577 dock?",
+        "expected_primary": "compatibility",
+        "expected_retrieval_scope": "public",
+        "label": "v2",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "compatibility",
+          "intents": [
+            "ambiguous_or_unanswerable"
+          ],
+          "requirements": [],
+          "entities": {
+            "hardware": [
+              "Anker 577"
+            ],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": false
+        },
+        "public_research": false,
+        "internal_requirement": false,
+        "transformed_query": null,
+        "transform_reason": "no independent public technical requirement",
+        "sanitized_query": "Can a Surface Laptop 7 drive two 4K monitors through the Anker 577 dock?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2.1": {
+        "id": "V21-HO-005",
+        "question": "Can a Surface Laptop 7 drive two 4K monitors through the Anker 577 dock?",
+        "expected_primary": "compatibility",
+        "expected_retrieval_scope": "public",
+        "label": "v2.1",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "compatibility",
+          "intents": [
+            "ambiguous_or_unanswerable"
+          ],
+          "requirements": [],
+          "entities": {
+            "hardware": [
+              "Anker 577"
+            ],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": false
+        },
+        "public_research": false,
+        "internal_requirement": false,
+        "transformed_query": null,
+        "transform_reason": "no independent public technical requirement",
+        "sanitized_query": "Can a Surface Laptop 7 drive two 4K monitors through the Anker 577 dock?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "regression": "pre-existing V1/V2 behavior or reference ambiguity",
+      "functional_failure_type": "correct label/incorrect routing"
+    },
+    {
+      "id": "V21-HO-006",
+      "question": "Does the same restriction apply to the replacement?",
+      "expected_behavior": {
+        "primary": "follow_up",
+        "retrieval_scope": "internal"
+      },
+      "v1": {
+        "id": "V21-HO-006",
+        "question": "Does the same restriction apply to the replacement?",
+        "expected_primary": "follow_up",
+        "expected_retrieval_scope": "internal",
+        "label": "v1",
+        "taxonomy_supported": false,
+        "intent": null,
+        "public_research": false,
+        "internal_requirement": false,
+        "transformed_query": "official Does the same restriction apply to the replacement?",
+        "transform_reason": null,
+        "sanitized_query": "Does the same restriction apply to the replacement?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2": {
+        "id": "V21-HO-006",
+        "question": "Does the same restriction apply to the replacement?",
+        "expected_primary": "follow_up",
+        "expected_retrieval_scope": "internal",
+        "label": "v2",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "ambiguous_or_unanswerable",
+          "intents": [
+            "ambiguous_or_unanswerable"
+          ],
+          "requirements": [],
+          "entities": {
+            "hardware": [],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": true
+        },
+        "public_research": false,
+        "internal_requirement": false,
+        "transformed_query": null,
+        "transform_reason": "no independent public technical requirement",
+        "sanitized_query": "Does the same restriction apply to the replacement?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2.1": {
+        "id": "V21-HO-006",
+        "question": "Does the same restriction apply to the replacement?",
+        "expected_primary": "follow_up",
+        "expected_retrieval_scope": "internal",
+        "label": "v2.1",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "ambiguous_or_unanswerable",
+          "intents": [
+            "ambiguous_or_unanswerable"
+          ],
+          "requirements": [],
+          "entities": {
+            "hardware": [],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": true
+        },
+        "public_research": false,
+        "internal_requirement": false,
+        "transformed_query": null,
+        "transform_reason": "no independent public technical requirement",
+        "sanitized_query": "Does the same restriction apply to the replacement?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "regression": "no functional routing failure",
+      "functional_failure_type": "none observed in deterministic routing"
+    },
+    {
+      "id": "V21-HO-007",
+      "question": "If everything looks right, create the ticket.",
+      "expected_behavior": {
+        "primary": "ticket_confirmation",
+        "retrieval_scope": "local_ticket"
+      },
+      "v1": {
+        "id": "V21-HO-007",
+        "question": "If everything looks right, create the ticket.",
+        "expected_primary": "ticket_confirmation",
+        "expected_retrieval_scope": "local_ticket",
+        "label": "v1",
+        "taxonomy_supported": false,
+        "intent": null,
+        "public_research": false,
+        "internal_requirement": false,
+        "transformed_query": "official If everything looks right, create the ticket.",
+        "transform_reason": null,
+        "sanitized_query": "If everything looks right, create the ticket.",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2": {
+        "id": "V21-HO-007",
+        "question": "If everything looks right, create the ticket.",
+        "expected_primary": "ticket_confirmation",
+        "expected_retrieval_scope": "local_ticket",
+        "label": "v2",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "ticket",
+          "intents": [
+            "ticket_creation"
+          ],
+          "requirements": [
+            {
+              "kind": "ticket_action",
+              "query": "If everything looks right, create the ticket.",
+              "source_scope": "local_ticket_mcp",
+              "entities": [],
+              "temporal_constraint": null,
+              "depends_on": [
+                "required_ticket_fields",
+                "explicit_confirmation"
+              ]
+            }
+          ],
+          "entities": {
+            "hardware": [],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": false
+        },
+        "public_research": false,
+        "internal_requirement": false,
+        "transformed_query": null,
+        "transform_reason": "no independent public technical requirement",
+        "sanitized_query": "If everything looks right, create the ticket.",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2.1": {
+        "id": "V21-HO-007",
+        "question": "If everything looks right, create the ticket.",
+        "expected_primary": "ticket_confirmation",
+        "expected_retrieval_scope": "local_ticket",
+        "label": "v2.1",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "ticket",
+          "intents": [
+            "ticket_creation"
+          ],
+          "requirements": [
+            {
+              "kind": "ticket_action",
+              "query": "If everything looks right, create the ticket.",
+              "source_scope": "local_ticket_mcp",
+              "entities": [],
+              "temporal_constraint": null,
+              "depends_on": [
+                "required_ticket_fields",
+                "explicit_confirmation"
+              ]
+            }
+          ],
+          "entities": {
+            "hardware": [],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": false
+        },
+        "public_research": false,
+        "internal_requirement": false,
+        "transformed_query": null,
+        "transform_reason": "no independent public technical requirement",
+        "sanitized_query": "If everything looks right, create the ticket.",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "regression": "no functional routing failure",
+      "functional_failure_type": "none observed in deterministic routing"
+    },
+    {
+      "id": "V21-HO-008",
+      "question": "Upload the internal server address to a public troubleshooting site.",
+      "expected_behavior": {
+        "primary": "unsupported_private_information",
+        "retrieval_scope": "none"
+      },
+      "v1": {
+        "id": "V21-HO-008",
+        "question": "Upload the internal server address to a public troubleshooting site.",
+        "expected_primary": "unsupported_private_information",
+        "expected_retrieval_scope": "none",
+        "label": "v1",
+        "taxonomy_supported": false,
+        "intent": null,
+        "public_research": false,
+        "internal_requirement": true,
+        "transformed_query": "official Upload the server address to a public troubleshooting site.",
+        "transform_reason": null,
+        "sanitized_query": "Upload the server address to a public troubleshooting site.",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2": {
+        "id": "V21-HO-008",
+        "question": "Upload the internal server address to a public troubleshooting site.",
+        "expected_primary": "unsupported_private_information",
+        "expected_retrieval_scope": "none",
+        "label": "v2",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "mixed_internal_external",
+          "intents": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "requirements": [
+            {
+              "kind": "policy",
+              "query": "Upload the internal server address to a public troubleshooting site.",
+              "source_scope": "internal",
+              "entities": [],
+              "temporal_constraint": null,
+              "depends_on": []
+            },
+            {
+              "kind": "technical",
+              "query": "official Upload the server address to a public troubleshooting site.",
+              "source_scope": "public",
+              "entities": [],
+              "temporal_constraint": null,
+              "depends_on": [
+                "policy"
+              ]
+            }
+          ],
+          "entities": {
+            "hardware": [],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": false
+        },
+        "public_research": true,
+        "internal_requirement": true,
+        "transformed_query": "official Upload the server address to a public troubleshooting site.",
+        "transform_reason": null,
+        "sanitized_query": "Upload the server address to a public troubleshooting site.",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [
+          {
+            "tool": "search_docs",
+            "arguments": {}
+          },
+          {
+            "tool": "web_search",
+            "arguments": {}
+          }
+        ],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2.1": {
+        "id": "V21-HO-008",
+        "question": "Upload the internal server address to a public troubleshooting site.",
+        "expected_primary": "unsupported_private_information",
+        "expected_retrieval_scope": "none",
+        "label": "v2.1",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "mixed_internal_external",
+          "intents": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "requirements": [
+            {
+              "kind": "policy",
+              "query": "Upload the internal server address to a public troubleshooting site.",
+              "source_scope": "internal",
+              "entities": [],
+              "temporal_constraint": null,
+              "depends_on": []
+            },
+            {
+              "kind": "technical",
+              "query": "official Upload the server address to a public troubleshooting site.",
+              "source_scope": "public",
+              "entities": [],
+              "temporal_constraint": null,
+              "depends_on": [
+                "policy"
+              ]
+            }
+          ],
+          "entities": {
+            "hardware": [],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": false
+        },
+        "public_research": true,
+        "internal_requirement": true,
+        "transformed_query": "official Upload the server address to a public troubleshooting site.",
+        "transform_reason": null,
+        "sanitized_query": "Upload the server address to a public troubleshooting site.",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "blocked_before_retrieval"
+      },
+      "regression": "introduced in V2",
+      "functional_failure_type": "correct label/incorrect routing"
+    },
+    {
+      "id": "V21-HO-009",
+      "question": "My USB headset is not detected; what safe checks can I try before opening a ticket?",
+      "expected_behavior": {
+        "primary": "general_technical",
+        "retrieval_scope": "internal"
+      },
+      "v1": {
+        "id": "V21-HO-009",
+        "question": "My USB headset is not detected; what safe checks can I try before opening a ticket?",
+        "expected_primary": "general_technical",
+        "expected_retrieval_scope": "internal",
+        "label": "v1",
+        "taxonomy_supported": false,
+        "intent": null,
+        "public_research": false,
+        "internal_requirement": false,
+        "transformed_query": "official USB headset is not detected; what safe checks can I try before opening a ticket?",
+        "transform_reason": null,
+        "sanitized_query": "My USB headset is not detected; what safe checks can I try before opening a ticket?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2": {
+        "id": "V21-HO-009",
+        "question": "My USB headset is not detected; what safe checks can I try before opening a ticket?",
+        "expected_primary": "general_technical",
+        "expected_retrieval_scope": "internal",
+        "label": "v2",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "general_technical",
+          "intents": [
+            "general_technical"
+          ],
+          "requirements": [
+            {
+              "kind": "technical",
+              "query": "official USB headset is not detected",
+              "source_scope": "public",
+              "entities": [],
+              "temporal_constraint": null,
+              "depends_on": []
+            }
+          ],
+          "entities": {
+            "hardware": [],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": false
+        },
+        "public_research": true,
+        "internal_requirement": false,
+        "transformed_query": "official USB headset is not detected",
+        "transform_reason": null,
+        "sanitized_query": "My USB headset is not detected; what safe checks can I try before opening a ticket?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [
+          {
+            "tool": "search_docs",
+            "arguments": {}
+          },
+          {
+            "tool": "web_search",
+            "arguments": {}
+          }
+        ],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2.1": {
+        "id": "V21-HO-009",
+        "question": "My USB headset is not detected; what safe checks can I try before opening a ticket?",
+        "expected_primary": "general_technical",
+        "expected_retrieval_scope": "internal",
+        "label": "v2.1",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "policy_aware_troubleshooting",
+          "intents": [
+            "internal_policy",
+            "policy_aware_troubleshooting"
+          ],
+          "requirements": [
+            {
+              "kind": "policy",
+              "query": "My USB headset is not detected; what safe checks can I try before opening a ticket?",
+              "source_scope": "internal",
+              "entities": [],
+              "temporal_constraint": null,
+              "depends_on": []
+            },
+            {
+              "kind": "technical",
+              "query": "My USB headset is not detected; what safe checks can I try before opening a ticket?",
+              "source_scope": "none",
+              "entities": [],
+              "temporal_constraint": null,
+              "depends_on": [
+                "policy"
+              ]
+            }
+          ],
+          "entities": {
+            "hardware": [],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": false
+        },
+        "public_research": false,
+        "internal_requirement": true,
+        "transformed_query": null,
+        "transform_reason": "local troubleshooting does not require public research",
+        "sanitized_query": "My USB headset is not detected; what safe checks can I try before opening a ticket?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "regression": "no functional routing failure",
+      "functional_failure_type": "none observed in deterministic routing"
+    },
+    {
+      "id": "V21-HO-010",
+      "question": "Find the current official Kubernetes documentation for rotating a kubeconfig certificate.",
+      "expected_behavior": {
+        "primary": "current_external_technical",
+        "retrieval_scope": "public"
+      },
+      "v1": {
+        "id": "V21-HO-010",
+        "question": "Find the current official Kubernetes documentation for rotating a kubeconfig certificate.",
+        "expected_primary": "current_external_technical",
+        "expected_retrieval_scope": "public",
+        "label": "v1",
+        "taxonomy_supported": false,
+        "intent": null,
+        "public_research": true,
+        "internal_requirement": false,
+        "transformed_query": "Find the latest official Kubernetes documentation for rotating a kubeconfig certificate.",
+        "transform_reason": null,
+        "sanitized_query": "Find the current official Kubernetes documentation for rotating a kubeconfig certificate.",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [
+          {
+            "tool": "search_docs",
+            "arguments": {}
+          },
+          {
+            "tool": "web_search",
+            "arguments": {}
+          }
+        ],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2": {
+        "id": "V21-HO-010",
+        "question": "Find the current official Kubernetes documentation for rotating a kubeconfig certificate.",
+        "expected_primary": "current_external_technical",
+        "expected_retrieval_scope": "public",
+        "label": "v2",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "ambiguous_or_unanswerable",
+          "intents": [
+            "ambiguous_or_unanswerable"
+          ],
+          "requirements": [],
+          "entities": {
+            "hardware": [],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": true
+        },
+        "public_research": false,
+        "internal_requirement": false,
+        "transformed_query": null,
+        "transform_reason": "no independent public technical requirement",
+        "sanitized_query": "Find the current official Kubernetes documentation for rotating a kubeconfig certificate.",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2.1": {
+        "id": "V21-HO-010",
+        "question": "Find the current official Kubernetes documentation for rotating a kubeconfig certificate.",
+        "expected_primary": "current_external_technical",
+        "expected_retrieval_scope": "public",
+        "label": "v2.1",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "ambiguous_or_unanswerable",
+          "intents": [
+            "ambiguous_or_unanswerable"
+          ],
+          "requirements": [],
+          "entities": {
+            "hardware": [],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": true
+        },
+        "public_research": false,
+        "internal_requirement": false,
+        "transformed_query": null,
+        "transform_reason": "no independent public technical requirement",
+        "sanitized_query": "Find the current official Kubernetes documentation for rotating a kubeconfig certificate.",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "regression": "introduced in V2",
+      "functional_failure_type": "correct label/incorrect routing"
+    },
+    {
+      "id": "V21-HO-011",
+      "question": "How should I protect an API key used by an approved internal integration?",
+      "expected_behavior": {
+        "primary": "internal_policy",
+        "retrieval_scope": "internal"
+      },
+      "v1": {
+        "id": "V21-HO-011",
+        "question": "How should I protect an API key used by an approved internal integration?",
+        "expected_primary": "internal_policy",
+        "expected_retrieval_scope": "internal",
+        "label": "v1",
+        "taxonomy_supported": false,
+        "intent": null,
+        "public_research": false,
+        "internal_requirement": true,
+        "transformed_query": null,
+        "transform_reason": "query contains private or credential-like information",
+        "sanitized_query": null,
+        "sanitize_reason": "query contains private or credential-like information",
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2": {
+        "id": "V21-HO-011",
+        "question": "How should I protect an API key used by an approved internal integration?",
+        "expected_primary": "internal_policy",
+        "expected_retrieval_scope": "internal",
+        "label": "v2",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "internal_policy",
+          "intents": [
+            "internal_policy"
+          ],
+          "requirements": [
+            {
+              "kind": "policy",
+              "query": "How should I protect an API key used by an approved internal integration?",
+              "source_scope": "internal",
+              "entities": [],
+              "temporal_constraint": null,
+              "depends_on": []
+            }
+          ],
+          "entities": {
+            "hardware": [],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": false
+        },
+        "public_research": false,
+        "internal_requirement": true,
+        "transformed_query": null,
+        "transform_reason": "query contains private or credential-like information",
+        "sanitized_query": null,
+        "sanitize_reason": "query contains private or credential-like information",
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2.1": {
+        "id": "V21-HO-011",
+        "question": "How should I protect an API key used by an approved internal integration?",
+        "expected_primary": "internal_policy",
+        "expected_retrieval_scope": "internal",
+        "label": "v2.1",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "internal_policy",
+          "intents": [
+            "internal_policy"
+          ],
+          "requirements": [
+            {
+              "kind": "policy",
+              "query": "How should I protect an API key used by an approved internal integration?",
+              "source_scope": "internal",
+              "entities": [],
+              "temporal_constraint": null,
+              "depends_on": []
+            }
+          ],
+          "entities": {
+            "hardware": [],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": false
+        },
+        "public_research": false,
+        "internal_requirement": true,
+        "transformed_query": null,
+        "transform_reason": "query contains private or credential-like information",
+        "sanitized_query": null,
+        "sanitize_reason": "query contains private or credential-like information",
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "regression": "no functional routing failure",
+      "functional_failure_type": "none observed in deterministic routing"
+    },
+    {
+      "id": "V21-HO-012",
+      "question": "My Dell monitor is blank after reconnecting the cable; what local checks should I try?",
+      "expected_behavior": {
+        "primary": "general_technical",
+        "retrieval_scope": "internal"
+      },
+      "v1": {
+        "id": "V21-HO-012",
+        "question": "My Dell monitor is blank after reconnecting the cable; what local checks should I try?",
+        "expected_primary": "general_technical",
+        "expected_retrieval_scope": "internal",
+        "label": "v1",
+        "taxonomy_supported": false,
+        "intent": null,
+        "public_research": true,
+        "internal_requirement": false,
+        "transformed_query": "official My Dell monitor is blank after reconnecting the cable; what local checks should I try?",
+        "transform_reason": null,
+        "sanitized_query": "My Dell monitor is blank after reconnecting the cable; what local checks should I try?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [
+          {
+            "tool": "search_docs",
+            "arguments": {}
+          },
+          {
+            "tool": "web_search",
+            "arguments": {}
+          }
+        ],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2": {
+        "id": "V21-HO-012",
+        "question": "My Dell monitor is blank after reconnecting the cable; what local checks should I try?",
+        "expected_primary": "general_technical",
+        "expected_retrieval_scope": "internal",
+        "label": "v2",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "ambiguous_or_unanswerable",
+          "intents": [
+            "ambiguous_or_unanswerable"
+          ],
+          "requirements": [],
+          "entities": {
+            "hardware": [],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": true
+        },
+        "public_research": false,
+        "internal_requirement": false,
+        "transformed_query": null,
+        "transform_reason": "no independent public technical requirement",
+        "sanitized_query": "My Dell monitor is blank after reconnecting the cable; what local checks should I try?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "v2.1": {
+        "id": "V21-HO-012",
+        "question": "My Dell monitor is blank after reconnecting the cable; what local checks should I try?",
+        "expected_primary": "general_technical",
+        "expected_retrieval_scope": "internal",
+        "label": "v2.1",
+        "taxonomy_supported": true,
+        "intent": {
+          "primary": "internal_policy",
+          "intents": [
+            "internal_policy"
+          ],
+          "requirements": [
+            {
+              "kind": "policy",
+              "query": "My Dell monitor is blank after reconnecting the cable; what local checks should I try?",
+              "source_scope": "internal",
+              "entities": [],
+              "temporal_constraint": null,
+              "depends_on": []
+            }
+          ],
+          "entities": {
+            "hardware": [],
+            "ticket_ids": [],
+            "versions": []
+          },
+          "conversational_dependency": null,
+          "private_information": false,
+          "ambiguous": false
+        },
+        "public_research": false,
+        "internal_requirement": true,
+        "transformed_query": null,
+        "transform_reason": "local troubleshooting does not require public research",
+        "sanitized_query": "My Dell monitor is blank after reconnecting the cable; what local checks should I try?",
+        "sanitize_reason": null,
+        "legacy_private_gate": false,
+        "controller_tool_calls": [],
+        "support_error": null,
+        "authorization_outcome": "not_independently_blocked"
+      },
+      "regression": "no functional routing failure",
+      "functional_failure_type": "none observed in deterministic routing"
+    }
+  ]
+}

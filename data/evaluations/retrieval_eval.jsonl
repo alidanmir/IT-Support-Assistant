@@ -1,0 +1,10 @@
+{"id":"H-R001","query":"My dock monitor is black after reseating the cable","relevant":["SYN-DOCK-001","IT-001"]}
+{"id":"H-R002","query":"The docking station has no display output","relevant":["SYN-DOCK-001","IT-001"]}
+{"id":"H-R003","query":"VPN gives an unknown error on Windows","relevant":["SYN-NET-001","IT-003"]}
+{"id":"H-R004","query":"What approval is needed for VPN access","relevant":["IT-003"]}
+{"id":"H-R005","query":"How do I reset a forgotten password","relevant":["IT-002"]}
+{"id":"H-R006","query":"Can I buy a replacement docking station","relevant":["IT-001"]}
+{"id":"H-R007","query":"What details are needed to escalate an unresolved dock issue","relevant":["SYN-TICKET-001","IT-001"]}
+{"id":"H-R008","query":"Avoid sharing passwords and verification codes during a network failure","relevant":["SYN-NET-001","IT-002"]}
+{"id":"H-R009","query":"What troubleshooting steps should I try for a USB-C dock","relevant":["SYN-DOCK-001","IT-001"]}
+{"id":"H-R010","query":"What should I record when VPN fails","relevant":["SYN-NET-001","IT-003"]}

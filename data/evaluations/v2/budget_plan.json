@@ -1,0 +1,41 @@
+{
+  "currency": "USD",
+  "maximum_authorized_budget": 5.0,
+  "provider_execution": "not_run",
+  "assumptions": {
+    "model": "gpt-4.1-mini",
+    "input_price_per_million": 0.4,
+    "output_price_per_million": 1.6,
+    "average_input_tokens_per_generation": 1500,
+    "average_output_tokens_per_generation": 500,
+    "judge_and_tavily_rates": "must be confirmed from active account rate cards before execution"
+  },
+  "call_plan": {
+    "live_v1_v2_generations": 100,
+    "multi_turn_v1_v2_generations": 160,
+    "repeatability_generations": 18,
+    "estimated_total_generations": 278,
+    "embedding_calls": "0 in offline pilot; local model availability must be checked before any live run",
+    "routing_calls": "0 paid calls for deterministic V1/V2 control-plane comparison",
+    "tavily_searches": "up to 1 per public retrieval decision; count and account allowance must be confirmed",
+    "deepeval_judge_calls": "8 metrics over selected pilot cases; do not run until separately budgeted"
+  },
+  "token_estimate": {
+    "input_tokens": 417000,
+    "output_tokens": 139000,
+    "total_tokens": 556000
+  },
+  "estimated_generation_cost_usd": 0.3892,
+  "recommended_execution": [
+    "Run a 6-case representative pilot first.",
+    "Measure actual input/output tokens, Tavily calls, latency, and judge behavior.",
+    "Recompute the remaining budget from measured pilot consumption.",
+    "Stop before the explicit US$5 ceiling; application estimates are not billing caps."
+  ],
+  "approval_required_for": [
+    "OpenAI generation",
+    "Tavily search",
+    "DeepEval judge calls",
+    "LangSmith trace upload"
+  ]
+}

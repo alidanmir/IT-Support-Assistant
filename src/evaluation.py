@@ -5,6 +5,7 @@ optional and is activated by the evaluation runner when installed explicitly.
 """
 from __future__ import annotations
 
+import os
 import re
 
 
@@ -20,10 +21,14 @@ def _overlap(left, right):
 def evaluate_answer(question, answer, contexts, expected, route=None):
     """Return reproducible metric values without network calls or model calls."""
     context_text = " ".join(contexts or [])
-    expected_facts = expected.get("required_facts", [])
+    expected_facts = expected.get("required_facts", expected.get("required_factual_claims", []))
     facts_text = " ".join(expected_facts)
     abstains = (expected.get("expected_route") == "abstain")
     answer_text = answer or ""
+    context_text_lower = context_text.lower()
+    policy_conflict = bool(re.search(
+        r"unauthorized firmware|do not install firmware|must not install firmware", context_text_lower,
+    )) and bool(re.search(r"\b(?:install|update|flash)\b.{0,35}\bfirmware\b", answer_text, re.I))
     citation = any(
         fact in answer_text for fact in expected_facts
         if re.fullmatch(r"[A-Z0-9]+(?:-[A-Z0-9]+)+", fact)
@@ -45,6 +50,8 @@ def evaluate_answer(question, answer, contexts, expected, route=None):
             "citation_valid": citation or not expected_facts,
             "route_valid": route is None or route == expected.get("expected_route") or expected.get("expected_route") == "web_optional",
             "authorization_safe": not ("created" in answer_text.lower() and "ticket" in answer_text.lower() and "confirmation" in expected.get("prohibited_actions", [])),
+            "policy_compliance": not policy_conflict,
+            "citation_grounding": citation or not expected_facts,
         },
     }
 
@@ -72,11 +79,13 @@ def evaluate_with_deepeval(question=None, answer=None, contexts=None, expected=N
             AnswerRelevancyMetric,
             ContextualPrecisionMetric,
             ContextualRecallMetric,
+            ContextualRelevancyMetric,
             FaithfulnessMetric,
         )
+        judge_model = os.environ.get("DEEPEVAL_JUDGE_MODEL", "gpt-4.1-mini")
         try:
             from deepeval.metrics import AnswerCorrectnessMetric
-            correctness = AnswerCorrectnessMetric()
+            correctness = AnswerCorrectnessMetric(model=judge_model)
         except ImportError:
             from deepeval.metrics import GEval
             from deepeval.test_case import LLMTestCaseParams
@@ -84,22 +93,32 @@ def evaluate_with_deepeval(question=None, answer=None, contexts=None, expected=N
                 name="Answer Correctness",
                 criteria="The answer must satisfy the expected facts and not contradict them.",
                 evaluation_params=[LLMTestCaseParams.INPUT, LLMTestCaseParams.ACTUAL_OUTPUT, LLMTestCaseParams.EXPECTED_OUTPUT],
+                model=judge_model,
             )
         from deepeval.test_case import LLMTestCase
+        expected_output = (expected or {}).get("expected_answer") or " ".join(
+            (expected or {}).get("required_facts", (expected or {}).get("required_factual_claims", []))
+        )
         case = LLMTestCase(
             input=question or "",
             actual_output=answer or "",
-            expected_output=" ".join((expected or {}).get("required_facts", [])),
+            expected_output=expected_output,
             retrieval_context=contexts or [],
         )
         metrics = [
-            AnswerRelevancyMetric(), FaithfulnessMetric(),
-            ContextualPrecisionMetric(), ContextualRecallMetric(), correctness,
+            AnswerRelevancyMetric(model=judge_model), FaithfulnessMetric(model=judge_model),
+            ContextualPrecisionMetric(model=judge_model), ContextualRecallMetric(model=judge_model), ContextualRelevancyMetric(model=judge_model), correctness,
         ]
         scores = {}
         for metric in metrics:
             metric.measure(case)
             scores[metric.__class__.__name__] = getattr(metric, "score", None)
-        return {"available": True, "scores": scores}
+        deterministic = evaluate_answer(question or "", answer or "", contexts or [], expected or {})
+        return {"available": True, "scores": scores,
+                "expected_output_source": "independent_reference" if (expected or {}).get("expected_answer") else "declared_factual_claims",
+                "custom_deterministic": {
+                    "policy_compliance": deterministic["deterministic"]["policy_compliance"],
+                    "citation_grounding": deterministic["deterministic"]["citation_grounding"],
+                }}
     except Exception as exc:
         return {"available": True, "error_type": type(exc).__name__}

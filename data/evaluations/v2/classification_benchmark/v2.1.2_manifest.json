@@ -1,0 +1,14 @@
+{
+  "version": "v2.1.2",
+  "file": "v2.1.2_independent_acceptance.jsonl",
+  "sha256": "27a95e8116f1d03474b8a03c4dac7a22aa5f94ea1fad4da0ba484a583ae40567",
+  "case_count": 25,
+  "status": "frozen before candidate execution",
+  "prior_overlap_audit": {
+    "v2.1.1_exact_duplicates_found": 5,
+    "v2.1.1_semantic_screen_hits_found": 12,
+    "v2.1.2_reaudit_status": "0 exact or semantic-screen hits against 166 prior unique cases",
+    "method": "exact normalized matching plus token-Jaccard/SequenceMatcher screen against prior JSON/JSONL questions; duplicate source files were de-duplicated by case ID"
+  },
+  "tuning_policy": "Do not tune against this dataset; any repair requires a new held-out set."
+}

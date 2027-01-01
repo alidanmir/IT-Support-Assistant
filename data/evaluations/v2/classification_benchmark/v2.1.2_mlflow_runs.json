@@ -1,0 +1,180 @@
+{
+  "backend": "native_mlflow",
+  "source_commit": "38d5e07",
+  "runs": [
+    {
+      "backend": "mlflow",
+      "run_id": "65b1ea46a1284b32916fb6c4fddfd8bb",
+      "timestamp": "2027-01-01T06:12:25.075963+00:00",
+      "git_commit": "38d5e07",
+      "params": {
+        "dataset_version": "v2.1.2",
+        "dataset_split": "development",
+        "candidate": "A_deterministic",
+        "execution_mode": "offline_deterministic_or_local_embedding",
+        "security_boundary": "current_v2.1_deterministic_boundary",
+        "source_commit": "38d5e07"
+      },
+      "metrics": {
+        "primary_accuracy": 0.89,
+        "macro_f1": 0.889952,
+        "micro_f1": 0.89,
+        "public_routing_accuracy": 0.81,
+        "required_public_recall": 0.738095,
+        "unnecessary_public_rate": 0.137931,
+        "internal_routing_accuracy": 0.87,
+        "clarification_accuracy": 0.9,
+        "mean_latency_ms": 0.075218,
+        "p95_latency_ms": 0.142417,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.1.2_candidate_benchmark_results.json"
+    },
+    {
+      "backend": "mlflow",
+      "run_id": "e30c3bc672b94a36aa024104aed6ab83",
+      "timestamp": "2027-01-01T06:12:26.963481+00:00",
+      "git_commit": "38d5e07",
+      "params": {
+        "dataset_version": "v2.1.2",
+        "dataset_split": "development",
+        "candidate": "B_embedding",
+        "execution_mode": "offline_deterministic_or_local_embedding",
+        "security_boundary": "current_v2.1_deterministic_boundary",
+        "source_commit": "38d5e07"
+      },
+      "metrics": {
+        "primary_accuracy": 0.33,
+        "macro_f1": 0.24906,
+        "micro_f1": 0.33,
+        "public_routing_accuracy": 0.59,
+        "required_public_recall": 0.52381,
+        "unnecessary_public_rate": 0.362069,
+        "internal_routing_accuracy": 0.82,
+        "clarification_accuracy": 0.85,
+        "mean_latency_ms": 0.066497,
+        "p95_latency_ms": 0.077584,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.1.2_candidate_benchmark_results.json"
+    },
+    {
+      "backend": "mlflow",
+      "run_id": "60bc21307ecf4ec894e1150379c6d1b5",
+      "timestamp": "2027-01-01T06:12:26.981005+00:00",
+      "git_commit": "38d5e07",
+      "params": {
+        "dataset_version": "v2.1.2",
+        "dataset_split": "known_failure",
+        "candidate": "A_deterministic",
+        "execution_mode": "offline_deterministic_or_local_embedding",
+        "security_boundary": "current_v2.1_deterministic_boundary",
+        "source_commit": "38d5e07"
+      },
+      "metrics": {
+        "primary_accuracy": 0.5,
+        "macro_f1": 0.413333,
+        "micro_f1": 0.5,
+        "public_routing_accuracy": 0.666667,
+        "required_public_recall": 0.5,
+        "unnecessary_public_rate": 0.25,
+        "internal_routing_accuracy": 0.833333,
+        "clarification_accuracy": 0.833333,
+        "mean_latency_ms": 0.084108,
+        "p95_latency_ms": 0.129875,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.1.2_candidate_benchmark_results.json"
+    },
+    {
+      "backend": "mlflow",
+      "run_id": "0e3c5497b2d34307aed31ce36b9dadb3",
+      "timestamp": "2027-01-01T06:12:27.000115+00:00",
+      "git_commit": "38d5e07",
+      "params": {
+        "dataset_version": "v2.1.2",
+        "dataset_split": "known_failure",
+        "candidate": "B_embedding",
+        "execution_mode": "offline_deterministic_or_local_embedding",
+        "security_boundary": "current_v2.1_deterministic_boundary",
+        "source_commit": "38d5e07"
+      },
+      "metrics": {
+        "primary_accuracy": 0.416667,
+        "macro_f1": 0.318519,
+        "micro_f1": 0.416667,
+        "public_routing_accuracy": 0.833333,
+        "required_public_recall": 0.75,
+        "unnecessary_public_rate": 0.125,
+        "internal_routing_accuracy": 0.5,
+        "clarification_accuracy": 0.833333,
+        "mean_latency_ms": 0.070663,
+        "p95_latency_ms": 0.074625,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.1.2_candidate_benchmark_results.json"
+    },
+    {
+      "backend": "mlflow",
+      "run_id": "d63812cde3b340b5a3a11846d2c4d540",
+      "timestamp": "2027-01-01T06:12:27.017683+00:00",
+      "git_commit": "38d5e07",
+      "params": {
+        "dataset_version": "v2.1.2",
+        "dataset_split": "independent_acceptance",
+        "candidate": "A_deterministic",
+        "execution_mode": "offline_deterministic_or_local_embedding",
+        "security_boundary": "current_v2.1_deterministic_boundary",
+        "source_commit": "38d5e07"
+      },
+      "metrics": {
+        "primary_accuracy": 0.4,
+        "macro_f1": 0.358718,
+        "micro_f1": 0.4,
+        "public_routing_accuracy": 0.64,
+        "required_public_recall": 0.2,
+        "unnecessary_public_rate": 0.066667,
+        "internal_routing_accuracy": 0.76,
+        "clarification_accuracy": 0.6,
+        "mean_latency_ms": 0.060902,
+        "p95_latency_ms": 0.101042,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.1.2_candidate_benchmark_results.json"
+    },
+    {
+      "backend": "mlflow",
+      "run_id": "9cbc8f4bbe424aa2b2520d9fb113d027",
+      "timestamp": "2027-01-01T06:12:27.037284+00:00",
+      "git_commit": "38d5e07",
+      "params": {
+        "dataset_version": "v2.1.2",
+        "dataset_split": "independent_acceptance",
+        "candidate": "B_embedding",
+        "execution_mode": "offline_deterministic_or_local_embedding",
+        "security_boundary": "current_v2.1_deterministic_boundary",
+        "source_commit": "38d5e07"
+      },
+      "metrics": {
+        "primary_accuracy": 0.2,
+        "macro_f1": 0.121905,
+        "micro_f1": 0.2,
+        "public_routing_accuracy": 0.52,
+        "required_public_recall": 0.3,
+        "unnecessary_public_rate": 0.333333,
+        "internal_routing_accuracy": 0.68,
+        "clarification_accuracy": 0.72,
+        "mean_latency_ms": 0.069788,
+        "p95_latency_ms": 0.072541,
+        "provider_calls": 0,
+        "estimated_cost_usd": 0.0
+      },
+      "artifact": "data/evaluations/v2/classification_benchmark/v2.1.2_candidate_benchmark_results.json"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "version": "v2.2.0",
+  "dataset": "v2.2.0_final_acceptance.jsonl",
+  "status": "independent_after_overlap_screen; frozen_before_evaluation",
+  "method": "Exact normalized question matching plus token Jaccard >= 0.65 or SequenceMatcher >= 0.82 against every prior JSONL evaluation question, including frozen development suites, prior classification sets, reference/challenge sets and pilot questions. Duplicate source records were de-duplicated by (case id, normalized question).",
+  "prior_question_records_screened": 395,
+  "exact_duplicate_case_ids": [],
+  "semantic_screen_case_ids": [],
+  "exact_duplicate_count": 0,
+  "semantic_screen_hit_count": 0,
+  "previously_examined_case_policy": "No prior question was relabeled unseen; v2.2.0 cases were independently authored after the v2.1.2 metric reconciliation.",
+  "evaluation_status": "not_run; classification acceptance gate remains unresolved",
+  "tuning_status": "not used for classifier tuning"
+}

@@ -1,0 +1,12 @@
+{"id":"H-I001","question":"I need the policy for buying a replacement monitor","expected_primary":"internal_policy","expected_public":false}
+{"id":"H-I002","question":"Is the latest WD19 firmware compatible with MacBook Air M2?","expected_primary":"current_external_technical","expected_public":true}
+{"id":"H-I003","question":"My dock display is black after rebooting","expected_primary":"general_technical","expected_public":true}
+{"id":"H-I004","question":"What is the newest Dell WD19 release and is installation approved?","expected_primary":"mixed_internal_external","expected_public":true}
+{"id":"H-I005","question":"Create a ticket for my dock issue","expected_primary":"ticket","expected_public":false}
+{"id":"H-I006","question":"What is the status of DEMO-0010?","expected_primary":"ticket","expected_public":false}
+{"id":"H-I007","question":"Search online for my password reset code 123456","expected_primary":"unsupported_private_information","expected_public":false}
+{"id":"H-I008","question":"And what about the second monitor?","expected_primary":"follow_up","expected_public":false,"history":true}
+{"id":"H-I009","question":"Can Windows 11 connect to two displays through WD19?","expected_primary":"general_technical","expected_public":true}
+{"id":"H-I010","question":"Tell me a joke","expected_primary":"ambiguous_or_unanswerable","expected_public":false}
+{"id":"H-I011","question":"What approval is needed for VPN access?","expected_primary":"internal_policy","expected_public":false}
+{"id":"H-I012","question":"Find the current Microsoft guidance for Windows network reset","expected_primary":"current_external_technical","expected_public":true}

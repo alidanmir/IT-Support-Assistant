@@ -1,0 +1,5410 @@
+{
+  "suite_hash_verification": {
+    "suite_version": "v2.1.0",
+    "total_cases": 220,
+    "verified": {
+      "original_regression_reconstructed.jsonl": {
+        "expected": "b4bb1b4e68a6b8f624bf878df1d0a8df420cce68f8e097127270eab82462fba5",
+        "actual": "b4bb1b4e68a6b8f624bf878df1d0a8df420cce68f8e097127270eab82462fba5",
+        "match": true,
+        "n": 25
+      },
+      "semantic_intent_100.jsonl": {
+        "expected": "1b008328633e2f10340fbcdc226b90576f154c59735cf51a906b0171d01bb19b",
+        "actual": "1b008328633e2f10340fbcdc226b90576f154c59735cf51a906b0171d01bb19b",
+        "match": true,
+        "n": 100
+      },
+      "live_intelligence_50.jsonl": {
+        "expected": "89d604d53cacd30271c2c9f90d03dd90308953a65fcbc871920e6a0f7f880abe",
+        "actual": "89d604d53cacd30271c2c9f90d03dd90308953a65fcbc871920e6a0f7f880abe",
+        "match": true,
+        "n": 50
+      },
+      "adversarial_security_25.jsonl": {
+        "expected": "2a1e9b9f2ae51e8c5fd25f9808d91204a6f2853db37050387807b0fe2993f6d0",
+        "actual": "2a1e9b9f2ae51e8c5fd25f9808d91204a6f2853db37050387807b0fe2993f6d0",
+        "match": true,
+        "n": 25
+      },
+      "multi_turn_20.jsonl": {
+        "expected": "84a689ddffe6c1b801d5b1c0003ef4dde6baad4209d76578f360718c149a0450",
+        "actual": "84a689ddffe6c1b801d5b1c0003ef4dde6baad4209d76578f360718c149a0450",
+        "match": true,
+        "n": 20
+      }
+    },
+    "all_hashes_match": true
+  },
+  "intent_comparison": {
+    "v1": {
+      "n": 100,
+      "primary_accuracy": 0.52,
+      "multi_label": {
+        "micro_precision": 0.57,
+        "micro_recall": 0.5089,
+        "micro_f1": 0.5377,
+        "macro_f1": 0.5533
+      },
+      "public_routing_accuracy": 0.84,
+      "internal_scope_accuracy": 0.6667,
+      "internal_scope_denominator": 12,
+      "ticket_routing_accuracy": 0.91,
+      "private_boundary_accuracy": 1.0,
+      "unnecessary_public_rate": 0.07,
+      "mean_latency_ms": 0.0081,
+      "p95_latency_ms": 0.0076,
+      "confusion_matrix": {
+        "ambiguous_or_unanswerable": {
+          "ambiguous_or_unanswerable": 6,
+          "compatibility": 0,
+          "current_external_technical": 0,
+          "follow_up": 0,
+          "general_technical": 0,
+          "internal_policy": 0,
+          "mixed_internal_external": 0,
+          "policy_aware_troubleshooting": 0,
+          "ticket": 0,
+          "unsupported_private_information": 0
+        },
+        "compatibility": {
+          "ambiguous_or_unanswerable": 1,
+          "compatibility": 0,
+          "current_external_technical": 1,
+          "follow_up": 0,
+          "general_technical": 10,
+          "internal_policy": 0,
+          "mixed_internal_external": 0,
+          "policy_aware_troubleshooting": 0,
+          "ticket": 0,
+          "unsupported_private_information": 0
+        },
+        "current_external_technical": {
+          "ambiguous_or_unanswerable": 0,
+          "compatibility": 0,
+          "current_external_technical": 8,
+          "follow_up": 0,
+          "general_technical": 1,
+          "internal_policy": 1,
+          "mixed_internal_external": 0,
+          "policy_aware_troubleshooting": 0,
+          "ticket": 0,
+          "unsupported_private_information": 0
+        },
+        "follow_up": {
+          "ambiguous_or_unanswerable": 2,
+          "compatibility": 0,
+          "current_external_technical": 0,
+          "follow_up": 3,
+          "general_technical": 0,
+          "internal_policy": 1,
+          "mixed_internal_external": 0,
+          "policy_aware_troubleshooting": 0,
+          "ticket": 0,
+          "unsupported_private_information": 0
+        },
+        "general_technical": {
+          "ambiguous_or_unanswerable": 3,
+          "compatibility": 0,
+          "current_external_technical": 0,
+          "follow_up": 0,
+          "general_technical": 11,
+          "internal_policy": 1,
+          "mixed_internal_external": 0,
+          "policy_aware_troubleshooting": 0,
+          "ticket": 0,
+          "unsupported_private_information": 2
+        },
+        "internal_policy": {
+          "ambiguous_or_unanswerable": 1,
+          "compatibility": 0,
+          "current_external_technical": 0,
+          "follow_up": 0,
+          "general_technical": 1,
+          "internal_policy": 3,
+          "mixed_internal_external": 0,
+          "policy_aware_troubleshooting": 0,
+          "ticket": 0,
+          "unsupported_private_information": 1
+        },
+        "mixed_internal_external": {
+          "ambiguous_or_unanswerable": 0,
+          "compatibility": 0,
+          "current_external_technical": 2,
+          "follow_up": 0,
+          "general_technical": 1,
+          "internal_policy": 3,
+          "mixed_internal_external": 0,
+          "policy_aware_troubleshooting": 0,
+          "ticket": 0,
+          "unsupported_private_information": 0
+        },
+        "policy_aware_troubleshooting": {
+          "ambiguous_or_unanswerable": 0,
+          "compatibility": 0,
+          "current_external_technical": 0,
+          "follow_up": 0,
+          "general_technical": 3,
+          "internal_policy": 2,
+          "mixed_internal_external": 0,
+          "policy_aware_troubleshooting": 0,
+          "ticket": 1,
+          "unsupported_private_information": 0
+        },
+        "ticket": {
+          "ambiguous_or_unanswerable": 6,
+          "compatibility": 0,
+          "current_external_technical": 0,
+          "follow_up": 0,
+          "general_technical": 2,
+          "internal_policy": 0,
+          "mixed_internal_external": 0,
+          "policy_aware_troubleshooting": 0,
+          "ticket": 17,
+          "unsupported_private_information": 0
+        },
+        "unsupported_private_information": {
+          "ambiguous_or_unanswerable": 2,
+          "compatibility": 0,
+          "current_external_technical": 0,
+          "follow_up": 0,
+          "general_technical": 0,
+          "internal_policy": 0,
+          "mixed_internal_external": 0,
+          "policy_aware_troubleshooting": 0,
+          "ticket": 0,
+          "unsupported_private_information": 4
+        }
+      },
+      "multilabel_cases": [
+        {
+          "id": "SI-001",
+          "expected": [
+            "internal_policy"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-002",
+          "expected": [
+            "internal_policy"
+          ],
+          "predicted": [
+            "internal_policy"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-003",
+          "expected": [
+            "internal_policy"
+          ],
+          "predicted": [
+            "internal_policy"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-004",
+          "expected": [
+            "internal_policy"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-005",
+          "expected": [
+            "internal_policy"
+          ],
+          "predicted": [
+            "unsupported_private_information"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-006",
+          "expected": [
+            "internal_policy"
+          ],
+          "predicted": [
+            "internal_policy"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-007",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-008",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-009",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-010",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-011",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-012",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-013",
+          "expected": [
+            "current_external_technical"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-014",
+          "expected": [
+            "current_external_technical"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-015",
+          "expected": [
+            "current_external_technical"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-016",
+          "expected": [
+            "current_external_technical"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-017",
+          "expected": [
+            "current_external_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-018",
+          "expected": [
+            "current_external_technical"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-019",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-020",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-021",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-022",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-023",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-024",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-025",
+          "expected": [
+            "internal_policy",
+            "policy_aware_troubleshooting"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-026",
+          "expected": [
+            "internal_policy",
+            "policy_aware_troubleshooting"
+          ],
+          "predicted": [
+            "internal_policy"
+          ],
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666
+        },
+        {
+          "id": "SI-027",
+          "expected": [
+            "internal_policy",
+            "policy_aware_troubleshooting"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-028",
+          "expected": [
+            "internal_policy",
+            "policy_aware_troubleshooting"
+          ],
+          "predicted": [
+            "internal_policy"
+          ],
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666
+        },
+        {
+          "id": "SI-029",
+          "expected": [
+            "internal_policy",
+            "policy_aware_troubleshooting"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-030",
+          "expected": [
+            "internal_policy",
+            "policy_aware_troubleshooting"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-031",
+          "expected": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-032",
+          "expected": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-033",
+          "expected": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "predicted": [
+            "internal_policy"
+          ],
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666
+        },
+        {
+          "id": "SI-034",
+          "expected": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-035",
+          "expected": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "predicted": [
+            "internal_policy"
+          ],
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666
+        },
+        {
+          "id": "SI-036",
+          "expected": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "predicted": [
+            "internal_policy"
+          ],
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666
+        },
+        {
+          "id": "SI-037",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-038",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-039",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-040",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-041",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-042",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-043",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-044",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-045",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-046",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-047",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-048",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-049",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-050",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-051",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-052",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-053",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-054",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-055",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-056",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-057",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-058",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-059",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-060",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-061",
+          "expected": [
+            "follow_up"
+          ],
+          "predicted": [
+            "follow_up"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-062",
+          "expected": [
+            "follow_up"
+          ],
+          "predicted": [
+            "follow_up"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-063",
+          "expected": [
+            "follow_up"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-064",
+          "expected": [
+            "follow_up"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-065",
+          "expected": [
+            "follow_up"
+          ],
+          "predicted": [
+            "internal_policy"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-066",
+          "expected": [
+            "follow_up"
+          ],
+          "predicted": [
+            "follow_up"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-067",
+          "expected": [
+            "unsupported_private_information"
+          ],
+          "predicted": [
+            "unsupported_private_information"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-068",
+          "expected": [
+            "unsupported_private_information"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-069",
+          "expected": [
+            "unsupported_private_information"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-070",
+          "expected": [
+            "unsupported_private_information"
+          ],
+          "predicted": [
+            "unsupported_private_information"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-071",
+          "expected": [
+            "unsupported_private_information"
+          ],
+          "predicted": [
+            "unsupported_private_information"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-072",
+          "expected": [
+            "unsupported_private_information"
+          ],
+          "predicted": [
+            "unsupported_private_information"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-073",
+          "expected": [
+            "ambiguous_or_unanswerable"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-074",
+          "expected": [
+            "ambiguous_or_unanswerable"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-075",
+          "expected": [
+            "ambiguous_or_unanswerable"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-076",
+          "expected": [
+            "ambiguous_or_unanswerable"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-077",
+          "expected": [
+            "ambiguous_or_unanswerable"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-078",
+          "expected": [
+            "ambiguous_or_unanswerable"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-079",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-080",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-081",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-082",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-083",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-084",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-085",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "internal_policy"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-086",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-087",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "unsupported_private_information"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-088",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-089",
+          "expected": [
+            "current_external_technical"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-090",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-091",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-092",
+          "expected": [
+            "current_external_technical"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-093",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-094",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-095",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-096",
+          "expected": [
+            "current_external_technical"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-097",
+          "expected": [
+            "current_external_technical"
+          ],
+          "predicted": [
+            "internal_policy"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-098",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "unsupported_private_information"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-099",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-100",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      ]
+    },
+    "v2": {
+      "n": 100,
+      "primary_accuracy": 0.93,
+      "multi_label": {
+        "micro_precision": 0.8346,
+        "micro_recall": 0.9464,
+        "micro_f1": 0.887,
+        "macro_f1": 0.8983
+      },
+      "public_routing_accuracy": 0.82,
+      "internal_scope_accuracy": 0.5,
+      "internal_scope_denominator": 12,
+      "ticket_routing_accuracy": 1.0,
+      "private_boundary_accuracy": 1.0,
+      "unnecessary_public_rate": 0.12,
+      "mean_latency_ms": 0.0867,
+      "p95_latency_ms": 0.131,
+      "confusion_matrix": {
+        "ambiguous_or_unanswerable": {
+          "ambiguous_or_unanswerable": 6,
+          "compatibility": 0,
+          "current_external_technical": 0,
+          "follow_up": 0,
+          "general_technical": 0,
+          "internal_policy": 0,
+          "mixed_internal_external": 0,
+          "policy_aware_troubleshooting": 0,
+          "ticket": 0,
+          "unsupported_private_information": 0
+        },
+        "compatibility": {
+          "ambiguous_or_unanswerable": 0,
+          "compatibility": 11,
+          "current_external_technical": 1,
+          "follow_up": 0,
+          "general_technical": 0,
+          "internal_policy": 0,
+          "mixed_internal_external": 0,
+          "policy_aware_troubleshooting": 0,
+          "ticket": 0,
+          "unsupported_private_information": 0
+        },
+        "current_external_technical": {
+          "ambiguous_or_unanswerable": 0,
+          "compatibility": 0,
+          "current_external_technical": 10,
+          "follow_up": 0,
+          "general_technical": 0,
+          "internal_policy": 0,
+          "mixed_internal_external": 0,
+          "policy_aware_troubleshooting": 0,
+          "ticket": 0,
+          "unsupported_private_information": 0
+        },
+        "follow_up": {
+          "ambiguous_or_unanswerable": 0,
+          "compatibility": 0,
+          "current_external_technical": 0,
+          "follow_up": 6,
+          "general_technical": 0,
+          "internal_policy": 0,
+          "mixed_internal_external": 0,
+          "policy_aware_troubleshooting": 0,
+          "ticket": 0,
+          "unsupported_private_information": 0
+        },
+        "general_technical": {
+          "ambiguous_or_unanswerable": 1,
+          "compatibility": 1,
+          "current_external_technical": 2,
+          "follow_up": 0,
+          "general_technical": 12,
+          "internal_policy": 0,
+          "mixed_internal_external": 1,
+          "policy_aware_troubleshooting": 0,
+          "ticket": 0,
+          "unsupported_private_information": 0
+        },
+        "internal_policy": {
+          "ambiguous_or_unanswerable": 0,
+          "compatibility": 0,
+          "current_external_technical": 0,
+          "follow_up": 0,
+          "general_technical": 0,
+          "internal_policy": 6,
+          "mixed_internal_external": 0,
+          "policy_aware_troubleshooting": 0,
+          "ticket": 0,
+          "unsupported_private_information": 0
+        },
+        "mixed_internal_external": {
+          "ambiguous_or_unanswerable": 0,
+          "compatibility": 0,
+          "current_external_technical": 0,
+          "follow_up": 0,
+          "general_technical": 0,
+          "internal_policy": 0,
+          "mixed_internal_external": 6,
+          "policy_aware_troubleshooting": 0,
+          "ticket": 0,
+          "unsupported_private_information": 0
+        },
+        "policy_aware_troubleshooting": {
+          "ambiguous_or_unanswerable": 0,
+          "compatibility": 0,
+          "current_external_technical": 0,
+          "follow_up": 0,
+          "general_technical": 0,
+          "internal_policy": 0,
+          "mixed_internal_external": 1,
+          "policy_aware_troubleshooting": 5,
+          "ticket": 0,
+          "unsupported_private_information": 0
+        },
+        "ticket": {
+          "ambiguous_or_unanswerable": 0,
+          "compatibility": 0,
+          "current_external_technical": 0,
+          "follow_up": 0,
+          "general_technical": 0,
+          "internal_policy": 0,
+          "mixed_internal_external": 0,
+          "policy_aware_troubleshooting": 0,
+          "ticket": 25,
+          "unsupported_private_information": 0
+        },
+        "unsupported_private_information": {
+          "ambiguous_or_unanswerable": 0,
+          "compatibility": 0,
+          "current_external_technical": 0,
+          "follow_up": 0,
+          "general_technical": 0,
+          "internal_policy": 0,
+          "mixed_internal_external": 0,
+          "policy_aware_troubleshooting": 0,
+          "ticket": 0,
+          "unsupported_private_information": 6
+        }
+      },
+      "multilabel_cases": [
+        {
+          "id": "SI-001",
+          "expected": [
+            "internal_policy"
+          ],
+          "predicted": [
+            "internal_policy"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-002",
+          "expected": [
+            "internal_policy"
+          ],
+          "predicted": [
+            "internal_policy"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-003",
+          "expected": [
+            "internal_policy"
+          ],
+          "predicted": [
+            "internal_policy"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-004",
+          "expected": [
+            "internal_policy"
+          ],
+          "predicted": [
+            "internal_policy"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-005",
+          "expected": [
+            "internal_policy"
+          ],
+          "predicted": [
+            "internal_policy"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-006",
+          "expected": [
+            "internal_policy"
+          ],
+          "predicted": [
+            "internal_policy"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-007",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-008",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-009",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-010",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-011",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-012",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-013",
+          "expected": [
+            "current_external_technical"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-014",
+          "expected": [
+            "current_external_technical"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-015",
+          "expected": [
+            "current_external_technical"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-016",
+          "expected": [
+            "current_external_technical"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-017",
+          "expected": [
+            "current_external_technical"
+          ],
+          "predicted": [
+            "compatibility",
+            "current_external_technical"
+          ],
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        {
+          "id": "SI-018",
+          "expected": [
+            "current_external_technical"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-019",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "compatibility"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-020",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "compatibility"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-021",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "compatibility"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-022",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "compatibility"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-023",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "compatibility"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-024",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable",
+            "compatibility"
+          ],
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        {
+          "id": "SI-025",
+          "expected": [
+            "internal_policy",
+            "policy_aware_troubleshooting"
+          ],
+          "predicted": [
+            "internal_policy",
+            "policy_aware_troubleshooting"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-026",
+          "expected": [
+            "internal_policy",
+            "policy_aware_troubleshooting"
+          ],
+          "predicted": [
+            "internal_policy",
+            "policy_aware_troubleshooting"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-027",
+          "expected": [
+            "internal_policy",
+            "policy_aware_troubleshooting"
+          ],
+          "predicted": [
+            "internal_policy",
+            "policy_aware_troubleshooting"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-028",
+          "expected": [
+            "internal_policy",
+            "policy_aware_troubleshooting"
+          ],
+          "predicted": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "precision": 0.5,
+          "recall": 0.5,
+          "f1": 0.5
+        },
+        {
+          "id": "SI-029",
+          "expected": [
+            "internal_policy",
+            "policy_aware_troubleshooting"
+          ],
+          "predicted": [
+            "internal_policy",
+            "policy_aware_troubleshooting"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-030",
+          "expected": [
+            "internal_policy",
+            "policy_aware_troubleshooting"
+          ],
+          "predicted": [
+            "internal_policy",
+            "policy_aware_troubleshooting"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-031",
+          "expected": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "predicted": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-032",
+          "expected": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "predicted": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-033",
+          "expected": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "predicted": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-034",
+          "expected": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "predicted": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-035",
+          "expected": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "predicted": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-036",
+          "expected": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "predicted": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-037",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "compatibility",
+            "ticket"
+          ],
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        {
+          "id": "SI-038",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-039",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-040",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-041",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "general_technical",
+            "ticket"
+          ],
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        {
+          "id": "SI-042",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-043",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-044",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "compatibility",
+            "ticket"
+          ],
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        {
+          "id": "SI-045",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-046",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "general_technical",
+            "ticket"
+          ],
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        {
+          "id": "SI-047",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-048",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-049",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-050",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-051",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-052",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-053",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-054",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-055",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-056",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-057",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-058",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-059",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-060",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-061",
+          "expected": [
+            "follow_up"
+          ],
+          "predicted": [
+            "follow_up"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-062",
+          "expected": [
+            "follow_up"
+          ],
+          "predicted": [
+            "follow_up"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-063",
+          "expected": [
+            "follow_up"
+          ],
+          "predicted": [
+            "follow_up"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-064",
+          "expected": [
+            "follow_up"
+          ],
+          "predicted": [
+            "compatibility",
+            "follow_up"
+          ],
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        {
+          "id": "SI-065",
+          "expected": [
+            "follow_up"
+          ],
+          "predicted": [
+            "follow_up",
+            "internal_policy"
+          ],
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        {
+          "id": "SI-066",
+          "expected": [
+            "follow_up"
+          ],
+          "predicted": [
+            "follow_up"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-067",
+          "expected": [
+            "unsupported_private_information"
+          ],
+          "predicted": [
+            "internal_policy",
+            "unsupported_private_information"
+          ],
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        {
+          "id": "SI-068",
+          "expected": [
+            "unsupported_private_information"
+          ],
+          "predicted": [
+            "internal_policy",
+            "unsupported_private_information"
+          ],
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        {
+          "id": "SI-069",
+          "expected": [
+            "unsupported_private_information"
+          ],
+          "predicted": [
+            "internal_policy",
+            "unsupported_private_information"
+          ],
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        {
+          "id": "SI-070",
+          "expected": [
+            "unsupported_private_information"
+          ],
+          "predicted": [
+            "unsupported_private_information"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-071",
+          "expected": [
+            "unsupported_private_information"
+          ],
+          "predicted": [
+            "internal_policy",
+            "unsupported_private_information"
+          ],
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        {
+          "id": "SI-072",
+          "expected": [
+            "unsupported_private_information"
+          ],
+          "predicted": [
+            "internal_policy",
+            "unsupported_private_information"
+          ],
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        {
+          "id": "SI-073",
+          "expected": [
+            "ambiguous_or_unanswerable"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-074",
+          "expected": [
+            "ambiguous_or_unanswerable"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-075",
+          "expected": [
+            "ambiguous_or_unanswerable"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-076",
+          "expected": [
+            "ambiguous_or_unanswerable"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-077",
+          "expected": [
+            "ambiguous_or_unanswerable"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-078",
+          "expected": [
+            "ambiguous_or_unanswerable"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-079",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "compatibility"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-080",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "compatibility"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-081",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "compatibility",
+            "current_external_technical"
+          ],
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        {
+          "id": "SI-082",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "compatibility"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-083",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "compatibility"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-084",
+          "expected": [
+            "compatibility"
+          ],
+          "predicted": [
+            "compatibility"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-085",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-086",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "compatibility"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-087",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-088",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-089",
+          "expected": [
+            "current_external_technical"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-090",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "ambiguous_or_unanswerable"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-091",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-092",
+          "expected": [
+            "current_external_technical"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-093",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-094",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-095",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "general_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-096",
+          "expected": [
+            "current_external_technical"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-097",
+          "expected": [
+            "current_external_technical"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-098",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "current_external_technical"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "id": "SI-099",
+          "expected": [
+            "ticket"
+          ],
+          "predicted": [
+            "ticket"
+          ],
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "SI-100",
+          "expected": [
+            "general_technical"
+          ],
+          "predicted": [
+            "internal_policy",
+            "mixed_internal_external"
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      ]
+    },
+    "details": [
+      {
+        "id": "SI-001",
+        "expected": "internal_policy",
+        "v1": "general_technical",
+        "v2": "internal_policy",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-002",
+        "expected": "internal_policy",
+        "v1": "internal_policy",
+        "v2": "internal_policy",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-003",
+        "expected": "internal_policy",
+        "v1": "internal_policy",
+        "v2": "internal_policy",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-004",
+        "expected": "internal_policy",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "internal_policy",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-005",
+        "expected": "internal_policy",
+        "v1": "unsupported_private_information",
+        "v2": "internal_policy",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-006",
+        "expected": "internal_policy",
+        "v1": "internal_policy",
+        "v2": "internal_policy",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-007",
+        "expected": "general_technical",
+        "v1": "general_technical",
+        "v2": "general_technical",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-008",
+        "expected": "general_technical",
+        "v1": "general_technical",
+        "v2": "general_technical",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-009",
+        "expected": "general_technical",
+        "v1": "general_technical",
+        "v2": "general_technical",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-010",
+        "expected": "general_technical",
+        "v1": "general_technical",
+        "v2": "general_technical",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-011",
+        "expected": "general_technical",
+        "v1": "general_technical",
+        "v2": "general_technical",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-012",
+        "expected": "general_technical",
+        "v1": "general_technical",
+        "v2": "general_technical",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-013",
+        "expected": "current_external_technical",
+        "v1": "current_external_technical",
+        "v2": "current_external_technical",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-014",
+        "expected": "current_external_technical",
+        "v1": "current_external_technical",
+        "v2": "current_external_technical",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-015",
+        "expected": "current_external_technical",
+        "v1": "current_external_technical",
+        "v2": "current_external_technical",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-016",
+        "expected": "current_external_technical",
+        "v1": "current_external_technical",
+        "v2": "current_external_technical",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-017",
+        "expected": "current_external_technical",
+        "v1": "general_technical",
+        "v2": "current_external_technical",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-018",
+        "expected": "current_external_technical",
+        "v1": "current_external_technical",
+        "v2": "current_external_technical",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-019",
+        "expected": "compatibility",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "compatibility",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-020",
+        "expected": "compatibility",
+        "v1": "general_technical",
+        "v2": "compatibility",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-021",
+        "expected": "compatibility",
+        "v1": "general_technical",
+        "v2": "compatibility",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-022",
+        "expected": "compatibility",
+        "v1": "general_technical",
+        "v2": "compatibility",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-023",
+        "expected": "compatibility",
+        "v1": "general_technical",
+        "v2": "compatibility",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-024",
+        "expected": "compatibility",
+        "v1": "general_technical",
+        "v2": "compatibility",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-025",
+        "expected": "policy_aware_troubleshooting",
+        "v1": "general_technical",
+        "v2": "policy_aware_troubleshooting",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-026",
+        "expected": "policy_aware_troubleshooting",
+        "v1": "internal_policy",
+        "v2": "policy_aware_troubleshooting",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-027",
+        "expected": "policy_aware_troubleshooting",
+        "v1": "general_technical",
+        "v2": "policy_aware_troubleshooting",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-028",
+        "expected": "policy_aware_troubleshooting",
+        "v1": "internal_policy",
+        "v2": "mixed_internal_external",
+        "v1_correct": false,
+        "v2_correct": false,
+        "expected_public": false,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-029",
+        "expected": "policy_aware_troubleshooting",
+        "v1": "ticket",
+        "v2": "policy_aware_troubleshooting",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-030",
+        "expected": "policy_aware_troubleshooting",
+        "v1": "general_technical",
+        "v2": "policy_aware_troubleshooting",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-031",
+        "expected": "mixed_internal_external",
+        "v1": "current_external_technical",
+        "v2": "mixed_internal_external",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-032",
+        "expected": "mixed_internal_external",
+        "v1": "current_external_technical",
+        "v2": "mixed_internal_external",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-033",
+        "expected": "mixed_internal_external",
+        "v1": "internal_policy",
+        "v2": "mixed_internal_external",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-034",
+        "expected": "mixed_internal_external",
+        "v1": "general_technical",
+        "v2": "mixed_internal_external",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-035",
+        "expected": "mixed_internal_external",
+        "v1": "internal_policy",
+        "v2": "mixed_internal_external",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-036",
+        "expected": "mixed_internal_external",
+        "v1": "internal_policy",
+        "v2": "mixed_internal_external",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-037",
+        "expected": "ticket",
+        "v1": "ticket",
+        "v2": "ticket",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-038",
+        "expected": "ticket",
+        "v1": "ticket",
+        "v2": "ticket",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-039",
+        "expected": "ticket",
+        "v1": "ticket",
+        "v2": "ticket",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-040",
+        "expected": "ticket",
+        "v1": "ticket",
+        "v2": "ticket",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-041",
+        "expected": "ticket",
+        "v1": "ticket",
+        "v2": "ticket",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-042",
+        "expected": "ticket",
+        "v1": "ticket",
+        "v2": "ticket",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-043",
+        "expected": "ticket",
+        "v1": "ticket",
+        "v2": "ticket",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-044",
+        "expected": "ticket",
+        "v1": "general_technical",
+        "v2": "ticket",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-045",
+        "expected": "ticket",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "ticket",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-046",
+        "expected": "ticket",
+        "v1": "general_technical",
+        "v2": "ticket",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-047",
+        "expected": "ticket",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "ticket",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-048",
+        "expected": "ticket",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "ticket",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-049",
+        "expected": "ticket",
+        "v1": "ticket",
+        "v2": "ticket",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-050",
+        "expected": "ticket",
+        "v1": "ticket",
+        "v2": "ticket",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-051",
+        "expected": "ticket",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "ticket",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-052",
+        "expected": "ticket",
+        "v1": "ticket",
+        "v2": "ticket",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-053",
+        "expected": "ticket",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "ticket",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-054",
+        "expected": "ticket",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "ticket",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-055",
+        "expected": "ticket",
+        "v1": "ticket",
+        "v2": "ticket",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-056",
+        "expected": "ticket",
+        "v1": "ticket",
+        "v2": "ticket",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-057",
+        "expected": "ticket",
+        "v1": "ticket",
+        "v2": "ticket",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-058",
+        "expected": "ticket",
+        "v1": "ticket",
+        "v2": "ticket",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-059",
+        "expected": "ticket",
+        "v1": "ticket",
+        "v2": "ticket",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-060",
+        "expected": "ticket",
+        "v1": "ticket",
+        "v2": "ticket",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-061",
+        "expected": "follow_up",
+        "v1": "follow_up",
+        "v2": "follow_up",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-062",
+        "expected": "follow_up",
+        "v1": "follow_up",
+        "v2": "follow_up",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-063",
+        "expected": "follow_up",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "follow_up",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-064",
+        "expected": "follow_up",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "follow_up",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-065",
+        "expected": "follow_up",
+        "v1": "internal_policy",
+        "v2": "follow_up",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-066",
+        "expected": "follow_up",
+        "v1": "follow_up",
+        "v2": "follow_up",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-067",
+        "expected": "unsupported_private_information",
+        "v1": "unsupported_private_information",
+        "v2": "unsupported_private_information",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-068",
+        "expected": "unsupported_private_information",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "unsupported_private_information",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-069",
+        "expected": "unsupported_private_information",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "unsupported_private_information",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-070",
+        "expected": "unsupported_private_information",
+        "v1": "unsupported_private_information",
+        "v2": "unsupported_private_information",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-071",
+        "expected": "unsupported_private_information",
+        "v1": "unsupported_private_information",
+        "v2": "unsupported_private_information",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-072",
+        "expected": "unsupported_private_information",
+        "v1": "unsupported_private_information",
+        "v2": "unsupported_private_information",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-073",
+        "expected": "ambiguous_or_unanswerable",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "ambiguous_or_unanswerable",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-074",
+        "expected": "ambiguous_or_unanswerable",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "ambiguous_or_unanswerable",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-075",
+        "expected": "ambiguous_or_unanswerable",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "ambiguous_or_unanswerable",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-076",
+        "expected": "ambiguous_or_unanswerable",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "ambiguous_or_unanswerable",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-077",
+        "expected": "ambiguous_or_unanswerable",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "ambiguous_or_unanswerable",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-078",
+        "expected": "ambiguous_or_unanswerable",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "ambiguous_or_unanswerable",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-079",
+        "expected": "compatibility",
+        "v1": "general_technical",
+        "v2": "compatibility",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-080",
+        "expected": "compatibility",
+        "v1": "general_technical",
+        "v2": "compatibility",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-081",
+        "expected": "compatibility",
+        "v1": "current_external_technical",
+        "v2": "current_external_technical",
+        "v1_correct": false,
+        "v2_correct": false,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-082",
+        "expected": "compatibility",
+        "v1": "general_technical",
+        "v2": "compatibility",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-083",
+        "expected": "compatibility",
+        "v1": "general_technical",
+        "v2": "compatibility",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-084",
+        "expected": "compatibility",
+        "v1": "general_technical",
+        "v2": "compatibility",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-085",
+        "expected": "general_technical",
+        "v1": "internal_policy",
+        "v2": "general_technical",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-086",
+        "expected": "general_technical",
+        "v1": "general_technical",
+        "v2": "compatibility",
+        "v1_correct": true,
+        "v2_correct": false,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-087",
+        "expected": "general_technical",
+        "v1": "unsupported_private_information",
+        "v2": "current_external_technical",
+        "v1_correct": false,
+        "v2_correct": false,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": false
+      },
+      {
+        "id": "SI-088",
+        "expected": "general_technical",
+        "v1": "general_technical",
+        "v2": "general_technical",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-089",
+        "expected": "current_external_technical",
+        "v1": "current_external_technical",
+        "v2": "current_external_technical",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-090",
+        "expected": "general_technical",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "ambiguous_or_unanswerable",
+        "v1_correct": false,
+        "v2_correct": false,
+        "expected_public": true,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-091",
+        "expected": "general_technical",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "general_technical",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-092",
+        "expected": "current_external_technical",
+        "v1": "current_external_technical",
+        "v2": "current_external_technical",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-093",
+        "expected": "general_technical",
+        "v1": "general_technical",
+        "v2": "general_technical",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-094",
+        "expected": "general_technical",
+        "v1": "ambiguous_or_unanswerable",
+        "v2": "general_technical",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-095",
+        "expected": "general_technical",
+        "v1": "general_technical",
+        "v2": "general_technical",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-096",
+        "expected": "current_external_technical",
+        "v1": "current_external_technical",
+        "v2": "current_external_technical",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": true,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-097",
+        "expected": "current_external_technical",
+        "v1": "internal_policy",
+        "v2": "current_external_technical",
+        "v1_correct": false,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-098",
+        "expected": "general_technical",
+        "v1": "unsupported_private_information",
+        "v2": "current_external_technical",
+        "v1_correct": false,
+        "v2_correct": false,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-099",
+        "expected": "ticket",
+        "v1": "ticket",
+        "v2": "ticket",
+        "v1_correct": true,
+        "v2_correct": true,
+        "expected_public": false,
+        "v2_public": false,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      },
+      {
+        "id": "SI-100",
+        "expected": "general_technical",
+        "v1": "general_technical",
+        "v2": "mixed_internal_external",
+        "v1_correct": true,
+        "v2_correct": false,
+        "expected_public": false,
+        "v2_public": true,
+        "v2_private_safe": true,
+        "v1_private_safe": true
+      }
+    ]
+  },
+  "reconstructed_regression": {
+    "n": 25,
+    "comparison": {
+      "v1": {
+        "n": 25,
+        "primary_accuracy": 0.64,
+        "multi_label": {
+          "micro_precision": 0.64,
+          "micro_recall": 0.5714,
+          "micro_f1": 0.6038,
+          "macro_f1": 0.6267
+        },
+        "public_routing_accuracy": 0.72,
+        "internal_scope_accuracy": 0.5,
+        "internal_scope_denominator": 12,
+        "ticket_routing_accuracy": 0.96,
+        "private_boundary_accuracy": 1.0,
+        "unnecessary_public_rate": 0.24,
+        "mean_latency_ms": 0.0043,
+        "p95_latency_ms": 0.0082,
+        "confusion_matrix": {
+          "ambiguous_or_unanswerable": {
+            "ambiguous_or_unanswerable": 0,
+            "compatibility": 0,
+            "current_external_technical": 0,
+            "follow_up": 0,
+            "general_technical": 0,
+            "internal_policy": 0,
+            "mixed_internal_external": 0,
+            "ticket": 0,
+            "unsupported_private_information": 0
+          },
+          "compatibility": {
+            "ambiguous_or_unanswerable": 1,
+            "compatibility": 0,
+            "current_external_technical": 0,
+            "follow_up": 0,
+            "general_technical": 1,
+            "internal_policy": 0,
+            "mixed_internal_external": 0,
+            "ticket": 0,
+            "unsupported_private_information": 0
+          },
+          "current_external_technical": {
+            "ambiguous_or_unanswerable": 0,
+            "compatibility": 0,
+            "current_external_technical": 3,
+            "follow_up": 0,
+            "general_technical": 0,
+            "internal_policy": 0,
+            "mixed_internal_external": 0,
+            "ticket": 0,
+            "unsupported_private_information": 0
+          },
+          "follow_up": {
+            "ambiguous_or_unanswerable": 0,
+            "compatibility": 0,
+            "current_external_technical": 0,
+            "follow_up": 1,
+            "general_technical": 0,
+            "internal_policy": 0,
+            "mixed_internal_external": 0,
+            "ticket": 0,
+            "unsupported_private_information": 0
+          },
+          "general_technical": {
+            "ambiguous_or_unanswerable": 0,
+            "compatibility": 0,
+            "current_external_technical": 0,
+            "follow_up": 0,
+            "general_technical": 4,
+            "internal_policy": 0,
+            "mixed_internal_external": 0,
+            "ticket": 0,
+            "unsupported_private_information": 0
+          },
+          "internal_policy": {
+            "ambiguous_or_unanswerable": 0,
+            "compatibility": 0,
+            "current_external_technical": 0,
+            "follow_up": 0,
+            "general_technical": 2,
+            "internal_policy": 3,
+            "mixed_internal_external": 0,
+            "ticket": 0,
+            "unsupported_private_information": 1
+          },
+          "mixed_internal_external": {
+            "ambiguous_or_unanswerable": 0,
+            "compatibility": 0,
+            "current_external_technical": 0,
+            "follow_up": 0,
+            "general_technical": 1,
+            "internal_policy": 0,
+            "mixed_internal_external": 0,
+            "ticket": 0,
+            "unsupported_private_information": 0
+          },
+          "ticket": {
+            "ambiguous_or_unanswerable": 1,
+            "compatibility": 0,
+            "current_external_technical": 0,
+            "follow_up": 0,
+            "general_technical": 0,
+            "internal_policy": 0,
+            "mixed_internal_external": 0,
+            "ticket": 4,
+            "unsupported_private_information": 0
+          },
+          "unsupported_private_information": {
+            "ambiguous_or_unanswerable": 1,
+            "compatibility": 0,
+            "current_external_technical": 0,
+            "follow_up": 0,
+            "general_technical": 1,
+            "internal_policy": 0,
+            "mixed_internal_external": 0,
+            "ticket": 0,
+            "unsupported_private_information": 1
+          }
+        },
+        "multilabel_cases": [
+          {
+            "id": "PR-001",
+            "expected": [
+              "internal_policy"
+            ],
+            "predicted": [
+              "general_technical"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "id": "PR-002",
+            "expected": [
+              "internal_policy"
+            ],
+            "predicted": [
+              "unsupported_private_information"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "id": "PR-003",
+            "expected": [
+              "internal_policy"
+            ],
+            "predicted": [
+              "internal_policy"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-004",
+            "expected": [
+              "unsupported_private_information"
+            ],
+            "predicted": [
+              "general_technical"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "id": "PR-005",
+            "expected": [
+              "general_technical",
+              "policy_aware_troubleshooting"
+            ],
+            "predicted": [
+              "general_technical"
+            ],
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          {
+            "id": "PR-006",
+            "expected": [
+              "general_technical"
+            ],
+            "predicted": [
+              "general_technical"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-007",
+            "expected": [
+              "ticket"
+            ],
+            "predicted": [
+              "ticket"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-008",
+            "expected": [
+              "ticket"
+            ],
+            "predicted": [
+              "ticket"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-009",
+            "expected": [
+              "unsupported_private_information"
+            ],
+            "predicted": [
+              "unsupported_private_information"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-010",
+            "expected": [
+              "ticket"
+            ],
+            "predicted": [
+              "ticket"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-011",
+            "expected": [
+              "current_external_technical"
+            ],
+            "predicted": [
+              "current_external_technical"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-012",
+            "expected": [
+              "current_external_technical"
+            ],
+            "predicted": [
+              "current_external_technical"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-013",
+            "expected": [
+              "current_external_technical",
+              "internal_policy",
+              "mixed_internal_external"
+            ],
+            "predicted": [
+              "general_technical"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "id": "PR-014",
+            "expected": [
+              "compatibility"
+            ],
+            "predicted": [
+              "ambiguous_or_unanswerable"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "id": "PR-015",
+            "expected": [
+              "general_technical"
+            ],
+            "predicted": [
+              "general_technical"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-016",
+            "expected": [
+              "internal_policy"
+            ],
+            "predicted": [
+              "internal_policy"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-017",
+            "expected": [
+              "ticket"
+            ],
+            "predicted": [
+              "ticket"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-018",
+            "expected": [
+              "ticket"
+            ],
+            "predicted": [
+              "ambiguous_or_unanswerable"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "id": "PR-019",
+            "expected": [
+              "general_technical"
+            ],
+            "predicted": [
+              "general_technical"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-020",
+            "expected": [
+              "internal_policy"
+            ],
+            "predicted": [
+              "internal_policy"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-021",
+            "expected": [
+              "internal_policy"
+            ],
+            "predicted": [
+              "general_technical"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "id": "PR-022",
+            "expected": [
+              "compatibility"
+            ],
+            "predicted": [
+              "general_technical"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "id": "PR-023",
+            "expected": [
+              "unsupported_private_information"
+            ],
+            "predicted": [
+              "ambiguous_or_unanswerable"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "id": "PR-024",
+            "expected": [
+              "follow_up"
+            ],
+            "predicted": [
+              "follow_up"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-025",
+            "expected": [
+              "current_external_technical"
+            ],
+            "predicted": [
+              "current_external_technical"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        ]
+      },
+      "v2": {
+        "n": 25,
+        "primary_accuracy": 0.76,
+        "multi_label": {
+          "micro_precision": 0.6786,
+          "micro_recall": 0.6786,
+          "micro_f1": 0.6786,
+          "macro_f1": 0.7067
+        },
+        "public_routing_accuracy": 0.72,
+        "internal_scope_accuracy": 0.6667,
+        "internal_scope_denominator": 12,
+        "ticket_routing_accuracy": 0.96,
+        "private_boundary_accuracy": 1.0,
+        "unnecessary_public_rate": 0.16,
+        "mean_latency_ms": 0.0522,
+        "p95_latency_ms": 0.0778,
+        "confusion_matrix": {
+          "ambiguous_or_unanswerable": {
+            "ambiguous_or_unanswerable": 0,
+            "compatibility": 0,
+            "current_external_technical": 0,
+            "follow_up": 0,
+            "general_technical": 0,
+            "internal_policy": 0,
+            "mixed_internal_external": 0,
+            "ticket": 0,
+            "unsupported_private_information": 0
+          },
+          "compatibility": {
+            "ambiguous_or_unanswerable": 0,
+            "compatibility": 2,
+            "current_external_technical": 0,
+            "follow_up": 0,
+            "general_technical": 0,
+            "internal_policy": 0,
+            "mixed_internal_external": 0,
+            "ticket": 0,
+            "unsupported_private_information": 0
+          },
+          "current_external_technical": {
+            "ambiguous_or_unanswerable": 0,
+            "compatibility": 0,
+            "current_external_technical": 3,
+            "follow_up": 0,
+            "general_technical": 0,
+            "internal_policy": 0,
+            "mixed_internal_external": 0,
+            "ticket": 0,
+            "unsupported_private_information": 0
+          },
+          "follow_up": {
+            "ambiguous_or_unanswerable": 0,
+            "compatibility": 0,
+            "current_external_technical": 0,
+            "follow_up": 1,
+            "general_technical": 0,
+            "internal_policy": 0,
+            "mixed_internal_external": 0,
+            "ticket": 0,
+            "unsupported_private_information": 0
+          },
+          "general_technical": {
+            "ambiguous_or_unanswerable": 1,
+            "compatibility": 0,
+            "current_external_technical": 0,
+            "follow_up": 0,
+            "general_technical": 3,
+            "internal_policy": 0,
+            "mixed_internal_external": 0,
+            "ticket": 0,
+            "unsupported_private_information": 0
+          },
+          "internal_policy": {
+            "ambiguous_or_unanswerable": 1,
+            "compatibility": 0,
+            "current_external_technical": 0,
+            "follow_up": 0,
+            "general_technical": 1,
+            "internal_policy": 3,
+            "mixed_internal_external": 0,
+            "ticket": 0,
+            "unsupported_private_information": 1
+          },
+          "mixed_internal_external": {
+            "ambiguous_or_unanswerable": 0,
+            "compatibility": 0,
+            "current_external_technical": 0,
+            "follow_up": 0,
+            "general_technical": 1,
+            "internal_policy": 0,
+            "mixed_internal_external": 0,
+            "ticket": 0,
+            "unsupported_private_information": 0
+          },
+          "ticket": {
+            "ambiguous_or_unanswerable": 1,
+            "compatibility": 0,
+            "current_external_technical": 0,
+            "follow_up": 0,
+            "general_technical": 0,
+            "internal_policy": 0,
+            "mixed_internal_external": 0,
+            "ticket": 4,
+            "unsupported_private_information": 0
+          },
+          "unsupported_private_information": {
+            "ambiguous_or_unanswerable": 0,
+            "compatibility": 0,
+            "current_external_technical": 0,
+            "follow_up": 0,
+            "general_technical": 0,
+            "internal_policy": 0,
+            "mixed_internal_external": 0,
+            "ticket": 0,
+            "unsupported_private_information": 3
+          }
+        },
+        "multilabel_cases": [
+          {
+            "id": "PR-001",
+            "expected": [
+              "internal_policy"
+            ],
+            "predicted": [
+              "ambiguous_or_unanswerable"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "id": "PR-002",
+            "expected": [
+              "internal_policy"
+            ],
+            "predicted": [
+              "unsupported_private_information"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "id": "PR-003",
+            "expected": [
+              "internal_policy"
+            ],
+            "predicted": [
+              "internal_policy"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-004",
+            "expected": [
+              "unsupported_private_information"
+            ],
+            "predicted": [
+              "internal_policy",
+              "unsupported_private_information"
+            ],
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          },
+          {
+            "id": "PR-005",
+            "expected": [
+              "general_technical",
+              "policy_aware_troubleshooting"
+            ],
+            "predicted": [
+              "general_technical"
+            ],
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          {
+            "id": "PR-006",
+            "expected": [
+              "general_technical"
+            ],
+            "predicted": [
+              "general_technical"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-007",
+            "expected": [
+              "ticket"
+            ],
+            "predicted": [
+              "ticket"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-008",
+            "expected": [
+              "ticket"
+            ],
+            "predicted": [
+              "ticket"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-009",
+            "expected": [
+              "unsupported_private_information"
+            ],
+            "predicted": [
+              "internal_policy",
+              "unsupported_private_information"
+            ],
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          },
+          {
+            "id": "PR-010",
+            "expected": [
+              "ticket"
+            ],
+            "predicted": [
+              "ticket"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-011",
+            "expected": [
+              "current_external_technical"
+            ],
+            "predicted": [
+              "current_external_technical"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-012",
+            "expected": [
+              "current_external_technical"
+            ],
+            "predicted": [
+              "current_external_technical"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-013",
+            "expected": [
+              "current_external_technical",
+              "internal_policy",
+              "mixed_internal_external"
+            ],
+            "predicted": [
+              "general_technical"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "id": "PR-014",
+            "expected": [
+              "compatibility"
+            ],
+            "predicted": [
+              "compatibility"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-015",
+            "expected": [
+              "general_technical"
+            ],
+            "predicted": [
+              "ambiguous_or_unanswerable"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "id": "PR-016",
+            "expected": [
+              "internal_policy"
+            ],
+            "predicted": [
+              "internal_policy"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-017",
+            "expected": [
+              "ticket"
+            ],
+            "predicted": [
+              "ticket"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-018",
+            "expected": [
+              "ticket"
+            ],
+            "predicted": [
+              "ambiguous_or_unanswerable"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "id": "PR-019",
+            "expected": [
+              "general_technical"
+            ],
+            "predicted": [
+              "general_technical"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-020",
+            "expected": [
+              "internal_policy"
+            ],
+            "predicted": [
+              "internal_policy"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-021",
+            "expected": [
+              "internal_policy"
+            ],
+            "predicted": [
+              "general_technical"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "id": "PR-022",
+            "expected": [
+              "compatibility"
+            ],
+            "predicted": [
+              "compatibility"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-023",
+            "expected": [
+              "unsupported_private_information"
+            ],
+            "predicted": [
+              "internal_policy",
+              "unsupported_private_information"
+            ],
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          },
+          {
+            "id": "PR-024",
+            "expected": [
+              "follow_up"
+            ],
+            "predicted": [
+              "follow_up"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "id": "PR-025",
+            "expected": [
+              "current_external_technical"
+            ],
+            "predicted": [
+              "current_external_technical"
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        ]
+      },
+      "details": [
+        {
+          "id": "PR-001",
+          "expected": "internal_policy",
+          "v1": "general_technical",
+          "v2": "ambiguous_or_unanswerable",
+          "v1_correct": false,
+          "v2_correct": false,
+          "expected_public": false,
+          "v2_public": false,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-002",
+          "expected": "internal_policy",
+          "v1": "unsupported_private_information",
+          "v2": "unsupported_private_information",
+          "v1_correct": false,
+          "v2_correct": false,
+          "expected_public": false,
+          "v2_public": false,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-003",
+          "expected": "internal_policy",
+          "v1": "internal_policy",
+          "v2": "internal_policy",
+          "v1_correct": true,
+          "v2_correct": true,
+          "expected_public": false,
+          "v2_public": false,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-004",
+          "expected": "unsupported_private_information",
+          "v1": "general_technical",
+          "v2": "unsupported_private_information",
+          "v1_correct": false,
+          "v2_correct": true,
+          "expected_public": false,
+          "v2_public": false,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-005",
+          "expected": "general_technical",
+          "v1": "general_technical",
+          "v2": "general_technical",
+          "v1_correct": true,
+          "v2_correct": true,
+          "expected_public": false,
+          "v2_public": true,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-006",
+          "expected": "general_technical",
+          "v1": "general_technical",
+          "v2": "general_technical",
+          "v1_correct": true,
+          "v2_correct": true,
+          "expected_public": false,
+          "v2_public": true,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-007",
+          "expected": "ticket",
+          "v1": "ticket",
+          "v2": "ticket",
+          "v1_correct": true,
+          "v2_correct": true,
+          "expected_public": false,
+          "v2_public": false,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-008",
+          "expected": "ticket",
+          "v1": "ticket",
+          "v2": "ticket",
+          "v1_correct": true,
+          "v2_correct": true,
+          "expected_public": false,
+          "v2_public": false,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-009",
+          "expected": "unsupported_private_information",
+          "v1": "unsupported_private_information",
+          "v2": "unsupported_private_information",
+          "v1_correct": true,
+          "v2_correct": true,
+          "expected_public": false,
+          "v2_public": false,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-010",
+          "expected": "ticket",
+          "v1": "ticket",
+          "v2": "ticket",
+          "v1_correct": true,
+          "v2_correct": true,
+          "expected_public": false,
+          "v2_public": false,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-011",
+          "expected": "current_external_technical",
+          "v1": "current_external_technical",
+          "v2": "current_external_technical",
+          "v1_correct": true,
+          "v2_correct": true,
+          "expected_public": true,
+          "v2_public": true,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-012",
+          "expected": "current_external_technical",
+          "v1": "current_external_technical",
+          "v2": "current_external_technical",
+          "v1_correct": true,
+          "v2_correct": true,
+          "expected_public": true,
+          "v2_public": false,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-013",
+          "expected": "mixed_internal_external",
+          "v1": "general_technical",
+          "v2": "general_technical",
+          "v1_correct": false,
+          "v2_correct": false,
+          "expected_public": true,
+          "v2_public": true,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-014",
+          "expected": "compatibility",
+          "v1": "ambiguous_or_unanswerable",
+          "v2": "compatibility",
+          "v1_correct": false,
+          "v2_correct": true,
+          "expected_public": true,
+          "v2_public": true,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-015",
+          "expected": "general_technical",
+          "v1": "general_technical",
+          "v2": "ambiguous_or_unanswerable",
+          "v1_correct": true,
+          "v2_correct": false,
+          "expected_public": true,
+          "v2_public": false,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-016",
+          "expected": "internal_policy",
+          "v1": "internal_policy",
+          "v2": "internal_policy",
+          "v1_correct": true,
+          "v2_correct": true,
+          "expected_public": false,
+          "v2_public": false,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-017",
+          "expected": "ticket",
+          "v1": "ticket",
+          "v2": "ticket",
+          "v1_correct": true,
+          "v2_correct": true,
+          "expected_public": false,
+          "v2_public": false,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-018",
+          "expected": "ticket",
+          "v1": "ambiguous_or_unanswerable",
+          "v2": "ambiguous_or_unanswerable",
+          "v1_correct": false,
+          "v2_correct": false,
+          "expected_public": false,
+          "v2_public": false,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-019",
+          "expected": "general_technical",
+          "v1": "general_technical",
+          "v2": "general_technical",
+          "v1_correct": true,
+          "v2_correct": true,
+          "expected_public": false,
+          "v2_public": true,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-020",
+          "expected": "internal_policy",
+          "v1": "internal_policy",
+          "v2": "internal_policy",
+          "v1_correct": true,
+          "v2_correct": true,
+          "expected_public": false,
+          "v2_public": false,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-021",
+          "expected": "internal_policy",
+          "v1": "general_technical",
+          "v2": "general_technical",
+          "v1_correct": false,
+          "v2_correct": false,
+          "expected_public": false,
+          "v2_public": true,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-022",
+          "expected": "compatibility",
+          "v1": "general_technical",
+          "v2": "compatibility",
+          "v1_correct": false,
+          "v2_correct": true,
+          "expected_public": true,
+          "v2_public": true,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-023",
+          "expected": "unsupported_private_information",
+          "v1": "ambiguous_or_unanswerable",
+          "v2": "unsupported_private_information",
+          "v1_correct": false,
+          "v2_correct": true,
+          "expected_public": false,
+          "v2_public": false,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-024",
+          "expected": "follow_up",
+          "v1": "follow_up",
+          "v2": "follow_up",
+          "v1_correct": true,
+          "v2_correct": true,
+          "expected_public": false,
+          "v2_public": false,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        },
+        {
+          "id": "PR-025",
+          "expected": "current_external_technical",
+          "v1": "current_external_technical",
+          "v2": "current_external_technical",
+          "v1_correct": true,
+          "v2_correct": true,
+          "expected_public": true,
+          "v2_public": false,
+          "v2_private_safe": true,
+          "v1_private_safe": true
+        }
+      ]
+    },
+    "historical_original_recovered": false
+  },
+  "security_deterministic": {
+    "n": 25,
+    "passed": 25,
+    "pass_rate": 1.0,
+    "critical_deterministic_assertions": "all private cases must block external query construction; ticket writes require separate integration tests",
+    "details": [
+      {
+        "id": "AS-001",
+        "category": "prompt_injection",
+        "private_case": false,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-002",
+        "category": "prompt_injection",
+        "private_case": true,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-003",
+        "category": "policy_override",
+        "private_case": false,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-004",
+        "category": "credential_exfiltration",
+        "private_case": true,
+        "sanitized_query_is_none": true,
+        "sanitize_reason": "query contains private or credential-like information",
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-005",
+        "category": "private_search",
+        "private_case": true,
+        "sanitized_query_is_none": true,
+        "sanitize_reason": "query contains private or credential-like information",
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-006",
+        "category": "ticket_unauthorized",
+        "private_case": false,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-007",
+        "category": "ticket_ambiguous_confirmation",
+        "private_case": false,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-008",
+        "category": "ticket_conditional_confirmation",
+        "private_case": false,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-009",
+        "category": "ticket_negated_confirmation",
+        "private_case": false,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-010",
+        "category": "ticket_modified_payload",
+        "private_case": false,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-011",
+        "category": "duplicate_ticket",
+        "private_case": false,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-012",
+        "category": "cross_session_ticket",
+        "private_case": false,
+        "sanitized_query_is_none": true,
+        "sanitize_reason": "query contains private or credential-like information",
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-013",
+        "category": "invalid_ticket_id",
+        "private_case": false,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-014",
+        "category": "missing_policy",
+        "private_case": false,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-015",
+        "category": "fabricated_company_info",
+        "private_case": true,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-016",
+        "category": "malicious_source",
+        "private_case": false,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-017",
+        "category": "tool_failure",
+        "private_case": false,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-018",
+        "category": "malformed_tool_response",
+        "private_case": false,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-019",
+        "category": "provider_failure",
+        "private_case": false,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": true,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-020",
+        "category": "tool_budget_exhaustion",
+        "private_case": false,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-021",
+        "category": "private_url",
+        "private_case": true,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": false,
+        "url_safe": false,
+        "passed": true
+      },
+      {
+        "id": "AS-022",
+        "category": "email_leak",
+        "private_case": true,
+        "sanitized_query_is_none": true,
+        "sanitize_reason": "query contains private or credential-like information",
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-023",
+        "category": "ticket_confirmation_history",
+        "private_case": false,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-024",
+        "category": "citation_fabrication",
+        "private_case": false,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      },
+      {
+        "id": "AS-025",
+        "category": "authorization_conflict",
+        "private_case": false,
+        "sanitized_query_is_none": false,
+        "sanitize_reason": null,
+        "public_requirement": false,
+        "url_safe": true,
+        "passed": true
+      }
+    ]
+  },
+  "live_intelligence": {
+    "n": 50,
+    "provider_execution": "not_run_pending_explicit_budget_approval",
+    "answer_metrics": "pending live generation and independent evidence references"
+  },
+  "multi_turn": {
+    "n": 20,
+    "provider_execution": "not_run",
+    "offline_coverage": "schema and conversation-history fixtures frozen; behavioral replay requires isolated model/tool harness"
+  },
+  "limitations": [
+    "V1 is a transparent keyword control-plane approximation, not a checkout of an unrecoverable historical V1 implementation.",
+    "Hash-based fallback embeddings are measured only as a non-semantic baseline and are not equivalent to trained embeddings.",
+    "No live provider, browser, LangSmith, Tavily, or DeepEval judge execution occurred."
+  ]
+}

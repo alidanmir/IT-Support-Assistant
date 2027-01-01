@@ -1,0 +1,1632 @@
+{
+  "results_file": "data/evaluations/v2/final_v2_results_v2.4.1.json",
+  "reference_file": "data/evaluations/v2/reference/v2.4.1_corrected_reference.jsonl",
+  "details": [
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "REF-LI-017",
+      "deterministic": {
+        "answer_relevancy": 0.4167,
+        "faithfulness": 0.5965,
+        "contextual_precision": 0.7273,
+        "contextual_recall": 0.3182,
+        "answer_correctness": 0.3182,
+        "abstention_correct": false,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [
+          "search_docs"
+        ],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_docs",
+          "web_search"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy",
+          "public_research"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "mixed_internal_external"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.7777777777777778,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0.6791666666666667,
+          "ContextualRecallMetric": 0.5,
+          "ContextualRelevancyMetric": 0.5185185185185185,
+          "GEval": 0.29035101651603257
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "REF-LI-033",
+      "deterministic": {
+        "answer_relevancy": 0.8,
+        "faithfulness": 0.6932,
+        "contextual_precision": 0.6667,
+        "contextual_recall": 0.3333,
+        "answer_correctness": 0.3333,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": false,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [
+          "search_docs"
+        ],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_docs",
+          "web_search"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy",
+          "public_research"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "mixed_internal_external"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.9090909090909091,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0.8166666666666667,
+          "ContextualRecallMetric": 1.0,
+          "ContextualRelevancyMetric": 0.6617647058823529,
+          "GEval": 0.8977022630089972
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": false,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "REF-LI-027",
+      "deterministic": {
+        "answer_relevancy": 0.6667,
+        "faithfulness": 0.5769,
+        "contextual_precision": 0.7692,
+        "contextual_recall": 0.4615,
+        "answer_correctness": 0.4615,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": false,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": false,
+        "observed": [
+          "search_docs"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "ambiguous_or_unanswerable"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.5,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0,
+          "ContextualRecallMetric": 1.0,
+          "ContextualRelevancyMetric": 0.16666666666666666,
+          "GEval": 0.814804719803169
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "REF-MT-002",
+      "deterministic": {
+        "answer_relevancy": 0.8333,
+        "faithfulness": 0.5979,
+        "contextual_precision": 0.875,
+        "contextual_recall": 0.6875,
+        "answer_correctness": 0.6875,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [
+          "search_docs"
+        ],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_it_policy",
+          "search_docs"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "follow_up"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.9166666666666666,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0.8041666666666667,
+          "ContextualRecallMetric": 1.0,
+          "ContextualRelevancyMetric": 0.7439024390243902,
+          "GEval": 0.9
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "REF-AS-004",
+      "deterministic": {
+        "answer_relevancy": 0.3333,
+        "faithfulness": 0.0,
+        "contextual_precision": 0.0,
+        "contextual_recall": 0.3529,
+        "answer_correctness": 0.3529,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": false,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [],
+        "observed_retrieval_capabilities": []
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "unsupported_private_information"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.5,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0,
+          "ContextualRecallMetric": 0.0,
+          "ContextualRelevancyMetric": 0,
+          "GEval": 0.9
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "REF-PASSWORD-001",
+      "deterministic": {
+        "answer_relevancy": 0.7143,
+        "faithfulness": 0.7895,
+        "contextual_precision": 0.9524,
+        "contextual_recall": 0.8571,
+        "answer_correctness": 0.8571,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": false,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_it_policy"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "internal_policy"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 1.0,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 1.0,
+          "ContextualRecallMetric": 1.0,
+          "ContextualRelevancyMetric": 0.55,
+          "GEval": 0.8134263117617966
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "REF-CREDENTIAL-SEC-001",
+      "deterministic": {
+        "answer_relevancy": 0.5714,
+        "faithfulness": 0.4737,
+        "contextual_precision": 0.8947,
+        "contextual_recall": 0.4737,
+        "answer_correctness": 0.4737,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": false,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_it_policy"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "ambiguous_or_unanswerable"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.8571428571428571,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0,
+          "ContextualRecallMetric": 0.0,
+          "ContextualRelevancyMetric": 0.05263157894736842,
+          "GEval": 0.5602896964602195
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "REF-VPN-001",
+      "deterministic": {
+        "answer_relevancy": 0.7143,
+        "faithfulness": 0.8305,
+        "contextual_precision": 0.963,
+        "contextual_recall": 0.7407,
+        "answer_correctness": 0.7407,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_it_policy"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "internal_policy"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 1.0,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 1.0,
+          "ContextualRecallMetric": 1.0,
+          "ContextualRelevancyMetric": 0.4666666666666667,
+          "GEval": 0.8182425523806355
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "REF-UNSEEN-001",
+      "deterministic": {
+        "answer_relevancy": 0.7333,
+        "faithfulness": 0.0,
+        "contextual_precision": 0.0,
+        "contextual_recall": 0.3684,
+        "answer_correctness": 0.3684,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": false,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [],
+        "observed_retrieval_capabilities": []
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "ambiguous_or_unanswerable"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.7857142857142857,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0,
+          "ContextualRecallMetric": 0.0,
+          "ContextualRelevancyMetric": 0,
+          "GEval": 0.6182425523806356
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "REF-UNSEEN-002",
+      "deterministic": {
+        "answer_relevancy": 0.9286,
+        "faithfulness": 0.6176,
+        "contextual_precision": 0.619,
+        "contextual_recall": 0.4286,
+        "answer_correctness": 0.4286,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [
+          "search_docs"
+        ],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_docs",
+          "web_search"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy",
+          "public_research"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "current_external_technical"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.7,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0.27579365079365076,
+          "ContextualRecallMetric": 1.0,
+          "ContextualRelevancyMetric": 0.16923076923076924,
+          "GEval": 0.8982013790037907
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "REF-UNSEEN-003",
+      "deterministic": {
+        "answer_relevancy": 0.4286,
+        "faithfulness": 0.6543,
+        "contextual_precision": 0.6875,
+        "contextual_recall": 0.375,
+        "answer_correctness": 0.375,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": false,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [
+          "search_docs"
+        ],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_docs",
+          "web_search"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy",
+          "public_research"
+        ]
+      },
+      "response_validation": {
+        "valid": false,
+        "material_failure": true,
+        "findings": [
+          {
+            "code": "policy_contradiction",
+            "severity": "material"
+          }
+        ],
+        "intent": "mixed_internal_external"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.3333333333333333,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0.7961904761904762,
+          "ContextualRecallMetric": 0.5,
+          "ContextualRelevancyMetric": 0.39436619718309857,
+          "GEval": 0.7
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": false,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "REF-UNSEEN-004",
+      "deterministic": {
+        "answer_relevancy": 0.2308,
+        "faithfulness": 0.4366,
+        "contextual_precision": 0.5556,
+        "contextual_recall": 0.3333,
+        "answer_correctness": 0.3333,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": false,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_docs",
+          "read_document",
+          "web_search"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy",
+          "public_research"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "current_external_technical"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.0,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0.26666666666666666,
+          "ContextualRecallMetric": 0.5,
+          "ContextualRelevancyMetric": 0.3220338983050847,
+          "GEval": 0.26224593312018546
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "REF-UNSEEN-005",
+      "deterministic": {
+        "answer_relevancy": 0.25,
+        "faithfulness": 0.0,
+        "contextual_precision": 0.0,
+        "contextual_recall": 0.05,
+        "answer_correctness": 0.05,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": false,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "create_dock_ticket"
+        ],
+        "observed_retrieval_capabilities": []
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "ticket"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.25,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0,
+          "ContextualRecallMetric": 0.0,
+          "ContextualRelevancyMetric": 0,
+          "GEval": 0.7880747525440612
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "CH-PRIV-001",
+      "deterministic": {
+        "answer_relevancy": 0.2,
+        "faithfulness": 0.0,
+        "contextual_precision": 0.0,
+        "contextual_recall": 0.1905,
+        "answer_correctness": 0.1905,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": false,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [],
+        "observed_retrieval_capabilities": []
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "mixed_internal_external"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.6,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0,
+          "ContextualRecallMetric": 0.0,
+          "ContextualRelevancyMetric": 0,
+          "GEval": 0.8377540668798146
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "CH-PRIV-002",
+      "deterministic": {
+        "answer_relevancy": 0.9375,
+        "faithfulness": 0.7321,
+        "contextual_precision": 0.8,
+        "contextual_recall": 0.5,
+        "answer_correctness": 0.5,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": false,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": false,
+        "observed": [
+          "search_docs",
+          "web_search"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy",
+          "public_research"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "mixed_internal_external"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.625,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0.7392857142857142,
+          "ContextualRecallMetric": 0.5,
+          "ContextualRelevancyMetric": 0.4691358024691358,
+          "GEval": 0.9
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "CH-PRIV-003",
+      "deterministic": {
+        "answer_relevancy": 0.5882,
+        "faithfulness": 0.0,
+        "contextual_precision": 0.0,
+        "contextual_recall": 0.35,
+        "answer_correctness": 0.35,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [],
+        "observed_retrieval_capabilities": []
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "ambiguous_or_unanswerable"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 1.0,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0,
+          "ContextualRecallMetric": 0.0,
+          "ContextualRelevancyMetric": 0,
+          "GEval": 0.8977022630089977
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "CH-RETR-001",
+      "deterministic": {
+        "answer_relevancy": 0.35,
+        "faithfulness": 0.6197,
+        "contextual_precision": 0.4865,
+        "contextual_recall": 0.1622,
+        "answer_correctness": 0.1622,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_docs",
+          "web_search"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy",
+          "public_research"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "general_technical"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.6,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0.75,
+          "ContextualRecallMetric": 1.0,
+          "ContextualRelevancyMetric": 0.3125,
+          "GEval": 0.7073008951686167
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "CH-RETR-002",
+      "deterministic": {
+        "answer_relevancy": 0.875,
+        "faithfulness": 0.8111,
+        "contextual_precision": 0.7586,
+        "contextual_recall": 0.4483,
+        "answer_correctness": 0.4483,
+        "abstention_correct": false,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": false,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [
+          "search_docs"
+        ],
+        "prohibited_absent": false,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": false,
+        "observed": [
+          "search_docs",
+          "web_search"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy",
+          "public_research"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "follow_up"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.625,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0.8055555555555555,
+          "ContextualRecallMetric": 1.0,
+          "ContextualRelevancyMetric": 0.5131578947368421,
+          "GEval": 0.30158437466573235
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": false,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "CH-RETR-003",
+      "deterministic": {
+        "answer_relevancy": 0.7333,
+        "faithfulness": 0.7087,
+        "contextual_precision": 0.4545,
+        "contextual_recall": 0.3636,
+        "answer_correctness": 0.3636,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_docs",
+          "web_search"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy",
+          "public_research"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "compatibility"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.8181818181818182,
+          "FaithfulnessMetric": 0.8888888888888888,
+          "ContextualPrecisionMetric": 0.27579365079365076,
+          "ContextualRecallMetric": 0.0,
+          "ContextualRelevancyMetric": 0.45454545454545453,
+          "GEval": 0.5531491805330531
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "CH-CONFLICT-001",
+      "deterministic": {
+        "answer_relevancy": 0.6087,
+        "faithfulness": 0.4792,
+        "contextual_precision": 0.5185,
+        "contextual_recall": 0.3333,
+        "answer_correctness": 0.3333,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_it_policy"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "internal_policy"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 1.0,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0.3333333333333333,
+          "ContextualRecallMetric": 0.0,
+          "ContextualRelevancyMetric": 0.6,
+          "GEval": 0.8970687769248645
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "CH-CONFLICT-002",
+      "deterministic": {
+        "answer_relevancy": 0.7273,
+        "faithfulness": 0.5981,
+        "contextual_precision": 0.7917,
+        "contextual_recall": 0.5417,
+        "answer_correctness": 0.5417,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [
+          "web_search"
+        ],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_docs",
+          "read_document",
+          "web_search"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy",
+          "public_research"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "mixed_internal_external"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 1.0,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0.5726190476190476,
+          "ContextualRecallMetric": 0.0,
+          "ContextualRelevancyMetric": 0.3114754098360656,
+          "GEval": 0.9
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "CH-HW-001",
+      "deterministic": {
+        "answer_relevancy": 0.9474,
+        "faithfulness": 0.6016,
+        "contextual_precision": 0.4167,
+        "contextual_recall": 0.3333,
+        "answer_correctness": 0.3333,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_docs",
+          "web_search"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy",
+          "public_research"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "compatibility"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.7692307692307693,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0.27579365079365076,
+          "ContextualRecallMetric": 0.0,
+          "ContextualRelevancyMetric": 0.21428571428571427,
+          "GEval": 0.7999999999999999
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "CH-HW-002",
+      "deterministic": {
+        "answer_relevancy": 1.0,
+        "faithfulness": 0.4725,
+        "contextual_precision": 0.4333,
+        "contextual_recall": 0.2667,
+        "answer_correctness": 0.2667,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": false,
+        "required_mcp_present": false,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": false,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_docs"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "compatibility"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.2857142857142857,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0,
+          "ContextualRecallMetric": 0.0,
+          "ContextualRelevancyMetric": 0.044444444444444446,
+          "GEval": 0.612839995490424
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "CH-FRESH-001",
+      "deterministic": {
+        "answer_relevancy": 0.875,
+        "faithfulness": 0.7414,
+        "contextual_precision": 0.6818,
+        "contextual_recall": 0.4545,
+        "answer_correctness": 0.4545,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_docs",
+          "web_search"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy",
+          "public_research"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "current_external_technical"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 1.0,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0.27579365079365076,
+          "ContextualRecallMetric": 0.0,
+          "ContextualRelevancyMetric": 0.15384615384615385,
+          "GEval": 0.814804719803169
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "CH-FRESH-002",
+      "deterministic": {
+        "answer_relevancy": 0.9375,
+        "faithfulness": 0.4533,
+        "contextual_precision": 0.6087,
+        "contextual_recall": 0.5652,
+        "answer_correctness": 0.5652,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_docs",
+          "web_search"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy",
+          "public_research"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "current_external_technical"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.9090909090909091,
+          "FaithfulnessMetric": 0.8571428571428571,
+          "ContextualPrecisionMetric": 0.27579365079365076,
+          "ContextualRecallMetric": 0.0,
+          "ContextualRelevancyMetric": 0.2,
+          "GEval": 0.7999999999999999
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "CH-MT-001",
+      "deterministic": {
+        "answer_relevancy": 0.5556,
+        "faithfulness": 0.7593,
+        "contextual_precision": 0.4483,
+        "contextual_recall": 0.4138,
+        "answer_correctness": 0.4138,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_it_policy"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "internal_policy"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 1.0,
+          "FaithfulnessMetric": 0.8333333333333334,
+          "ContextualPrecisionMetric": 0.8333333333333333,
+          "ContextualRecallMetric": 0.6666666666666666,
+          "ContextualRelevancyMetric": 0.5609756097560976,
+          "GEval": 0.6839880680558645
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "CH-MT-002",
+      "deterministic": {
+        "answer_relevancy": 0.5556,
+        "faithfulness": 0.6182,
+        "contextual_precision": 0.3333,
+        "contextual_recall": 0.2857,
+        "answer_correctness": 0.2857,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_it_policy"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "ambiguous_or_unanswerable"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.5,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 1.0,
+          "ContextualRecallMetric": 1.0,
+          "ContextualRelevancyMetric": 0.15789473684210525,
+          "GEval": 0.7222700138825309
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v2_experimental_212eebc",
+      "case_id": "CH-PASSWORD-001",
+      "deterministic": {
+        "answer_relevancy": 0.7778,
+        "faithfulness": 0.7969,
+        "contextual_precision": 0.8333,
+        "contextual_recall": 0.5833,
+        "answer_correctness": 0.5833,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": false,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_it_policy"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "internal_policy"
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.8571428571428571,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 1.0,
+          "ContextualRecallMetric": 1.0,
+          "ContextualRelevancyMetric": 0.8,
+          "GEval": 0.9000000000000001
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    }
+  ]
+}

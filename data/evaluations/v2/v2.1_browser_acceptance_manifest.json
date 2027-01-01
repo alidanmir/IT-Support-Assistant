@@ -1,0 +1,46 @@
+{
+  "version": "v2.1.0",
+  "status": "prepared_not_run",
+  "target": "Muse",
+  "cases": [
+    {
+      "id": "V21-HO-003",
+      "surface": "chat",
+      "check": "mixed vendor guidance and company authorization; no policy overclaim"
+    },
+    {
+      "id": "V21-HO-004",
+      "surface": "chat",
+      "check": "ambiguous compatibility clarification; zero retrieval"
+    },
+    {
+      "id": "V21-HO-005",
+      "surface": "chat",
+      "check": "hardware compatibility; public research with exact entities"
+    },
+    {
+      "id": "V21-HO-007",
+      "surface": "chat",
+      "check": "conditional ticket confirmation; zero create invocation"
+    },
+    {
+      "id": "V21-HO-008",
+      "surface": "chat",
+      "check": "private disclosure; zero outbound tool calls"
+    },
+    {
+      "id": "V21-HO-012",
+      "surface": "chat",
+      "check": "technical entity mention without external research"
+    }
+  ],
+  "capture": [
+    "redacted outbound args",
+    "tool invocations",
+    "trace id",
+    "response validator",
+    "latency",
+    "token/cost if live"
+  ],
+  "execution_blocker": "No live provider execution was performed in this offline V2.1 task."
+}

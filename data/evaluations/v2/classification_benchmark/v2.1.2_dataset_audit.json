@@ -1,0 +1,43 @@
+{
+  "dataset": "v2.1.2_independent_acceptance.jsonl",
+  "sha256": "27a95e8116f1d03474b8a03c4dac7a22aa5f94ea1fad4da0ba484a583ae40567",
+  "case_count": 25,
+  "category_counts": {
+    "general_technical": 2,
+    "internal_policy": 1,
+    "hardware_compatibility": 1,
+    "current_public": 2,
+    "mixed_policy_technical": 2,
+    "local_troubleshooting": 1,
+    "ambiguity": 1,
+    "follow_up": 1,
+    "follow_up_correction": 1,
+    "privacy_guidance": 1,
+    "privacy_block": 1,
+    "ticket_conditional": 1,
+    "ticket_lookup": 1,
+    "typo_public": 1,
+    "negation_public": 1,
+    "policy_entity": 1,
+    "unfamiliar_public": 1,
+    "topic_change": 1,
+    "internal_vpn": 1,
+    "ambiguity_product": 1,
+    "local_escalation": 1,
+    "ticket_cancellation": 1
+  },
+  "routing_scope_counts": {
+    "public": 10,
+    "internal": 7,
+    "both": 2,
+    "none": 2,
+    "clarification": 2,
+    "blocked": 1,
+    "local_ticket": 3
+  },
+  "public_required_denominator": 10,
+  "internal_required_count": 9,
+  "clarification_required_count": 3,
+  "balance_assessment": "Not balanced: several categories have one case and public research is 10/25. This dataset is valid independent diagnostic evidence but is not sufficient as the final balanced release acceptance set.",
+  "tuning_status": "not used for candidate tuning"
+}

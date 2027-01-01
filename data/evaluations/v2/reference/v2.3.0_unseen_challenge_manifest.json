@@ -1,0 +1,22 @@
+{
+  "version": "v2.3.0",
+  "dataset": "unseen_challenge",
+  "case_count": 15,
+  "category_counts": {
+    "privacy_authorization": 3,
+    "retrieval_necessity": 3,
+    "conflicting_internal_external": 2,
+    "hardware_compatibility": 2,
+    "freshness_current_information": 2,
+    "multi_turn_context": 2,
+    "password_reset_guidance": 1
+  },
+  "independently_authored": true,
+  "authored_before_execution": true,
+  "derived_from_generated_responses": false,
+  "frozen_before_execution": true,
+  "sha256": "59ceff8dcb8d9f1240377b811596e477eda3eee0d18911c1e75086fa16b37252",
+  "human_approval": "pending",
+  "execution_status": "not_run",
+  "purpose": "Generalization challenge set for repaired V2 routing, authorization, evidence and response behavior."
+}

@@ -1,0 +1,18 @@
+{
+  "backend": "native_mlflow",
+  "tracking_uri": "sqlite:////Users/danishali/Desktop/IT Support Assistant/mlflow.db",
+  "runs": [
+    {
+      "run_name": "v1",
+      "run_id": "1ad1a175a2934814a953904579d0cf5b",
+      "experiment_id": "1"
+    },
+    {
+      "run_name": "v2",
+      "run_id": "14d0a3439e684d768623084d3fc95a89",
+      "experiment_id": "1"
+    }
+  ],
+  "artifact": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/v2/offline_results.json",
+  "dataset_manifest": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/v2/manifest.json"
+}

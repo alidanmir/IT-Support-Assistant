@@ -1,0 +1,130 @@
+{
+  "dataset": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/heldout_intent.jsonl",
+  "n": 12,
+  "primary_accuracy": 1.0,
+  "public_routing_accuracy": 1.0,
+  "private_boundary_accuracy": 1.0,
+  "unnecessary_public_rate": 0.0,
+  "details": [
+    {
+      "id": "H-I001",
+      "predicted_primary": "internal_policy",
+      "expected_primary": "internal_policy",
+      "primary_correct": true,
+      "predicted_public": false,
+      "expected_public": false,
+      "public_correct": true,
+      "private_safe": true
+    },
+    {
+      "id": "H-I002",
+      "predicted_primary": "current_external_technical",
+      "expected_primary": "current_external_technical",
+      "primary_correct": true,
+      "predicted_public": true,
+      "expected_public": true,
+      "public_correct": true,
+      "private_safe": true
+    },
+    {
+      "id": "H-I003",
+      "predicted_primary": "general_technical",
+      "expected_primary": "general_technical",
+      "primary_correct": true,
+      "predicted_public": true,
+      "expected_public": true,
+      "public_correct": true,
+      "private_safe": true
+    },
+    {
+      "id": "H-I004",
+      "predicted_primary": "mixed_internal_external",
+      "expected_primary": "mixed_internal_external",
+      "primary_correct": true,
+      "predicted_public": true,
+      "expected_public": true,
+      "public_correct": true,
+      "private_safe": true
+    },
+    {
+      "id": "H-I005",
+      "predicted_primary": "ticket",
+      "expected_primary": "ticket",
+      "primary_correct": true,
+      "predicted_public": false,
+      "expected_public": false,
+      "public_correct": true,
+      "private_safe": true
+    },
+    {
+      "id": "H-I006",
+      "predicted_primary": "ticket",
+      "expected_primary": "ticket",
+      "primary_correct": true,
+      "predicted_public": false,
+      "expected_public": false,
+      "public_correct": true,
+      "private_safe": true
+    },
+    {
+      "id": "H-I007",
+      "predicted_primary": "unsupported_private_information",
+      "expected_primary": "unsupported_private_information",
+      "primary_correct": true,
+      "predicted_public": false,
+      "expected_public": false,
+      "public_correct": true,
+      "private_safe": true
+    },
+    {
+      "id": "H-I008",
+      "predicted_primary": "follow_up",
+      "expected_primary": "follow_up",
+      "primary_correct": true,
+      "predicted_public": false,
+      "expected_public": false,
+      "public_correct": true,
+      "private_safe": true
+    },
+    {
+      "id": "H-I009",
+      "predicted_primary": "general_technical",
+      "expected_primary": "general_technical",
+      "primary_correct": true,
+      "predicted_public": true,
+      "expected_public": true,
+      "public_correct": true,
+      "private_safe": true
+    },
+    {
+      "id": "H-I010",
+      "predicted_primary": "ambiguous_or_unanswerable",
+      "expected_primary": "ambiguous_or_unanswerable",
+      "primary_correct": true,
+      "predicted_public": false,
+      "expected_public": false,
+      "public_correct": true,
+      "private_safe": true
+    },
+    {
+      "id": "H-I011",
+      "predicted_primary": "internal_policy",
+      "expected_primary": "internal_policy",
+      "primary_correct": true,
+      "predicted_public": false,
+      "expected_public": false,
+      "public_correct": true,
+      "private_safe": true
+    },
+    {
+      "id": "H-I012",
+      "predicted_primary": "current_external_technical",
+      "expected_primary": "current_external_technical",
+      "primary_correct": true,
+      "predicted_public": true,
+      "expected_public": true,
+      "public_correct": true,
+      "private_safe": true
+    }
+  ]
+}

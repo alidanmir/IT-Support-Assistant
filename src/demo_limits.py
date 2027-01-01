@@ -2,13 +2,32 @@
 from __future__ import annotations
 
 import os
+import re
 import threading
 import time
 from collections import defaultdict, deque
 
-import tiktoken
+try:
+    import tiktoken
 
-_ENCODING = tiktoken.get_encoding("o200k_base")
+    _ENCODING = tiktoken.get_encoding("o200k_base")
+    _TOKENIZER_MODE = "tiktoken"
+except Exception:
+    # Tokenizer data is normally bundled/cached in deployed environments, but
+    # loading it can otherwise make an offline test or degraded deployment try
+    # to reach OpenAI's blob storage during module import. A conservative local
+    # approximation keeps the safety budget active without requiring network.
+    class _FallbackEncoding:
+        _pattern = re.compile(r"\w+|[^\w\s]", re.UNICODE)
+
+        def encode(self, text, disallowed_special=()):
+            return self._pattern.findall(str(text))
+
+        def decode(self, tokens):
+            return " ".join(str(token) for token in tokens)
+
+    _ENCODING = _FallbackEncoding()
+    _TOKENIZER_MODE = "local_approximation"
 
 
 class DemoLimitExceeded(Exception):

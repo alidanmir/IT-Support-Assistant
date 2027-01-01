@@ -1,0 +1,100 @@
+{
+  "dataset": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/retrieval_eval.jsonl",
+  "n": 10,
+  "measurements": [
+    {
+      "id": "H-R001",
+      "raw_evidence_tokens": 1239,
+      "package_tokens": 1174,
+      "latency_ms": 715.1349,
+      "internal_evidence": 4,
+      "external_evidence": 0,
+      "unknowns": 1
+    },
+    {
+      "id": "H-R002",
+      "raw_evidence_tokens": 1225,
+      "package_tokens": 1026,
+      "latency_ms": 6.3185,
+      "internal_evidence": 3,
+      "external_evidence": 0,
+      "unknowns": 0
+    },
+    {
+      "id": "H-R003",
+      "raw_evidence_tokens": 1428,
+      "package_tokens": 1371,
+      "latency_ms": 6.4144,
+      "internal_evidence": 4,
+      "external_evidence": 0,
+      "unknowns": 1
+    },
+    {
+      "id": "H-R004",
+      "raw_evidence_tokens": 1416,
+      "package_tokens": 1486,
+      "latency_ms": 6.125,
+      "internal_evidence": 5,
+      "external_evidence": 0,
+      "unknowns": 0
+    },
+    {
+      "id": "H-R005",
+      "raw_evidence_tokens": 1416,
+      "package_tokens": 1483,
+      "latency_ms": 46.5626,
+      "internal_evidence": 5,
+      "external_evidence": 0,
+      "unknowns": 0
+    },
+    {
+      "id": "H-R006",
+      "raw_evidence_tokens": 1421,
+      "package_tokens": 1356,
+      "latency_ms": 15.6049,
+      "internal_evidence": 4,
+      "external_evidence": 0,
+      "unknowns": 0
+    },
+    {
+      "id": "H-R007",
+      "raw_evidence_tokens": 1266,
+      "package_tokens": 1059,
+      "latency_ms": 8.2311,
+      "internal_evidence": 3,
+      "external_evidence": 0,
+      "unknowns": 0
+    },
+    {
+      "id": "H-R008",
+      "raw_evidence_tokens": 1411,
+      "package_tokens": 1354,
+      "latency_ms": 6.8064,
+      "internal_evidence": 4,
+      "external_evidence": 0,
+      "unknowns": 1
+    },
+    {
+      "id": "H-R009",
+      "raw_evidence_tokens": 1271,
+      "package_tokens": 1074,
+      "latency_ms": 6.3317,
+      "internal_evidence": 3,
+      "external_evidence": 0,
+      "unknowns": 1
+    },
+    {
+      "id": "H-R010",
+      "raw_evidence_tokens": 1624,
+      "package_tokens": 1691,
+      "latency_ms": 8.546,
+      "internal_evidence": 5,
+      "external_evidence": 0,
+      "unknowns": 0
+    }
+  ],
+  "mean_raw_evidence_tokens": 1371.7,
+  "mean_package_tokens": 1307.4,
+  "mean_latency_ms": 82.6076,
+  "answer_quality_comparison": "deferred; requires provider-backed generation and explicit budget approval"
+}

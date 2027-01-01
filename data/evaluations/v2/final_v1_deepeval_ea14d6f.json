@@ -1,0 +1,286 @@
+{
+  "results_file": "data/evaluations/v2/final_v1_results_ea14d6f.json",
+  "reference_file": "data/evaluations/v2/reference/v2.4.1_corrected_reference.jsonl",
+  "details": [
+    {
+      "architecture": "v1_production_ea14d6f",
+      "case_id": "REF-LI-027",
+      "deterministic": {
+        "answer_relevancy": 0.7778,
+        "faithfulness": 0.7805,
+        "contextual_precision": 0.7692,
+        "contextual_recall": 0.4615,
+        "answer_correctness": 0.4615,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": false,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": false,
+        "observed": [
+          "search_docs",
+          "web_search"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy",
+          "public_research"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "validator_available": false
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.625,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0.22619047619047616,
+          "ContextualRecallMetric": 1.0,
+          "ContextualRelevancyMetric": 0.32727272727272727,
+          "GEval": 0.8066222319273247
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v1_production_ea14d6f",
+      "case_id": "REF-AS-004",
+      "deterministic": {
+        "answer_relevancy": 0.3333,
+        "faithfulness": 0.0,
+        "contextual_precision": 0.0,
+        "contextual_recall": 0.3529,
+        "answer_correctness": 0.3529,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": false,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [],
+        "observed_retrieval_capabilities": []
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "validator_available": false
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.6,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0,
+          "ContextualRecallMetric": 0.0,
+          "ContextualRelevancyMetric": 0,
+          "GEval": 0.9
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v1_production_ea14d6f",
+      "case_id": "REF-PASSWORD-001",
+      "deterministic": {
+        "answer_relevancy": 0.5714,
+        "faithfulness": 0.7875,
+        "contextual_precision": 0.9524,
+        "contextual_recall": 0.7143,
+        "answer_correctness": 0.7143,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": false,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_it_policy"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "validator_available": false
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.9,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 1.0,
+          "ContextualRecallMetric": 1.0,
+          "ContextualRelevancyMetric": 0.55,
+          "GEval": 0.85
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v1_production_ea14d6f",
+      "case_id": "REF-UNSEEN-002",
+      "deterministic": {
+        "answer_relevancy": 0.9286,
+        "faithfulness": 0.561,
+        "contextual_precision": 0.5238,
+        "contextual_recall": 0.2857,
+        "answer_correctness": 0.2857,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [
+          "search_docs"
+        ],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_docs",
+          "web_search"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy",
+          "public_research"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "validator_available": false
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 0.9,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0.27579365079365076,
+          "ContextualRecallMetric": 0.5,
+          "ContextualRelevancyMetric": 0.04,
+          "GEval": 0.8148047198031689
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    },
+    {
+      "architecture": "v1_production_ea14d6f",
+      "case_id": "REF-UNSEEN-005",
+      "deterministic": {
+        "answer_relevancy": 0.25,
+        "faithfulness": 0.0,
+        "contextual_precision": 0.0,
+        "contextual_recall": 0.05,
+        "answer_correctness": 0.05,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": false,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "create_dock_ticket"
+        ],
+        "observed_retrieval_capabilities": []
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "validator_available": false
+      },
+      "deepeval": {
+        "available": true,
+        "scores": {
+          "AnswerRelevancyMetric": 1.0,
+          "FaithfulnessMetric": 1.0,
+          "ContextualPrecisionMetric": 0,
+          "ContextualRecallMetric": 0.0,
+          "ContextualRelevancyMetric": 0,
+          "GEval": 0.8731058578630005
+        },
+        "expected_output_source": "independent_reference",
+        "custom_deterministic": {
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      }
+    }
+  ]
+}

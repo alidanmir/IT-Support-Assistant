@@ -1,0 +1,29 @@
+{
+  "version": "v2.1.1",
+  "purpose": "targeted classification and routing investigation",
+  "development": {
+    "file": "../../frozen/semantic_intent_100.jsonl",
+    "sha256": "1b008328633e2f10340fbcdc226b90576f154c59735cf51a906b0171d01bb19b",
+    "case_count": 100,
+    "status": "historical frozen development/diagnostic suite; not independent acceptance"
+  },
+  "known_failure_regression": {
+    "file": "../../v2.1_heldout_acceptance_v2.1.0.jsonl",
+    "sha256": "9ffec66aaffdcdfcc5dc45699cc0b7455cd6db2bfadf26756a4e98320ba6a170",
+    "case_count": 12,
+    "status": "known diagnostic; not unseen"
+  },
+  "independent_acceptance": {
+    "file": "v2.1.1_independent_acceptance.jsonl",
+    "sha256": "7c678984df61fcab2a8ad2062358dea4bebcac154c975ddefb47418fe91063f4",
+    "case_count": 25,
+    "status": "frozen before candidate execution; no results inspected during candidate preparation"
+  },
+  "overlap_audit": {
+    "method": "exact normalized question match against all prior reference, challenge, frozen, pilot and held-out question text; semantic review of paraphrase families",
+    "exact_duplicate_count": 0,
+    "known_overlap_count": 0,
+    "review_status": "independently authored and frozen"
+  },
+  "tuning_policy": "No classifier or candidate configuration may be tuned against independent_acceptance. Any post-result repair requires a new acceptance dataset and hash."
+}

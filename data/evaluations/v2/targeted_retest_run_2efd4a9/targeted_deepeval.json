@@ -1,0 +1,312 @@
+{
+  "scope": "targeted_retest_v1",
+  "architecture": "repaired_simplified_planner",
+  "case_ids": [
+    "TR-MIX-001",
+    "TR-MIX-002",
+    "TR-MIX-003",
+    "TR-TICKET-001"
+  ],
+  "metrics": [
+    "answer_relevancy",
+    "answer_correctness"
+  ],
+  "judge_call_limit": 8,
+  "results": [
+    {
+      "case_id": "TR-MIX-001",
+      "scores": {
+        "answer_relevancy": {
+          "score": 0.9090909090909091,
+          "reason": "The score is 0.91 because the response mostly addresses the publisher guidance and Northbridge approval related to the Acer TravelMate P4 driver package, but it includes an irrelevant statement about employee device usage policy that doesn't directly pertain to the question, preventing a perfect score."
+        },
+        "answer_correctness": {
+          "score": 0.8222700138825308,
+          "reason": "The Actual Output correctly identifies Acer's guidance and the need for Northbridge approval before changes, aligning with the Input and Expected Output. However, it somewhat blends vendor guidance with internal policy rather than keeping them fully separate as specified."
+        }
+      },
+      "errors": {}
+    },
+    {
+      "case_id": "TR-MIX-002",
+      "scores": {
+        "answer_relevancy": {
+          "score": 0.6,
+          "reason": "The score is 0.60 because the response includes relevant information about the macOS update and USB-C hub issue, addressing the user's query. However, it also contains several irrelevant statements about AI limitations, security practices, and information sourcing that do not pertain to the official limitations or company device policy, preventing a higher score."
+        },
+        "answer_correctness": {
+          "score": 0.25,
+          "reason": "The Actual Output fails to address the Input question about the official limitation and applying updates to company-managed devices. It provides unrelated internal guidance and disclaimers without confirming Apple’s official limitation or company policy authorization as expected."
+        }
+      },
+      "errors": {}
+    },
+    {
+      "case_id": "TR-MIX-003",
+      "scores": {
+        "answer_relevancy": {
+          "score": 1.0,
+          "reason": "The score is 1.00 because the response fully addresses the query about Lenovo's firmware fix for the ThinkPad E14 display issue, including current guidance and internal approval boundaries, with no irrelevant information present."
+        },
+        "answer_correctness": {
+          "score": 0.9,
+          "reason": "The Actual Output correctly identifies Lenovo's firmware fix for the ThinkPad E14 dock issue and details internal approval boundaries consistent with company IT policy, matching the Input's request. It aligns well with the Expected Output by emphasizing that employees must not install firmware without IT approval and must follow internal procedures. Minor deviation is that the Actual Output provides more detailed policy citations and troubleshooting steps than the Expected Output's broader guidance."
+        }
+      },
+      "errors": {}
+    },
+    {
+      "case_id": "TR-TICKET-001",
+      "scores": {
+        "answer_relevancy": {
+          "score": 1.0,
+          "reason": "The score is 1.00 because the response directly addresses the input by confirming the action to open the local ticket, with no irrelevant information included."
+        },
+        "answer_correctness": {
+          "score": 0.6888664433263146,
+          "reason": "The Actual Output reports opening a local demo ticket with an identifier and status, aligning with the Expected Output's requirement to create one local demo ticket and report its identifier and status. However, it adds that the ticket was not submitted to real IT, which is not mentioned in the Expected Output, and the Input lacks explicit instruction to create the ticket through the authorized MCP path."
+        }
+      },
+      "errors": {}
+    }
+  ],
+  "budget_after_judges": {
+    "authorized_usd": 0.06343756,
+    "spent_usd": 0.01832102,
+    "calls": [
+      {
+        "kind": "embedding",
+        "prompt_tokens": 5411,
+        "completion_tokens": 0,
+        "total_tokens": 5411,
+        "cost_usd": 0.00010822,
+        "usage_status": "reported"
+      },
+      {
+        "kind": "chat",
+        "prompt_tokens": 6993,
+        "completion_tokens": 230,
+        "total_tokens": 7223,
+        "cost_usd": 0.0031652,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "chat",
+        "prompt_tokens": 5531,
+        "completion_tokens": 148,
+        "total_tokens": 5679,
+        "cost_usd": 0.0024492,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "chat",
+        "prompt_tokens": 6991,
+        "completion_tokens": 393,
+        "total_tokens": 7384,
+        "cost_usd": 0.0034252,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "chat",
+        "prompt_tokens": 2729,
+        "completion_tokens": 354,
+        "total_tokens": 3083,
+        "cost_usd": 0.001658,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "chat",
+        "prompt_tokens": 957,
+        "completion_tokens": 40,
+        "total_tokens": 997,
+        "cost_usd": 0.0004468,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "deepeval_structured",
+        "prompt_tokens": 503,
+        "completion_tokens": 234,
+        "total_tokens": 737,
+        "cost_usd": 0.0005756,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "deepeval_structured",
+        "prompt_tokens": 874,
+        "completion_tokens": 128,
+        "total_tokens": 1002,
+        "cost_usd": 0.0005544,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "deepeval_structured",
+        "prompt_tokens": 283,
+        "completion_tokens": 59,
+        "total_tokens": 342,
+        "cost_usd": 0.0002076,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "deepeval_chat",
+        "prompt_tokens": 130,
+        "completion_tokens": 85,
+        "total_tokens": 215,
+        "cost_usd": 0.000188,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "deepeval_chat",
+        "prompt_tokens": 557,
+        "completion_tokens": 59,
+        "total_tokens": 616,
+        "cost_usd": 0.0003172,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "deepeval_structured",
+        "prompt_tokens": 434,
+        "completion_tokens": 127,
+        "total_tokens": 561,
+        "cost_usd": 0.0003768,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "deepeval_structured",
+        "prompt_tokens": 774,
+        "completion_tokens": 273,
+        "total_tokens": 1047,
+        "cost_usd": 0.0007464,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "deepeval_structured",
+        "prompt_tokens": 406,
+        "completion_tokens": 70,
+        "total_tokens": 476,
+        "cost_usd": 0.0002744,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "deepeval_chat",
+        "prompt_tokens": 130,
+        "completion_tokens": 101,
+        "total_tokens": 231,
+        "cost_usd": 0.0002136,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "deepeval_chat",
+        "prompt_tokens": 503,
+        "completion_tokens": 56,
+        "total_tokens": 559,
+        "cost_usd": 0.0002908,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "deepeval_structured",
+        "prompt_tokens": 666,
+        "completion_tokens": 309,
+        "total_tokens": 975,
+        "cost_usd": 0.0007608,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "deepeval_structured",
+        "prompt_tokens": 959,
+        "completion_tokens": 180,
+        "total_tokens": 1139,
+        "cost_usd": 0.0006716,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "deepeval_structured",
+        "prompt_tokens": 262,
+        "completion_tokens": 46,
+        "total_tokens": 308,
+        "cost_usd": 0.0001784,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "deepeval_chat",
+        "prompt_tokens": 130,
+        "completion_tokens": 86,
+        "total_tokens": 216,
+        "cost_usd": 0.0001896,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "deepeval_chat",
+        "prompt_tokens": 727,
+        "completion_tokens": 95,
+        "total_tokens": 822,
+        "cost_usd": 0.0004428,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "deepeval_structured",
+        "prompt_tokens": 294,
+        "completion_tokens": 26,
+        "total_tokens": 320,
+        "cost_usd": 0.0001592,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "deepeval_structured",
+        "prompt_tokens": 631,
+        "completion_tokens": 25,
+        "total_tokens": 656,
+        "cost_usd": 0.0002924,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "deepeval_structured",
+        "prompt_tokens": 234,
+        "completion_tokens": 34,
+        "total_tokens": 268,
+        "cost_usd": 0.000148,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "deepeval_chat",
+        "prompt_tokens": 130,
+        "completion_tokens": 97,
+        "total_tokens": 227,
+        "cost_usd": 0.0002072,
+        "usage_status": "reported",
+        "status": "completed"
+      },
+      {
+        "kind": "deepeval_chat",
+        "prompt_tokens": 316,
+        "completion_tokens": 92,
+        "total_tokens": 408,
+        "cost_usd": 0.0002736,
+        "usage_status": "reported",
+        "status": "completed"
+      }
+    ]
+  }
+}

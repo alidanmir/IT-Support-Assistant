@@ -69,6 +69,10 @@ def test_anonymous_session_issuance_is_rate_limited(monkeypatch):
 
 def test_provider_failure_is_safe_after_anonymous_session(monkeypatch):
     monkeypatch.setenv("DEMO_SESSION_ISSUES_PER_MINUTE", "5")
+    # backend.main may have been imported by another test module while the
+    # local .env contained a provider key. Isolate the provider-unavailable
+    # condition explicitly instead of relying on import order.
+    monkeypatch.setattr(backend, "client", None)
     auth._attempts.clear()
     token = _anonymous_token()["access_token"]
     assert client.post(

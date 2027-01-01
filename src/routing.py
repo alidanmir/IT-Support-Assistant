@@ -2,6 +2,7 @@
 import re
 from datetime import UTC, datetime
 
+from src.intent import IntentResult, classify_intent, transform_external_query
 from src.security import sanitize_external_query
 
 
@@ -26,12 +27,51 @@ _STOP_WORDS = set("a an the my our i we you it is are was were how can could sho
 def _terms(value):
     return set(re.findall(r"[a-z0-9]+", str(value).lower())) - _STOP_WORDS
 
+
+def _source_authority(item):
+    source_type = str(item.get("source_type", "")).lower()
+    url = str(item.get("url", "")).lower()
+    if source_type in {"internal_policy", "internal_document"}:
+        return 1.0, "internal"
+    if "publisher_page" in str(item.get("evidence_origin", "")).lower():
+        return 1.0, "publisher_page"
+    if any(domain in url for domain in ("dell.com", "microsoft.com", "apple.com", "lenovo.com", "hp.com")):
+        return (0.65, "publisher_excerpt") if "/community/" not in url else (0.45, "vendor_community")
+    if "/community/" in url or "forum" in url or "reddit" in url:
+        return 0.25, "community"
+    if url:
+        return 0.35, "external_page"
+    if source_type == "synthetic_demo":
+        return 0.45, "synthetic_demo"
+    return 0.2, "search_excerpt"
+
+
+def _applicability_score(query, results):
+    identifiers = _specific_identifiers(query)
+    if not identifiers or not requires_corrective_rag(query):
+        return 1.0
+    scores = []
+    for item in results:
+        text = str(item.get("title", "")) + " " + str(item.get("text") or item.get("content") or "")
+        found = _specific_identifiers(text)
+        scores.append(1.0 if identifiers <= found else 0.35 if identifiers & found else 0.0)
+    return max(scores, default=0.0)
+
 # Distinct device/version/platform identifiers matter even when generic
 # troubleshooting guidance is relevant and recently updated.
 _TECH_IDENTIFIERS = re.compile(
     r"\b(?:[a-z]{1,8}[- ]?\d{2,}[a-z0-9-]*|windows\s+\d+|macos|linux|dell|lenovo|hp|microsoft)\b",
     re.IGNORECASE,
 )
+_GENERIC_IDENTIFIERS = {"dell", "lenovo", "hp", "microsoft", "windows", "macos", "linux"}
+
+
+def _specific_identifiers(value):
+    return {
+        re.sub(r"[-\s]+", "", match.group().lower())
+        for match in _TECH_IDENTIFIERS.finditer(value)
+        if match.group().lower() not in _GENERIC_IDENTIFIERS
+    }
 
 def grade_evidence(query, results, now=None):
     terms = _terms(query)
@@ -48,19 +88,67 @@ def grade_evidence(query, results, now=None):
     # A generic PDF cannot establish model/OS-specific update guidance.
     # Do not let repetition or page count stand in for technical coverage.
     public_query = requires_corrective_rag(query)
-    identifiers = {re.sub(r"[-\s]+", "", match.group().lower()) for match in _TECH_IDENTIFIERS.finditer(query)}
+    identifiers = _specific_identifiers(query)
     evidence_text = " ".join(str(item.get("text") or item.get("content") or "") for item in results)
-    evidence_ids = {re.sub(r"[-\s]+", "", match.group().lower()) for match in _TECH_IDENTIFIERS.finditer(evidence_text)}
+    evidence_ids = _specific_identifiers(evidence_text)
     missing_identifiers = public_query and bool(identifiers - evidence_ids)
     if missing_identifiers:
         completeness = min(completeness, 0.5)
+    authority_rows = [_source_authority(item) for item in supporting or results]
+    authority = max((score for score, _ in authority_rows), default=0.0)
+    source_class = next((label for score, label in authority_rows if score == authority), "none")
+    applicability = _applicability_score(query, results)
+    release_versions = {
+        str(item.get("release_evidence", {}).get("version"))
+        for item in results if item.get("release_evidence", {}).get("version")
+    }
+    consistency = 0.65 if len(release_versions) > 1 else 1.0
     needs_web = relevance < .60 or completeness < .65 or freshness < .65
+    if public_query and (authority < .45 or applicability < .65):
+        needs_web = True
     return {"relevance": round(relevance, 3), "completeness": round(completeness, 3), "freshness": freshness,
             "needs_web": needs_web, "needs_full_document": bool(results) and completeness < .65,
-            "missing_technical_identifiers": missing_identifiers}
+            "missing_technical_identifiers": missing_identifiers,
+            "authority": round(authority, 3), "applicability": round(applicability, 3),
+            "consistency": round(consistency, 3), "source_class": source_class}
 
 def should_use_web(grade, has_local_results):
     return not has_local_results or grade.get("needs_web", False) or grade.get("relevance", 0) < .60 or grade.get("completeness", 0) < .65 or grade.get("freshness", 0) < .65
+
+
+def external_information_required(intent: IntentResult, query: str, history=None) -> bool:
+    """Decide whether public evidence is required after intent classification.
+
+    This is deliberately separate from classification. It requires an explicit
+    public technical requirement, or a named-device vendor/current request;
+    ambiguity, private-data requests, local ticket actions, and policy-only
+    questions stay out of external retrieval.
+    """
+    if intent.primary in {"unsupported_private_information", "ambiguous_or_unanswerable", "ticket"}:
+        return False
+    if intent.conversational_dependency == "follow_up" and not any(
+        item.source_scope == "public" for item in intent.requirements
+    ):
+        return False
+    public_requirement = any(item.source_scope == "public" for item in intent.requirements)
+    if not public_requirement:
+        return False
+    policy_only = bool(re.search(
+        r"\b(?:company|internal)\s+policy\b|\bunder\s+(?:company|internal)\s+policy\b|"
+        r"\bwithout\s+IT\s+approval\b|\bwhat\s+does\s+(?:the|our)\s+policy\b",
+        query, re.I,
+    ))
+    external_cue = bool(re.search(
+        r"\b(?:vendor|official|public|online|web|research|current|latest|newest|release)\b",
+        query, re.I,
+    ))
+    technical_signal = bool(re.search(
+        r"\b(?:firmware|driver|bios|compatib(?:ility|le)|troubleshoot(?:ing)?|"
+        r"not\s+(?:working|detecting|connecting|recognized)|stopped\s+working|"
+        r"black\s+(?:screen|monitor)|error|recommend(?:s|ed)?|guidance|installation)\b",
+        query, re.I,
+    ))
+    return not policy_only or external_cue or technical_signal and external_cue
 
 
 FRESHNESS_TERMS = re.compile(r"\b(latest|current|recent|newest|today|now|up[- ]to[- ]date|202[0-9]|firmware version|release)\b", re.IGNORECASE)
@@ -100,8 +188,15 @@ def requires_corrective_rag(query: str) -> bool:
     """
     if not isinstance(query, str) or not query.strip() or TICKET_ACTION.search(query):
         return False
+    classified = classify_intent(query)
+    if classified.primary in {"ticket", "ticket_creation", "ticket_lookup",
+                              "ticket_confirmation", "unsupported_private_information",
+                              "ambiguous_or_unanswerable"}:
+        return False
     if re.search(r"\b(?:internal|company|our)\s+(?:vpn\s+)?(?:server|hostname|address|credentials|password)\b", query, re.I):
         return False
+    if external_information_required(classified, query):
+        return True
     # Authorization or policy wording is not itself a public research request.
     # A mixed question remains eligible when it independently asks for current
     # product information or describes a technical symptom.
@@ -120,7 +215,7 @@ def requires_corrective_rag(query: str) -> bool:
     # request for research. The agent can continue the existing ticket flow.
     if re.search(r"\b(?:already|haven't|have not|i tried|i restarted)\b", query, re.I) and not independent_technical:
         return False
-    public = bool(PUBLIC_TECHNICAL_TERMS.search(query))
+    public = any(requirement.source_scope == "public" for requirement in classified.requirements)
     technical = bool(TECHNICAL_INTENT.search(query))
     # Freshness language alone in an internal-policy question is not a
     # request for current public technical guidance.
@@ -135,18 +230,18 @@ def requires_corrective_rag(query: str) -> bool:
 
 def rewrite_external_query(query: str):
     """Create a short, privacy-safe public research query."""
-    safe, reason = sanitize_external_query(query)
+    safe, reason = transform_external_query(query)
     if not safe:
-        return None, reason
+        # Preserve the existing sanitizer's explicit reason for callers and
+        # tracing; no transformed query may bypass this check.
+        _, sanitize_reason = sanitize_external_query(query)
+        return None, sanitize_reason or reason
     # Never transmit the policy part of a mixed request. Check the entire input
     # for sensitive content first, then keep only independently technical clauses.
-    if INTERNAL_TERMS.search(query) or POLICY_ONLY.search(query):
-        clauses = re.split(r"[?;.!]\s+|,\s+and\s+|\s+and\s+(?=am I|can I|may I|what is our|what does|is it)", safe, flags=re.I)
-        technical = [clause for clause in clauses if PUBLIC_TECHNICAL_TERMS.search(clause) and TECHNICAL_INTENT.search(clause)]
-        if technical:
-            safe = " ".join(technical)
-        safe = re.sub(r"\b(?:company|internal|private|employee|my|our)\b", "", safe, flags=re.I)
-        safe = re.sub(r"\s+", " ", safe).strip()
+    # transform_external_query has already removed the policy requirement;
+    # retain a final deterministic scrub for defense in depth.
+    safe = re.sub(r"\b(?:company|internal|private|employee|my|our)\b", "", safe, flags=re.I)
+    safe = re.sub(r"\s+", " ", safe).strip()
     # Keep the public query focused and make the source requirement explicit.
     safe = re.sub(r"\b(latest|current|recent|newest)\b", "latest", safe, flags=re.IGNORECASE)
     if "official" not in safe.lower():

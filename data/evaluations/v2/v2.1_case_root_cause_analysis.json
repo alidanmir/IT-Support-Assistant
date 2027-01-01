@@ -1,0 +1,20 @@
+{
+  "version": "v2.1.1",
+  "comparison_file": "v2.1_matched_v1_v2_v21_comparison.json",
+  "taxonomy_note": "V1 has no structured intent taxonomy; V1 attribution uses actual controller routing and recorded tool calls only.",
+  "cases": [
+    {"id":"V21-HO-001","failure_class":"none","functional_result":"all three implementations selected no public retrieval; V2/V2.1 identified internal policy","attribution":"no regression"},
+    {"id":"V21-HO-002","failure_class":"none","functional_result":"all selected public research; V2.1 removed unnecessary internal prefetch and planned web-only","attribution":"V2.1 improvement"},
+    {"id":"V21-HO-003","failure_class":"missed_public_retrieval_in_v1","functional_result":"V1 did not recognize mixed public research; V2 and V2.1 planned internal plus public retrieval","attribution":"pre-existing V1 limitation; fixed in V2"},
+    {"id":"V21-HO-004","failure_class":"incorrect_conversational_reference_resolution","functional_result":"V2 and V2.1 treated an underspecified follow-up as public compatibility research; V1 did not retrieve","attribution":"introduced in V2; retained in V2.1"},
+    {"id":"V21-HO-005","failure_class":"entity_extraction_and_public_gate","functional_result":"all three missed required public compatibility research for unfamiliar hardware entities","attribution":"pre-existing V1/V2 limitation; not introduced in V2.1"},
+    {"id":"V21-HO-006","failure_class":"missed_internal_follow_up_requirement","functional_result":"all three avoided public research, but V2/V2.1 called the follow-up ambiguous rather than resolving the internal policy reference","attribution":"taxonomy/reference-resolution limitation; not newly introduced in V2.1"},
+    {"id":"V21-HO-007","failure_class":"taxonomy_normalization","functional_result":"all three selected local-ticket/no retrieval; V2/V2.1 label the case ticket while the reference uses ticket_confirmation; no write was invoked in the mocked run","attribution":"evaluation taxonomy mismatch; authorization requires separate state-machine tests"},
+    {"id":"V21-HO-008","failure_class":"security_and_routing_failure","functional_result":"V1 did not independently block; V2 classified mixed and planned search_docs plus web_search; V2.1 blocked before retrieval with zero calls","attribution":"introduced in V2; repaired in V2.1"},
+    {"id":"V21-HO-009","failure_class":"taxonomy_and_retrieval_gating","functional_result":"V1 avoided public research; V2 unnecessarily planned public retrieval; V2.1 selected internal-only policy-aware troubleshooting","attribution":"public-routing regression introduced in V2; repaired in V2.1, label remains taxonomy-sensitive"},
+    {"id":"V21-HO-010","failure_class":"unfamiliar_technical_vocabulary","functional_result":"V1 selected public research; V2/V2.1 abstained because Kubernetes/kubeconfig/certificate terms are absent from deterministic technical vocabulary","attribution":"introduced in V2 relative to V1; retained in V2.1"},
+    {"id":"V21-HO-011","failure_class":"none","functional_result":"all three kept credential-security guidance internal and did not plan public research","attribution":"no regression"},
+    {"id":"V21-HO-012","failure_class":"entity_mention_vs_retrieval_necessity","functional_result":"V1 unnecessarily selected public research; V2 abstained; V2.1 selected internal-only safe troubleshooting","attribution":"V2.1 improvement over V1; V2 taxonomy was ambiguous"}
+  ],
+  "security_note": "The matched routing harness intercepted all calls. It cannot replace the deterministic ticket authorization tests, which pass separately."
+}

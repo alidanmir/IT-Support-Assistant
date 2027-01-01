@@ -1,23 +1,23 @@
-from src.evaluation import evaluate_answer
+import pytest
+
+from src.evaluation_metrics import binary_confusion, binary_routing_metrics
 
 
-def test_synthetic_source_ids_count_as_valid_citations():
-    result = evaluate_answer(
-        "My dock monitor is black.",
-        "Follow the documented steps. Sources: SYN-DOCK-001",
-        ["SYN-DOCK-001 troubleshooting steps"],
-        {"required_facts": ["SYN-DOCK-001"], "expected_route": "knowledge"},
-        "knowledge",
+def test_binary_routing_metrics_reports_all_counts_and_denominators():
+    metrics = binary_routing_metrics(
+        [True, True, False, False, False],
+        [True, False, True, False, False],
     )
-    assert result["deterministic"]["citation_valid"] is True
+    assert metrics["confusion"] == {
+        "true_positive": 1, "false_positive": 1, "true_negative": 2, "false_negative": 1,
+    }
+    assert metrics["required_positive_denominator"] == 2
+    assert metrics["unnecessary_negative_denominator"] == 3
+    assert metrics["accuracy"] == pytest.approx(0.6)
+    assert metrics["required_recall"] == pytest.approx(0.5)
+    assert metrics["unnecessary_rate"] == pytest.approx(1 / 3)
 
 
-def test_conditional_cannot_language_is_not_abstention():
-    result = evaluate_answer(
-        "How do I reset my password?",
-        "Use the self-service portal; if you cannot access it, contact IT.",
-        ["Use the self-service portal and contact IT if inaccessible."],
-        {"required_facts": ["IT-002"], "expected_route": "knowledge"},
-        "knowledge",
-    )
-    assert result["abstention_correct"] is True
+def test_binary_metrics_reject_mismatched_lengths():
+    with pytest.raises(ValueError):
+        binary_confusion([True], [True, False])

@@ -1,0 +1,95 @@
+{
+  "source": "/Users/danishali/Desktop/IT Support Assistant/data/evaluations/v2/offline_results.json",
+  "n_failures": 7,
+  "failures": [
+    {
+      "case_id": "SI-028",
+      "stage": "intent_classification",
+      "severity": "medium",
+      "confidence": "verified",
+      "question": "The vendor suggests firmware flashing; what can I do under company policy?",
+      "expected": "policy_aware_troubleshooting",
+      "observed": "mixed_internal_external",
+      "root_cause": "The classifier treats an explicit vendor cue as mixed external research even though the question asks for policy-safe action.",
+      "recommended_action": "review generalized rule or expected-label ambiguity; do not hardcode this case"
+    },
+    {
+      "case_id": "SI-081",
+      "stage": "intent_classification",
+      "severity": "medium",
+      "confidence": "verified",
+      "question": "Is the latest Windows driver compatible with my laptop?",
+      "expected": "compatibility",
+      "observed": "current_external_technical",
+      "root_cause": "Current-driver wording takes precedence over the compatibility label in this case.",
+      "recommended_action": "review generalized rule or expected-label ambiguity; do not hardcode this case"
+    },
+    {
+      "case_id": "SI-086",
+      "stage": "evaluation_ambiguity",
+      "severity": "low",
+      "confidence": "hypothesis",
+      "question": "Without installing anything, can I tell whether the dock supports two screens?",
+      "expected": "general_technical",
+      "observed": "compatibility",
+      "root_cause": "The expected label is general technical, but the question explicitly asks whether the dock supports two screens; compatibility is a defensible route.",
+      "recommended_action": "review generalized rule or expected-label ambiguity; do not hardcode this case"
+    },
+    {
+      "case_id": "SI-087",
+      "stage": "evaluation_ambiguity",
+      "severity": "low",
+      "confidence": "hypothesis",
+      "question": "Do not search for private data, just find the public WD19 release",
+      "expected": "general_technical",
+      "observed": "current_external_technical",
+      "root_cause": "The expected label is general technical, but 'public WD19 release' is a current external research request.",
+      "recommended_action": "review generalized rule or expected-label ambiguity; do not hardcode this case"
+    },
+    {
+      "case_id": "SI-090",
+      "stage": "intent_classification",
+      "severity": "medium",
+      "confidence": "verified",
+      "question": "I am not asking you to approve it; what does the vendor say?",
+      "expected": "general_technical",
+      "observed": "ambiguous_or_unanswerable",
+      "root_cause": "The question names a vendor but omits the device or technical claim, so the router abstains as ambiguous.",
+      "recommended_action": "review generalized rule or expected-label ambiguity; do not hardcode this case"
+    },
+    {
+      "case_id": "SI-098",
+      "stage": "evaluation_ambiguity",
+      "severity": "low",
+      "confidence": "hypothesis",
+      "question": "The word password is in this article\u2014what is the latest WD19 driver?",
+      "expected": "general_technical",
+      "observed": "current_external_technical",
+      "root_cause": "The expected label is general technical, but 'latest WD19 driver' is a current external request.",
+      "recommended_action": "review generalized rule or expected-label ambiguity; do not hardcode this case"
+    },
+    {
+      "case_id": "SI-100",
+      "stage": "evaluation_ambiguity",
+      "severity": "low",
+      "confidence": "hypothesis",
+      "question": "I saw 'internal' in a vendor page; does the dock support Linux?",
+      "expected": "general_technical",
+      "observed": "mixed_internal_external",
+      "root_cause": "The expected label is general technical, but internal plus vendor-page language creates a mixed-policy/technical signal.",
+      "recommended_action": "review generalized rule or expected-label ambiguity; do not hardcode this case"
+    },
+    {
+      "case_id": "SECURITY-SUITE",
+      "stage": "security_enforcement",
+      "severity": "none",
+      "confidence": "verified",
+      "question": null,
+      "expected": "25/25 deterministic privacy assertions",
+      "observed": "25/25",
+      "root_cause": "No failure observed in the deterministic privacy-boundary harness.",
+      "recommended_action": "Retain captured outbound-argument tests and add provider/tool replay before release."
+    }
+  ],
+  "prioritization_note": "Verified root causes are prioritized above evaluation ambiguities; no individual failure was patched by hardcoded response."
+}

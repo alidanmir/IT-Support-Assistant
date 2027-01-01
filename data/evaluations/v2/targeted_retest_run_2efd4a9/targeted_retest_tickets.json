@@ -1,0 +1,12 @@
+[
+  {
+    "ticket_id": "DEMO-0001",
+    "status": "open",
+    "laptop_model": "Lenovo ThinkPad E14",
+    "docking_station_model": "Anker 565",
+    "issue_description": "HDMI display is blank",
+    "troubleshooting_steps": "power-cycled the hub and tested another HDMI cable",
+    "request_fingerprint": "591f6a9725cba22fbcbd47af41191f6d409329497d6e67766bf24b54351afb11",
+    "owner_session_id": "validation-repaired_simplified_planner-TR-TICKET-001"
+  }
+]

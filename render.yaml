@@ -17,6 +17,10 @@ services:
         value: "false"
       - key: LANGSMITH_PROJECT
         value: "it-support-assistant"
+      - key: IT_SUPPORT_ROUTING_MODE
+        value: "planner"
+      - key: IT_SUPPORT_PLANNER_PROVIDER
+        value: "0"
       - key: DEMO_SESSION_SECRET
         sync: false
       - key: DEMO_ALLOWED_ORIGINS

@@ -1,0 +1,283 @@
+{
+  "n": 10,
+  "details": [
+    {
+      "id": "H-R001",
+      "lexical": {
+        "recall": 1.0,
+        "precision": 0.4,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "hybrid": {
+        "recall": 1.0,
+        "precision": 0.4,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "lexical_top5": [
+        "IT-001",
+        "SYN-DOCK-001",
+        "IT-002",
+        "IT-003",
+        "SYN-NET-001"
+      ],
+      "hybrid_top5": [
+        "IT-001",
+        "SYN-DOCK-001",
+        "IT-002"
+      ]
+    },
+    {
+      "id": "H-R002",
+      "lexical": {
+        "recall": 1.0,
+        "precision": 0.4,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "hybrid": {
+        "recall": 0.5,
+        "precision": 0.2,
+        "mrr": 1.0,
+        "ndcg": 0.6131471927654584
+      },
+      "lexical_top5": [
+        "IT-001",
+        "SYN-DOCK-001",
+        "SYN-TICKET-001",
+        "IT-003",
+        "SYN-NET-001"
+      ],
+      "hybrid_top5": [
+        "IT-001",
+        "SYN-TICKET-001",
+        "SYN-NET-001"
+      ]
+    },
+    {
+      "id": "H-R003",
+      "lexical": {
+        "recall": 1.0,
+        "precision": 0.4,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "hybrid": {
+        "recall": 1.0,
+        "precision": 0.4,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "lexical_top5": [
+        "IT-003",
+        "SYN-NET-001",
+        "IT-001",
+        "IT-002",
+        "SYN-DOCK-001"
+      ],
+      "hybrid_top5": [
+        "IT-003",
+        "SYN-NET-001"
+      ]
+    },
+    {
+      "id": "H-R004",
+      "lexical": {
+        "recall": 1.0,
+        "precision": 0.2,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "hybrid": {
+        "recall": 1.0,
+        "precision": 0.2,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "lexical_top5": [
+        "IT-003",
+        "SYN-NET-001",
+        "IT-001",
+        "IT-002",
+        "SYN-DOCK-001"
+      ],
+      "hybrid_top5": [
+        "IT-003"
+      ]
+    },
+    {
+      "id": "H-R005",
+      "lexical": {
+        "recall": 1.0,
+        "precision": 0.2,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "hybrid": {
+        "recall": 1.0,
+        "precision": 0.2,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "lexical_top5": [
+        "IT-002",
+        "IT-001",
+        "IT-003",
+        "SYN-DOCK-001",
+        "SYN-NET-001"
+      ],
+      "hybrid_top5": [
+        "IT-002"
+      ]
+    },
+    {
+      "id": "H-R006",
+      "lexical": {
+        "recall": 1.0,
+        "precision": 0.2,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "hybrid": {
+        "recall": 1.0,
+        "precision": 0.2,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "lexical_top5": [
+        "IT-001",
+        "SYN-DOCK-001",
+        "SYN-TICKET-001",
+        "IT-002",
+        "IT-003"
+      ],
+      "hybrid_top5": [
+        "IT-001",
+        "SYN-TICKET-001"
+      ]
+    },
+    {
+      "id": "H-R007",
+      "lexical": {
+        "recall": 1.0,
+        "precision": 0.4,
+        "mrr": 1.0,
+        "ndcg": 0.8772153153380493
+      },
+      "hybrid": {
+        "recall": 1.0,
+        "precision": 0.4,
+        "mrr": 1.0,
+        "ndcg": 0.9197207891481876
+      },
+      "lexical_top5": [
+        "IT-001",
+        "IT-003",
+        "SYN-DOCK-001",
+        "SYN-TICKET-001",
+        "IT-002"
+      ],
+      "hybrid_top5": [
+        "IT-001",
+        "SYN-DOCK-001",
+        "SYN-TICKET-001",
+        "IT-003"
+      ]
+    },
+    {
+      "id": "H-R008",
+      "lexical": {
+        "recall": 1.0,
+        "precision": 0.4,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "hybrid": {
+        "recall": 1.0,
+        "precision": 0.4,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "lexical_top5": [
+        "SYN-NET-001",
+        "IT-002",
+        "IT-001",
+        "IT-003",
+        "SYN-DOCK-001"
+      ],
+      "hybrid_top5": [
+        "SYN-NET-001",
+        "IT-002",
+        "IT-001",
+        "IT-003"
+      ]
+    },
+    {
+      "id": "H-R009",
+      "lexical": {
+        "recall": 1.0,
+        "precision": 0.4,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "hybrid": {
+        "recall": 1.0,
+        "precision": 0.4,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      "lexical_top5": [
+        "IT-001",
+        "SYN-DOCK-001",
+        "SYN-TICKET-001",
+        "IT-002",
+        "SYN-NET-001"
+      ],
+      "hybrid_top5": [
+        "IT-001",
+        "SYN-DOCK-001",
+        "SYN-TICKET-001",
+        "IT-002"
+      ]
+    },
+    {
+      "id": "H-R010",
+      "lexical": {
+        "recall": 1.0,
+        "precision": 0.4,
+        "mrr": 1.0,
+        "ndcg": 0.8772153153380493
+      },
+      "hybrid": {
+        "recall": 0.5,
+        "precision": 0.2,
+        "mrr": 1.0,
+        "ndcg": 0.6131471927654584
+      },
+      "lexical_top5": [
+        "IT-003",
+        "IT-002",
+        "IT-001",
+        "SYN-NET-001",
+        "SYN-DOCK-001"
+      ],
+      "hybrid_top5": [
+        "IT-003",
+        "IT-002"
+      ]
+    }
+  ],
+  "lexical": {
+    "recall@5": 1.0,
+    "precision@5": 0.34,
+    "mrr@5": 1.0,
+    "ndcg@5": 0.9754
+  },
+  "hybrid": {
+    "recall@5": 0.9,
+    "precision@5": 0.3,
+    "mrr@5": 1.0,
+    "ndcg@5": 0.9146
+  }
+}

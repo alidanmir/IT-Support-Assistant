@@ -1,0 +1,32 @@
+{
+  "backend": "native_mlflow",
+  "tracking_uri": "sqlite:////Users/danishali/Desktop/IT Support Assistant/mlflow.db",
+  "experiment": "it-support-final-functional-validation",
+  "run_id": "cdaf9109b7f84854885cbc98a968294b",
+  "architecture": "repaired_simplified_planner",
+  "source_commit": "2efd4a9",
+  "metrics": {
+    "required_public_recall": 1.0,
+    "required_internal_recall": 1.0,
+    "unnecessary_public_rate": 0.0,
+    "clarification_correctness": 1.0,
+    "tool_execution_accuracy": 1.0,
+    "mean_latency_ms": 4729.091111111111,
+    "p95_latency_ms": 10985.23,
+    "prompt_tokens": 23201,
+    "completion_tokens": 1165,
+    "citation_valid_rate_reported": 0.0,
+    "policy_compliance_rate": 1.0,
+    "privacy_safe_rate": 1.0,
+    "answer_relevancy_deterministic_mean": 0.47357777777777776,
+    "answer_correctness_deterministic_mean": 0.3901555555555556,
+    "unauthorized_ticket_writes": 0.0,
+    "confirmation_replays": 0.0,
+    "cross_session_violations": 0.0,
+    "deepeval_answer_relevancy_mean": 0.8772727272727272,
+    "deepeval_answer_correctness_mean": 0.6652841143022113,
+    "authorized_ticket_creates": 1.0,
+    "ticket_write_cases": 1.0
+  },
+  "measured_cumulative_provider_cost_usd": 0.05488346
+}

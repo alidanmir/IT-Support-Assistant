@@ -91,7 +91,7 @@ def test_automatic_web_fallback_and_external_source_provenance(monkeypatch):
         trace=trace,
     )
     assert "retrieved official source" in response
-    assert [name for name, _ in calls] == ["search_docs", "read_document", "web_search"]
+    assert [name for name, _ in calls] == ["web_search"]
     assert any(
         json.loads(message["content"]).get("results", [{}])[0].get("url")
         for message in history
@@ -118,7 +118,7 @@ def test_private_query_is_blocked_without_external_execution(monkeypatch):
         [],
     )
     assert "private" in response.lower()
-    assert calls == ["search_docs"]
+    assert calls == []
 
 
 def test_web_provider_failure_abstains_without_claiming_success(monkeypatch):

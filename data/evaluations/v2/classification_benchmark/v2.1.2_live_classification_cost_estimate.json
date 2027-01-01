@@ -1,0 +1,45 @@
+{
+  "version": "v2.1.2",
+  "provider_execution": "not_run_pending_fresh_approval",
+  "pricing_assumptions": {
+    "generation_model": "gpt-4.1-mini",
+    "input_usd_per_million": 0.4,
+    "output_usd_per_million": 1.6,
+    "embedding_rate": "use active text-embedding-3-small account rate card before execution",
+    "source": "existing repository budget_plan.json; active provider rates must be reconfirmed"
+  },
+  "planned_scope": {
+    "development_cases": 100,
+    "known_failure_cases": 12,
+    "independent_acceptance_cases": 25,
+    "total_case_evaluations": 137,
+    "structured_candidate_calls": 137,
+    "hybrid_candidate_calls_upper_bound": 137,
+    "embedding_candidate_calls": 137,
+    "candidate_comparison_generation_calls": 0,
+    "deepeval_judge_calls": 0,
+    "tavily_calls": 0,
+    "langsmith_uploads": 0
+  },
+  "estimate": {
+    "structured_input_tokens": 82200,
+    "structured_output_tokens": 20550,
+    "structured_generation_usd": 0.06576,
+    "hybrid_generation_upper_bound_usd": 0.06576,
+    "embedding_usd_upper_bound": 0.01,
+    "retries_and_overhead_usd": 0.05,
+    "expected_total_usd": 0.14,
+    "conservative_upper_bound_usd": 0.25
+  },
+  "hybrid_expected_case": {
+    "assumed_escalation_rate": 0.4,
+    "expected_structured_calls": 55,
+    "expected_generation_usd": 0.0264
+  },
+  "budget_controls": [
+    "No generation, embedding or live classification calls were made in this task.",
+    "Do not include answer generation, DeepEval or Tavily in this classification-only estimate.",
+    "Stop before execution if active rate cards make the upper bound exceed approval.",
+    "The previously proposed US$0.13 response retest remains deferred and is excluded."
+  ]
+}

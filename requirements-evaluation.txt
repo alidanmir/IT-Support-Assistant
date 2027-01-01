@@ -3,3 +3,5 @@ deepeval>=2.0,<3.0
 # DeepEval 2.9.x passes profiles_sample_rate, which is incompatible with the
 # Sentry 3.x client. Keep this pin evaluation-only.
 sentry-sdk<3.0
+# Optional local experiment tracking; the serving environment does not import it.
+mlflow>=2.0,<4.0

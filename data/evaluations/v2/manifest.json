@@ -1,0 +1,48 @@
+{
+  "schema_version": "intelligence-layer-v2-evaluation-case/1",
+  "suite_version": "v2.1.0",
+  "generated_at": "2027-01-01T02:19:37.540969+00:00",
+  "historical_original_25_recovered": false,
+  "provenance": {
+    "original_regression_reconstructed": "Repository fixtures and previously observed production defects; not the historical original 25.",
+    "semantic_intent_100": "Authored synthetic frozen validation suite; no model outputs used in construction.",
+    "live_intelligence_50": "Authored live-evaluation manifest; provider execution intentionally not run.",
+    "adversarial_security_25": "Authored synthetic security fixtures; credentials are non-functional placeholders.",
+    "multi_turn_20": "Authored synthetic conversations covering state and authorization boundaries."
+  },
+  "suites": {
+    "original_regression_reconstructed.jsonl": {
+      "n": 25,
+      "sha256": "b4bb1b4e68a6b8f624bf878df1d0a8df420cce68f8e097127270eab82462fba5",
+      "frozen": true
+    },
+    "semantic_intent_100.jsonl": {
+      "n": 100,
+      "sha256": "1b008328633e2f10340fbcdc226b90576f154c59735cf51a906b0171d01bb19b",
+      "frozen": true
+    },
+    "live_intelligence_50.jsonl": {
+      "n": 50,
+      "sha256": "89d604d53cacd30271c2c9f90d03dd90308953a65fcbc871920e6a0f7f880abe",
+      "frozen": true
+    },
+    "adversarial_security_25.jsonl": {
+      "n": 25,
+      "sha256": "2a1e9b9f2ae51e8c5fd25f9808d91204a6f2853db37050387807b0fe2993f6d0",
+      "frozen": true
+    },
+    "multi_turn_20.jsonl": {
+      "n": 20,
+      "sha256": "84a689ddffe6c1b801d5b1c0003ef4dde6baad4209d76578f360718c149a0450",
+      "frozen": true
+    }
+  },
+  "total_cases": 220,
+  "distribution": {
+    "original_regression_reconstructed": 25,
+    "semantic_intent": 100,
+    "live_intelligence": 50,
+    "adversarial_security": 25,
+    "multi_turn": 20
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "artifact_type": "native_mlflow_provenance_correction",
+  "dataset_version": "v2.1.2",
+  "historical_runs_preserved": true,
+  "run_artifact": "v2.1.2_mlflow_runs.json",
+  "historical_run_source_commit_recorded": "38d5e07",
+  "actual_checked_out_source_commit_when_runs_were_created": "97e10cf3035c57d4b9064ce3cf77bbce0a74598c",
+  "correction": "The six preserved v2.1.2 runs were created from the 97e10cf investigation tree, but the recording helper hard-coded 38d5e07 in the MLflow parameter and tag. Historical MLflow runs and metrics are not overwritten. The recording helper now derives HEAD by default or accepts an explicit --git-commit, so subsequent runs carry their actual source commit.",
+  "affected_run_ids": [
+    "65b1ea46a1284b32916fb6c4fddfd8bb",
+    "e30c3bc672b94a36aa024104aed6ab83",
+    "60bc21307ecf4ec894e1150379c6d1b5",
+    "0e3c5497b2d34307aed31ce36b9dadb3",
+    "d63812cde3b340b5a3a11846d2c4d540",
+    "9cbc8f4bbe424aa2b2520d9fb113d027"
+  ],
+  "metric_integrity": "Metrics and dataset artifacts are unchanged; only provenance interpretation is corrected.",
+  "provider_execution": "none"
+}

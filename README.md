@@ -83,7 +83,9 @@ flowchart LR
     U[User] --> R[React + TypeScript frontend]
     R -->|HTTPS JSON| F[FastAPI backend]
     F --> A[Single-agent orchestrator<br/>src/agent.py]
-    A --> K[Knowledge MCP]
+    A --> P[Deterministic lightweight retrieval planner]
+    P --> K[Knowledge MCP]
+    P --> W
     A --> W[Web MCP]
     A --> T[Ticket MCP]
     A --> O[OpenAI<br/>gpt-4.1-mini + embeddings]
@@ -102,8 +104,9 @@ The application uses one orchestrated agent. It does not use LangGraph, addition
 
 ~~~mermaid
 flowchart TD
-    Q[Receive user question] --> I[Classify intent and apply privacy safeguards]
-    I --> K[Retrieve internal knowledge first]
+    Q[Receive user question] --> I[Apply deterministic security boundary]
+    I --> P[Plan internal/public source needs]
+    P --> K[Retrieve internal knowledge when required]
     K --> G[Grade relevance, completeness and freshness]
     G --> S{Evidence sufficient?}
     S -->|Yes| L[Generate locally grounded answer]
@@ -118,6 +121,12 @@ flowchart TD
 ~~~
 
 Ticket creation is separate: collect device and issue details, request explicit confirmation immediately before creation, then create a ticket owned by the signed anonymous session.
+
+Production routing is `IT_SUPPORT_ROUTING_MODE=planner` with
+`IT_SUPPORT_PLANNER_PROVIDER=0`. The planner is deterministic, cue-based
+source-need planning, not an LLM-based semantic classifier. GPT-4.1 mini remains
+the provider-backed response generator. The legacy route and optional provider
+planner remain reversible configuration paths but are not production defaults.
 
 ### Streaming responses
 
@@ -154,6 +163,19 @@ The following are historical results from the 93-response live benchmark run bef
 Across the benchmark, 48 of 57 attempted web searches succeeded. Records also contain latency, token estimates, cost estimates, faithfulness, relevancy, citation validity, abstention and deterministic safety metrics. These descriptive results do not establish that agentic corrective RAG outperformed the alternatives.
 
 A separate five-question pilot recorded 15 provider-generated responses, 6,657 provider-reported tokens, estimated generation cost of US$0.004007, average latency of 2,014.10 ms and 6 successful external evidence consumptions from 8 attempts. See [the sanitized pilot summary](data/evaluations/live_pilot_summary.md) and [quality report](data/evaluations/live_pilot_quality_report.md).
+
+### Verified repaired release
+
+The post-repair targeted retest used nine frozen synthetic cases: three mixed
+internal/public retrieval cases, four ticket-confirmation cases and two
+previously passing regressions. It recorded 100% required public retrieval
+recall (4/4), 100% required internal recall (3/3), zero unnecessary public
+retrieval in 5 prohibited cases, one authorized synthetic ticket creation and
+zero unauthorized writes, confirmation replays or cross-session violations.
+The cumulative measured provider expenditure was US$0.05488346. These are
+targeted post-repair regression results, not independent held-out results, and
+must not be combined with or substituted for the historical matched comparison.
+See the [targeted release-readiness report](docs/TARGETED_RETEST_RELEASE_READINESS_2efd4a9.md).
 
 ## Observability and LLMOps
 
@@ -222,6 +244,13 @@ npm audit --omit=dev
 ~~~
 
 Deployment configuration lives in [render.yaml](render.yaml), [front/vercel.json](front/vercel.json) and [.github/workflows/ci.yml](.github/workflows/ci.yml). See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [docs/EVALUATION.md](docs/EVALUATION.md) and [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) for operational detail.
+
+## Portfolio and demonstration guide
+
+The [portfolio-ready project brief](docs/PORTFOLIO_READY.md) contains a concise
+technical overview, recruiter-friendly architecture explanation, five-minute
+walkthrough, representative questions, verified resume-ready accomplishments,
+engineering trade-offs and the rationale for selecting the simplified planner.
 
 ## Repository structure
 

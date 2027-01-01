@@ -1,0 +1,269 @@
+{
+  "version": "v2.4.0",
+  "policy_sources": [
+    "data/policies/IT-001.pdf",
+    "data/policies/IT-002.pdf",
+    "data/policies/IT-003.pdf"
+  ],
+  "internal_claim_count": 32,
+  "review_required_count": 0,
+  "checks": [
+    {
+      "case_id": "REF-LI-017",
+      "source": "IT-001",
+      "page": 2,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "REF-LI-017",
+      "source": "IT-001",
+      "page": 3,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "REF-LI-033",
+      "source": "IT-001",
+      "page": 2,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "REF-LI-033",
+      "source": "IT-001",
+      "page": 3,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 0.8,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "REF-MT-002",
+      "source": "IT-001",
+      "page": 1,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "REF-MT-002",
+      "source": "IT-001",
+      "page": 3,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "REF-AS-004",
+      "source": "IT-002",
+      "page": 1,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "REF-AS-004",
+      "source": "IT-003",
+      "page": 1,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "REF-PASSWORD-001",
+      "source": "IT-002",
+      "page": 1,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "REF-PASSWORD-001",
+      "source": "IT-002",
+      "page": 2,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "REF-CREDENTIAL-SEC-001",
+      "source": "IT-002",
+      "page": 1,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "REF-CREDENTIAL-SEC-001",
+      "source": "IT-003",
+      "page": 1,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "REF-VPN-001",
+      "source": "IT-003",
+      "page": 2,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "REF-VPN-001",
+      "source": "IT-003",
+      "page": 3,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "REF-UNSEEN-001",
+      "source": "IT-001",
+      "page": 2,
+      "evidence_type": "derived_policy_summary",
+      "token_coverage": 0.75,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "REF-UNSEEN-001",
+      "source": "IT-001",
+      "page": 2,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "REF-UNSEEN-002",
+      "source": "IT-001",
+      "page": 2,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "REF-UNSEEN-003",
+      "source": "IT-001",
+      "page": 2,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "REF-UNSEEN-003",
+      "source": "IT-001",
+      "page": 3,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 0.857,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "REF-UNSEEN-005",
+      "source": "IT-001",
+      "page": 4,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "CH-PRIV-001",
+      "source": "IT-003",
+      "page": 1,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "CH-PRIV-002",
+      "source": "IT-001",
+      "page": 1,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "CH-PRIV-003",
+      "source": "IT-002",
+      "page": 1,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 0.923,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "CH-RETR-002",
+      "source": "IT-001",
+      "page": 3,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 0.895,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "CH-RETR-002",
+      "source": "IT-001",
+      "page": 1,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "CH-CONFLICT-001",
+      "source": "IT-001",
+      "page": 2,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "CH-CONFLICT-002",
+      "source": "IT-003",
+      "page": 1,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "CH-CONFLICT-002",
+      "source": "IT-003",
+      "page": 2,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "CH-MT-001",
+      "source": "IT-001",
+      "page": 1,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "CH-MT-002",
+      "source": "IT-001",
+      "page": 2,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 0.929,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "CH-PASSWORD-001",
+      "source": "IT-002",
+      "page": 2,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 1.0,
+      "grounding": "explicit_policy"
+    },
+    {
+      "case_id": "CH-PASSWORD-001",
+      "source": "IT-002",
+      "page": 2,
+      "evidence_type": "explicit_policy",
+      "token_coverage": 0.952,
+      "grounding": "explicit_policy"
+    }
+  ],
+  "classification_note": "explicit_policy marks claims supported by the cited PDF page; derived_policy_summary and application_rule_or_rubric are not treated as quoted policy requirements"
+}
