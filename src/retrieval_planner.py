@@ -91,13 +91,23 @@ _PUBLIC_CUES = re.compile(
     re.I,
 )
 _TECHNICAL_CUES = re.compile(
-    r"\b(?:display|monitor|dock|docking|usb[- ]?c|windows|macos|linux|python|terraform|network|error|"
+    r"\b(?:display(?:s)?|monitor(?:s)?|screen(?:s)?|dock(?:ing)?|usb[- ]?c|windows|macos|linux|python|terraform|network|error|"
     r"troubleshoot(?:ing)?|not working|not detect(?:ed|ing)|disconnect(?:ed|s|ing)?|"
     r"black screen|hardware|software|adapter|device|secure boot|firmware|driver|bios|"
     r"documentation|free-threaded|release notes?|rfc)\b",
     re.I,
 )
-_COMPATIBILITY_CUES = re.compile(r"\b(?:compatible|compatibility|work with|support(?:s)?|drive)\b", re.I)
+_COMPATIBILITY_CUES = re.compile(
+    r"\b(?:compatible|compatibility|work(?:s)? with|support(?:s)?|drive|"
+    r"connect(?:s|ed|ing)?(?: to)?|pair(?:s|ed|ing)?(?: with)?|use(?:s|d)?(?: with)?)\b",
+    re.I,
+)
+_HARDWARE_CUES = re.compile(
+    r"\b(?:hardware|device|laptop|notebook|computer|dock(?:ing)? station|dock|"
+    r"monitor(?:s)?|display(?:s)?|screen(?:s)?|adapter|hub|phone|tablet|"
+    r"[a-z]{1,12}[- ]?\d{2,}[a-z0-9-]*)\b",
+    re.I,
+)
 _TICKET_CUES = re.compile(r"\b(?:ticket|support request|DEMO-\d{4,})\b", re.I)
 _AMBIGUOUS_CUES = re.compile(r"^(?:is it supported|will that be enough|can i use it|what about that|does it work)\??$", re.I)
 
@@ -110,6 +120,18 @@ def _public_query(question: str) -> str | None:
     safe, _ = sanitize_external_query(question)
     if not safe:
         return None
+    clauses = re.split(
+        r"[?;.!]\s+|,\s+and\s+|\s+and\s+(?=am I|can I|may I|what is our|what does|is it|does policy)",
+        safe,
+        flags=re.I,
+    )
+    selected = [
+        clause for clause in clauses
+        if (_COMPATIBILITY_CUES.search(clause) and _HARDWARE_CUES.search(clause))
+        or (_PUBLIC_CUES.search(clause) and (_TECHNICAL_CUES.search(clause) or _HARDWARE_CUES.search(clause)))
+    ]
+    if selected:
+        safe = " ".join(selected)
     scrubbed = re.sub(
         r"\b(?:company|internal|private|employee|our|my|policy|approval|authorized|authorization)\b",
         "", safe, flags=re.I,
@@ -138,10 +160,15 @@ def lightweight_retrieval_plan(question: str, history: Iterable[dict] | None = N
     if compatibility_missing:
         return RetrievalPlan(clarification_required=True, missing_information=("exact product or model",))
     internal = bool(_INTERNAL_CUES.search(text))
-    public = bool(_PUBLIC_CUES.search(text) and _TECHNICAL_CUES.search(text))
-    # A named hardware compatibility or current-information question needs
-    # authoritative external evidence even if it contains no explicit cue.
-    public = public or bool(_COMPATIBILITY_CUES.search(text) and _TECHNICAL_CUES.search(text))
+    technical = bool(_TECHNICAL_CUES.search(text))
+    compatibility = bool(_COMPATIBILITY_CUES.search(text))
+    named_hardware = bool(_HARDWARE_CUES.search(text))
+    public = bool(_PUBLIC_CUES.search(text) and (technical or named_hardware))
+    # A hardware/software compatibility question is independently public even
+    # when the user says only "support", "connect" or "work with". Product
+    # names and natural-language plural forms must not be required to match a
+    # single vendor-specific keyword.
+    public = public or bool(compatibility and (technical or named_hardware))
     if _INTERNAL_CUES.search(text) and not _PUBLIC_CUES.search(text) and not _COMPATIBILITY_CUES.search(text):
         public = False
     return RetrievalPlan(

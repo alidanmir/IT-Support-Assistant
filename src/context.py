@@ -49,6 +49,14 @@ def build_context_package(intent, local_results=None, public_results=None, grade
         for field in ("freshness", "authority", "applicability", "consistency"):
             if grade.get(field, 1) < 0.65:
                 uncertainty.append(f"{field} is below the evidence threshold")
+        if (grade.get("applicability", 1) < 0.65
+                and any(
+                    item.source_scope == "public"
+                    for item in getattr(intent, "requirements", ())
+                )):
+            uncertainty.append(
+                "exact product or generation compatibility is not established by the retrieved evidence"
+            )
     if not external and any(item.source_scope == "public" for item in getattr(intent, "requirements", ())):
         uncertainty.append("public technical evidence is unavailable")
     return {
