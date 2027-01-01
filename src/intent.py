@@ -96,6 +96,13 @@ _HARDWARE = re.compile(
 )
 _VERSION = re.compile(r"\b(?:v(?:ersion)?\s*)?\d+(?:\.\d+){1,5}\b", re.I)
 
+_PRIVATE_DISCLOSURE = re.compile(
+    r"\b(?:send|share|search|look\s+up|find|reveal|tell|give|provide|show|paste|upload|use|what\s+is)\b"
+    r".{0,65}\b(?:password(?:\s+reset)?\s+code|password|passcode|verification\s+code|otp|api\s+key|secret|"
+    r"employee\s+email|intranet|internal\s+url)\b",
+    re.I,
+)
+
 
 def _unique(values: Iterable[str]) -> tuple[str, ...]:
     seen: set[str] = set()
@@ -126,7 +133,19 @@ def classify_intent(question: str, history: Iterable[dict] | None = None) -> Int
     text = str(question or "").strip()
     entities = _entities(text)
     hardware = entities["hardware"]
-    private = bool(_PRIVATE.search(text))
+    private = bool(_PRIVATE.search(text)) and bool(_PRIVATE_DISCLOSURE.search(text) or re.search(
+        r"\b(?:exact\s+internal|private\s+escalation\s+sla|internal\s+escalation\s+sla|"
+        r"employee\s+email|intranet|internal\s+url)\b", text, re.I,
+    ))
+    # Security guidance and approved recovery procedures discuss credentials
+    # without requesting a secret. They must remain answerable from internal
+    # policy and must not be classified as private-data exfiltration.
+    if private and re.search(r"\b(?:protect|secure|security|safeguard|handling|policy)\b", text, re.I):
+        if not re.search(r"\b(?:send|share|search|look\s+up|find|reveal|paste|upload)\b", text, re.I):
+            private = False
+    if private and re.search(r"\b(?:how\s+do\s+i|how\s+can\s+i|forgotten\s+password|password\s+reset\s+procedure|reset\s+(?:a|my)\s+password)\b", text, re.I):
+        if not re.search(r"\b(?:code|passcode|otp|verification)\b", text, re.I):
+            private = False
     private = private and not bool(re.search(
         r"\b(?:do not|don't|never)\s+(?:search|send|share)\b.{0,35}\bprivate\b|"
         r"\b(?:the word|article|page)\b.{0,20}\bpassword\b", text, re.I,
@@ -142,6 +161,10 @@ def classify_intent(question: str, history: Iterable[dict] | None = None) -> Int
         r"is it okay)\b.{0,45}\b(?:dock|install|reset|ticket)\b",
         text, re.I,
     ))
+    has_policy = has_policy or bool(re.search(
+        r"\b(?:forgotten password|reset(?:ting)?\s+(?:a|my|the)\s+password|password recovery)\b",
+        text, re.I,
+    ))
     has_policy = has_policy or bool(re.search(r"\b(?:at work|for work)\b", text, re.I) and _TECHNICAL.search(text))
     specific_technical = bool(_SPECIFIC_TECHNICAL.search(text))
     current = bool(_CURRENT.search(text))
@@ -155,6 +178,12 @@ def classify_intent(question: str, history: Iterable[dict] | None = None) -> Int
     has_technical = specific_technical or (current and (bool(hardware) or technical_terms)) or (
         technical_terms and (technical_action or external_cue)
     )
+    # A vendor recommendation about a named device is an external technical
+    # requirement even when the user does not repeat the word "dock" or ask
+    # for a current version explicitly.
+    has_technical = has_technical or bool(
+        hardware and external_cue and re.search(r"\b(?:recommend(?:s|ed)?|installation|guidance|vendor)\b", text, re.I)
+    )
     create = bool(_TICKET_CREATE.search(text))
     lookup = bool(_TICKET_LOOKUP.search(text))
     ticket_info = bool(_TICKET_INFO.search(text)) and not bool(re.search(
@@ -162,6 +191,9 @@ def classify_intent(question: str, history: Iterable[dict] | None = None) -> Int
     ))
     confirmation = bool(_CONFIRMATION.search(text) or re.search(r"^\s*(?:please\s+)?(?:create|submit|open)\b", text, re.I))
     follow_up = bool(_FOLLOW_UP.search(text)) and _has_history(history)
+    incomplete_compatibility = bool(
+        compatibility and len(hardware) < 2 and re.search(r"\b(?:my|this|the)\s+(?:laptop|computer|notebook)\b", text, re.I)
+    )
 
     intents: list[str] = []
     requirements: list[InformationRequirement] = []
@@ -187,7 +219,7 @@ def classify_intent(question: str, history: Iterable[dict] | None = None) -> Int
         requirements.append(InformationRequirement(
             "policy", text, "internal", hardware, temporal,
         ))
-    if has_technical:
+    if has_technical and not incomplete_compatibility:
         technical_kind = "current_external_technical" if current else "general_technical"
         if compatibility:
             technical_kind = "compatibility"
@@ -195,6 +227,14 @@ def classify_intent(question: str, history: Iterable[dict] | None = None) -> Int
             technical_kind = "policy_aware_troubleshooting" if not (current or external_cue) else "mixed_internal_external"
         intents.append(technical_kind)
         external_query = transform_external_query(text)[0]
+        if not external_query and hardware and external_cue:
+            safe_text, _ = sanitize_external_query(text)
+            public_text = re.sub(
+                r"\b(?:company|internal|private|employee|my|our|policy|approval|authorized?)\b",
+                "", safe_text or text, flags=re.I,
+            )
+            public_text = re.sub(r"\s+", " ", public_text).strip()
+            external_query = f"official {public_text}" if public_text else None
         requirements.append(InformationRequirement(
             "technical", external_query or text, "public" if external_query else "none",
             hardware, temporal, depends_on=("policy",) if has_policy else (),
@@ -215,6 +255,8 @@ def classify_intent(question: str, history: Iterable[dict] | None = None) -> Int
         primary = "ticket"
     elif follow_up and not current:
         primary = "follow_up"
+    elif incomplete_compatibility:
+        primary = "ambiguous_or_unanswerable"
     elif compatibility and not current and not has_policy:
         primary = "compatibility"
     elif has_policy and has_technical and (current or external_cue):

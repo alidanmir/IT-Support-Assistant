@@ -118,7 +118,7 @@ def test_private_query_is_blocked_without_external_execution(monkeypatch):
         [],
     )
     assert "private" in response.lower()
-    assert calls == ["search_docs"]
+    assert calls == []
 
 
 def test_web_provider_failure_abstains_without_claiming_success(monkeypatch):

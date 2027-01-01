@@ -19,8 +19,8 @@ from src.observability import RequestTrace
 from src.retrieval import read_document, search_docs, search_it_policy
 from src.routing import (
     ToolBudget,
+    external_information_required,
     grade_evidence,
-    requires_corrective_rag,
     rewrite_external_query,
     should_use_web,
     ticket_collection_turn,
@@ -273,7 +273,7 @@ def support_chat(
         r"troubleshoot(?:ing)?|not detect(?:ed|ing)|not working|disconnect(?:ed|s|ing)?)\b", question, re.I,
     )) and not bool(re.search(r"\bpassword reset\b", question, re.I))
     safe_query, _ = sanitize_external_query(question)
-    public_research = (requires_corrective_rag(question) or (not safe_query and public_sensitive_request)) and not collecting_ticket
+    public_research = external_information_required(intent, question, history) and not collecting_ticket
     corrective_state["private_external_blocked"] = not safe_query and public_sensitive_request
     # Exact policy IDs are catalog lookups, not semantic substitutes.
     requested = set(re.findall(r"\bIT-\d{3}\b", question.upper()))
@@ -288,11 +288,15 @@ def support_chat(
             r"\b(?:search|look up|check|send)\b.{0,40}\b(?:web|online|internet|public)\b",
             question, re.I,
     )
-    if not safe_query and explicit_public_search and not public_research:
+    # This authorization gate must run before any retrieval. A private query
+    # may be discussed for security or recovery guidance, but it must not leave
+    # the application or trigger local retrieval when it requests public use.
+    if not safe_query and (public_research or explicit_public_search or public_sensitive_request):
         answer = ("I cannot send private or credential-like information to public research. "
                   "Keep authentication codes and passwords private; use the approved company reset portal "
                   "or contact IT through the official support channel if you need help.")
         history[:] = messages[1:] + [{"role": "assistant", "content": answer}]
+        trace.record_decision({"status": "blocked_before_retrieval", "reason": "private_or_credential_like_query"}, "authorization_boundary")
         return answer
     if public_research:
         corrective_state["prefetched"] = True
@@ -300,14 +304,6 @@ def support_chat(
             question, messages, client, policies, knowledge_budget, trace,
             owner_session_id, corrective_state,
         )
-    if not safe_query and (public_research or public_sensitive_request):
-        answer = ("I cannot send private or credential-like information to public research. "
-                  "Keep authentication codes and passwords private; use the approved company reset portal "
-                  "or contact IT through the official support channel if you need help.")
-        history[:] = messages[1:] + [{"role": "assistant", "content": answer}]
-        return answer
-
-
     if corrective_state["external_unavailable"]:
         # No paid model call to fabricate unavailable external evidence.
         trace.generation_degraded = True
@@ -339,6 +335,10 @@ def support_chat(
     # A request may need more than one tool step.
 
     stream_retry_used = False
+    model_tools = assistant_tools if public_research else [
+        tool for tool in assistant_tools
+        if tool.get("function", {}).get("name") not in {"web_search", "fetch_page"}
+    ]
     for _ in range(max_tool_rounds):
         if cancelled():
             raise StreamCancelled()
@@ -354,21 +354,39 @@ def support_chat(
                 )
                 corrective_state["context_package"] = context_package
                 context_messages = [dict(message) for message in messages]
-                if context_package and context_messages and context_messages[-1].get("role") == "tool":
-                    context_evidence = json.loads(context_messages[-1]["content"])
-                    if isinstance(context_evidence, dict):
-                        context_evidence = {**context_evidence, "_context_package": context_package}
-                    context_messages[-1]["content"] = json.dumps(context_evidence)
+                selected = context_package.get("internal_policy", []) + context_package.get("external_technical", [])
+                if (context_package and selected and context_messages
+                        and any(message.get("role") == "tool" for message in context_messages)):
+                    last_tool = max(index for index, message in enumerate(context_messages) if message.get("role") == "tool")
+                    for index, message in enumerate(context_messages):
+                        if message.get("role") != "tool" or index < 1 + history_count:
+                            continue
+                        if index == last_tool:
+                            try:
+                                context_evidence = json.loads(message["content"])
+                            except (TypeError, ValueError):
+                                context_evidence = {}
+                            if not isinstance(context_evidence, dict):
+                                context_evidence = {}
+                            context_evidence = {
+                                "results": selected,
+                                "_context_package": context_package,
+                                "context_selection": {"internal_count": len(context_package.get("internal_policy", [])),
+                                                       "external_count": len(context_package.get("external_technical", []))},
+                            }
+                            message["content"] = json.dumps(context_evidence)
                 model_messages = (
                     fit_model_prompt(context_messages, history_count, max_input_tokens=max_input_tokens,
-                                     tools=assistant_tools)
+                                     tools=model_tools)
                     if max_input_tokens is not None else context_messages
                 )
-                trace.record_decision({"context_token_count": prompt_tokens(model_messages, assistant_tools)}, "context_budget")
+                trace.record_decision({"context_token_count": prompt_tokens(model_messages, model_tools),
+                                       "context_internal_count": len(context_package.get("internal_policy", [])),
+                                       "context_external_count": len(context_package.get("external_technical", []))}, "context_budget")
             with trace.span("response_generation", "llm", {"model": "gpt-4.1-mini"}):
                 request_args = {
                     "model": "gpt-4.1-mini", "messages": model_messages,
-                    "tools": assistant_tools, "parallel_tool_calls": False,
+                    "tools": model_tools, "parallel_tool_calls": False,
                 }
                 # Corrective retrieval is backend-controlled. After local grading
                 # and conditional web search, generate an answer instead of
@@ -381,7 +399,7 @@ def support_chat(
                 while True:
                     usage = None
                     if usage_reservation is not None:
-                        usage_reservation.begin_call(prompt_tokens(model_messages, assistant_tools),
+                        usage_reservation.begin_call(prompt_tokens(model_messages, model_tools),
                                                      max_output_tokens)
                     try:
                         if not stream_enabled:

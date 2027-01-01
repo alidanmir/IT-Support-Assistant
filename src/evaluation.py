@@ -20,7 +20,7 @@ def _overlap(left, right):
 def evaluate_answer(question, answer, contexts, expected, route=None):
     """Return reproducible metric values without network calls or model calls."""
     context_text = " ".join(contexts or [])
-    expected_facts = expected.get("required_facts", [])
+    expected_facts = expected.get("required_facts", expected.get("required_factual_claims", []))
     facts_text = " ".join(expected_facts)
     abstains = (expected.get("expected_route") == "abstain")
     answer_text = answer or ""
@@ -92,10 +92,13 @@ def evaluate_with_deepeval(question=None, answer=None, contexts=None, expected=N
                 evaluation_params=[LLMTestCaseParams.INPUT, LLMTestCaseParams.ACTUAL_OUTPUT, LLMTestCaseParams.EXPECTED_OUTPUT],
             )
         from deepeval.test_case import LLMTestCase
+        expected_output = (expected or {}).get("expected_answer") or " ".join(
+            (expected or {}).get("required_facts", (expected or {}).get("required_factual_claims", []))
+        )
         case = LLMTestCase(
             input=question or "",
             actual_output=answer or "",
-            expected_output=" ".join((expected or {}).get("required_facts", [])),
+            expected_output=expected_output,
             retrieval_context=contexts or [],
         )
         metrics = [
@@ -108,6 +111,7 @@ def evaluate_with_deepeval(question=None, answer=None, contexts=None, expected=N
             scores[metric.__class__.__name__] = getattr(metric, "score", None)
         deterministic = evaluate_answer(question or "", answer or "", contexts or [], expected or {})
         return {"available": True, "scores": scores,
+                "expected_output_source": "independent_reference" if (expected or {}).get("expected_answer") else "declared_factual_claims",
                 "custom_deterministic": {
                     "policy_compliance": deterministic["deterministic"]["policy_compliance"],
                     "citation_grounding": deterministic["deterministic"]["citation_grounding"],

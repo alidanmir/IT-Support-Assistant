@@ -2,7 +2,7 @@
 import re
 from datetime import UTC, datetime
 
-from src.intent import classify_intent, transform_external_query
+from src.intent import IntentResult, classify_intent, transform_external_query
 from src.security import sanitize_external_query
 
 
@@ -116,6 +116,41 @@ def should_use_web(grade, has_local_results):
     return not has_local_results or grade.get("needs_web", False) or grade.get("relevance", 0) < .60 or grade.get("completeness", 0) < .65 or grade.get("freshness", 0) < .65
 
 
+def external_information_required(intent: IntentResult, query: str, history=None) -> bool:
+    """Decide whether public evidence is required after intent classification.
+
+    This is deliberately separate from classification. It requires an explicit
+    public technical requirement, or a named-device vendor/current request;
+    ambiguity, private-data requests, local ticket actions, and policy-only
+    questions stay out of external retrieval.
+    """
+    if intent.primary in {"unsupported_private_information", "ambiguous_or_unanswerable", "ticket"}:
+        return False
+    if intent.conversational_dependency == "follow_up" and not any(
+        item.source_scope == "public" for item in intent.requirements
+    ):
+        return False
+    public_requirement = any(item.source_scope == "public" for item in intent.requirements)
+    if not public_requirement:
+        return False
+    policy_only = bool(re.search(
+        r"\b(?:company|internal)\s+policy\b|\bunder\s+(?:company|internal)\s+policy\b|"
+        r"\bwithout\s+IT\s+approval\b|\bwhat\s+does\s+(?:the|our)\s+policy\b",
+        query, re.I,
+    ))
+    external_cue = bool(re.search(
+        r"\b(?:vendor|official|public|online|web|research|current|latest|newest|release)\b",
+        query, re.I,
+    ))
+    technical_signal = bool(re.search(
+        r"\b(?:firmware|driver|bios|compatib(?:ility|le)|troubleshoot(?:ing)?|"
+        r"not\s+(?:working|detecting|connecting|recognized)|stopped\s+working|"
+        r"black\s+(?:screen|monitor)|error|recommend(?:s|ed)?|guidance|installation)\b",
+        query, re.I,
+    ))
+    return not policy_only or external_cue or technical_signal and external_cue
+
+
 FRESHNESS_TERMS = re.compile(r"\b(latest|current|recent|newest|today|now|up[- ]to[- ]date|202[0-9]|firmware version|release)\b", re.IGNORECASE)
 PUBLIC_TECHNICAL_TERMS = re.compile(
     r"\b(firmware|drivers?|bios|dock(?:ing)? station|wd19|dell|lenovo|hp|microsoft|"
@@ -160,6 +195,8 @@ def requires_corrective_rag(query: str) -> bool:
         return False
     if re.search(r"\b(?:internal|company|our)\s+(?:vpn\s+)?(?:server|hostname|address|credentials|password)\b", query, re.I):
         return False
+    if external_information_required(classified, query):
+        return True
     # Authorization or policy wording is not itself a public research request.
     # A mixed question remains eligible when it independently asks for current
     # product information or describes a technical symptom.

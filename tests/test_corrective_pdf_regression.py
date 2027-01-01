@@ -169,8 +169,8 @@ def test_private_mixed_technical_query_never_calls_web(monkeypatch, policy_pages
     history = []
     answer = agent.support_chat(QUESTION + " My password is example.", history, None, [])
     assert "private" in answer
-    assert [name for name, _ in calls] == ["search_docs"]
-    assert any(json.loads(m["content"]).get("blocked") for m in history if m["role"] == "tool")
+    assert [name for name, _ in calls] == []
+    assert not any(m["role"] == "tool" for m in history)
 
 
 def test_flattened_retrieval_chunks_include_useful_actionable_page_two(monkeypatch, policy_pages):
