@@ -207,9 +207,18 @@ def _release_evidence(item, query):
             except ValueError:
                 continue
     # Exact product tokens prevent WD19TB or WD22 from standing in for WD19.
-    model_ids = set(re.findall(r"\b[A-Za-z]{1,8}\d{2,}[A-Za-z0-9]*\b", query.lower()))
-    source_ids = set(re.findall(r"\b[A-Za-z]{1,8}\d{2,}[A-Za-z0-9]*\b",
-                                (str(item.get("title", "")) + " " + text).lower()))
+    identifier_pattern = r"\b(?:[A-Za-z]{1,12}\d{2,}[A-Za-z0-9]*|(?:gen(?:eration)?|mk|series)\s*\d+)\b"
+    model_ids = {
+        re.sub(r"[-\s]+", "", value)
+        for value in re.findall(identifier_pattern, query.lower())
+    }
+    source_ids = {
+        re.sub(r"[-\s]+", "", value)
+        for value in re.findall(
+            identifier_pattern,
+            (str(item.get("title", "")) + " " + text).lower(),
+        )
+    }
     return {"version": version.group(1) if version else None, "release_date": published,
             "exact_product_mentioned": bool(model_ids) and model_ids <= source_ids,
             "publisher_domain": _matches_domain(item.get("url", ""), official_domains(query))}
@@ -230,8 +239,11 @@ def rank_public_evidence(query, results):
         row["release_evidence"] = evidence
         row.setdefault("evidence_origin", "search_excerpt")
         community = bool(re.search(r"/community/", row["url"], re.I))
-        key = (evidence["publisher_domain"], not community,
-               evidence["exact_product_mentioned"],
+        # Exact-model applicability is the first ordering signal. An official
+        # page for WD19DC must not outrank an exact WD19 result merely because
+        # both came from the same manufacturer; community evidence remains
+        # lower authority and is only anecdotal.
+        key = (evidence["exact_product_mentioned"], evidence["publisher_domain"], not community,
                bool(evidence["version"] and evidence["release_date"]),
                evidence["release_date"] or "")
         rows.append((key, row))

@@ -28,22 +28,40 @@ def _terms(value):
     return set(re.findall(r"[a-z0-9]+", str(value).lower())) - _STOP_WORDS
 
 
-def _source_authority(item):
+def _source_authority(item, query=""):
     source_type = str(item.get("source_type", "")).lower()
     url = str(item.get("url", "")).lower()
     if source_type in {"internal_policy", "internal_document"}:
         return 1.0, "internal"
+    if "/community/" in url or "forum" in url or "reddit" in url:
+        return 0.25, "community"
     if "publisher_page" in str(item.get("evidence_origin", "")).lower():
         return 1.0, "publisher_page"
     if any(domain in url for domain in ("dell.com", "microsoft.com", "apple.com", "lenovo.com", "hp.com")):
-        return (0.65, "publisher_excerpt") if "/community/" not in url else (0.45, "vendor_community")
-    if "/community/" in url or "forum" in url or "reddit" in url:
-        return 0.25, "community"
+        return 0.65, "publisher_excerpt"
+    if _hostname_matches_query_brand(url, query):
+        return 0.65, "publisher_excerpt"
     if url:
         return 0.35, "external_page"
     if source_type == "synthetic_demo":
         return 0.45, "synthetic_demo"
     return 0.2, "search_excerpt"
+
+
+def _hostname_matches_query_brand(url, query):
+    """Recognize a likely manufacturer-owned host without a vendor allowlist."""
+    from urllib.parse import urlparse
+
+    host = (urlparse(str(url)).hostname or "").lower()
+    labels = {label for label in host.split(".") if len(label) >= 3}
+    generic = {
+        "www", "support", "help", "docs", "community", "forum", "download",
+        "official", "store", "shop", "product", "products", "service",
+    }
+    query_words = {
+        word.lower() for word in re.findall(r"\b[A-Za-z][A-Za-z0-9-]{2,}\b", str(query))
+    } - generic
+    return bool(labels & query_words)
 
 
 def _applicability_score(query, results):
@@ -60,7 +78,8 @@ def _applicability_score(query, results):
 # Distinct device/version/platform identifiers matter even when generic
 # troubleshooting guidance is relevant and recently updated.
 _TECH_IDENTIFIERS = re.compile(
-    r"\b(?:[a-z]{1,8}[- ]?\d{2,}[a-z0-9-]*|windows\s+\d+|macos|linux|dell|lenovo|hp|microsoft)\b",
+    r"\b(?:[a-z]{1,12}[- ]?\d{2,}[a-z0-9-]*|"
+    r"(?:gen(?:eration)?|mk|series)\s*\d+|windows\s+\d+|macos|linux|dell|lenovo|hp|microsoft)\b",
     re.IGNORECASE,
 )
 _GENERIC_IDENTIFIERS = {"dell", "lenovo", "hp", "microsoft", "windows", "macos", "linux"}
@@ -94,7 +113,7 @@ def grade_evidence(query, results, now=None):
     missing_identifiers = public_query and bool(identifiers - evidence_ids)
     if missing_identifiers:
         completeness = min(completeness, 0.5)
-    authority_rows = [_source_authority(item) for item in supporting or results]
+    authority_rows = [_source_authority(item, query) for item in supporting or results]
     authority = max((score for score, _ in authority_rows), default=0.0)
     source_class = next((label for score, label in authority_rows if score == authority), "none")
     applicability = _applicability_score(query, results)
@@ -142,13 +161,15 @@ def external_information_required(intent: IntentResult, query: str, history=None
         r"\b(?:vendor|official|public|online|web|research|current|latest|newest|release)\b",
         query, re.I,
     ))
-    technical_signal = bool(re.search(
-        r"\b(?:firmware|driver|bios|compatib(?:ility|le)|troubleshoot(?:ing)?|"
-        r"not\s+(?:working|detecting|connecting|recognized)|stopped\s+working|"
-        r"black\s+(?:screen|monitor)|error|recommend(?:s|ed)?|guidance|installation)\b",
+    compatibility_signal = bool(re.search(
+        r"\b(?:compatib(?:ility|le)|work(?:s)?\s+with|connect(?:s|ed|ing)?(?:\s+to)?|"
+        r"support(?:s)?\s+(?:two|dual|multiple|(?:an?\s+)?(?:external\s+)?(?:display(?:s)?|monitor(?:s)?|screen(?:s)?)))\b",
         query, re.I,
     ))
-    return not policy_only or external_cue or technical_signal and external_cue
+    # A compatibility requirement is independently public even when the same
+    # sentence also asks for internal authorization and never says "web" or
+    # "vendor". Policy evidence cannot satisfy a device-compatibility claim.
+    return not policy_only or external_cue or (public_requirement and compatibility_signal)
 
 
 FRESHNESS_TERMS = re.compile(r"\b(latest|current|recent|newest|today|now|up[- ]to[- ]date|202[0-9]|firmware version|release)\b", re.IGNORECASE)
