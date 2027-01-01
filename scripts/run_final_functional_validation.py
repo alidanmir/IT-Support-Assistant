@@ -44,9 +44,12 @@ class BudgetExceeded(RuntimeError):
 
 
 class BudgetLedger:
-    def __init__(self, path: Path, maximum: float = AUTHORIZED_BUDGET):
+    def __init__(self, path: Path, maximum: float | None = None):
         self.path = path
-        self.maximum = maximum
+        self.maximum = (
+            float(os.getenv("IT_SUPPORT_EVAL_BUDGET_USD", AUTHORIZED_BUDGET))
+            if maximum is None else maximum
+        )
         if path.exists():
             self.data = json.loads(path.read_text(encoding="utf-8"))
         else:
