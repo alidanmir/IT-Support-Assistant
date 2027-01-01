@@ -43,6 +43,11 @@ def record(metrics: dict, params: dict, artifact: Path | None = None):
         return {"backend": "jsonl", "path": str(output), **run}
 
     tracking_uri = os.getenv("MLFLOW_TRACKING_URI", f"file:{BASE_DIR / 'mlruns'}")
+    # MLflow 3.x places the legacy file store behind an explicit compatibility
+    # flag. Keep the existing local experiment history usable without forcing a
+    # migration or changing the serving environment.
+    if tracking_uri.startswith("file:"):
+        os.environ.setdefault("MLFLOW_ALLOW_FILE_STORE", "true")
     mlflow.set_tracking_uri(tracking_uri)
     mlflow.set_experiment(os.getenv("MLFLOW_EXPERIMENT", "it-support-intelligence-v2"))
     with mlflow.start_run() as active:
