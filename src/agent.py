@@ -860,7 +860,7 @@ def _has_explicit_confirmation(question, history):
     return bool(re.fullmatch(
         r"(?:yes|y|confirm|confirmed|go ahead|proceed|do it|please do)"
         r"(?:[,. ]+(?:please )?(?:create|submit|open)(?: another| the| a| this)?"
-        r"(?: support)? ticket(?: (?:now|please|with the exact same details))?)?[.! ]*"
+        r"(?: (?:local|demo|support))* ticket(?: (?:now|please|with the exact same details))?)?[.! ]*"
         r"|(?:please )?(?:create|submit|open) (?:the|this|a|another) (?:support )?ticket(?: now| please)?[.! ]*",
         text,
     ))

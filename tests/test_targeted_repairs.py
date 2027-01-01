@@ -155,6 +155,13 @@ def test_confirmed_ticket_with_missing_user_field_is_not_authorized():
     ) is None
 
 
+def test_local_ticket_confirmation_is_explicit_and_immediate():
+    from src import agent
+
+    history = [{"role": "assistant", "content": "Please explicitly confirm ticket creation."}]
+    assert agent._has_explicit_confirmation("Confirmed—open the local ticket now.", history)
+
+
 def test_ticket_extractor_supports_labelled_different_manufacturer_and_device():
     history = [{
         "role": "user",
