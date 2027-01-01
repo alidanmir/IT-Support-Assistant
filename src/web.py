@@ -14,6 +14,7 @@ from urllib.parse import urljoin, urlparse
 import httpx
 from bs4 import BeautifulSoup
 
+from .citations import deduplicate_sources
 from .security import sanitize_external_query, validate_public_url
 
 _search_lock = threading.Lock()
@@ -270,7 +271,7 @@ def rank_public_evidence(query, results):
     or compatibility with an unspecified operating system.
     """
     rows = []
-    for item in results:
+    for item in deduplicate_sources(results):
         if not isinstance(item, dict) or not item.get("url"):
             continue
         row = {**item}

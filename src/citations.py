@@ -1,6 +1,11 @@
 import re
 from urllib.parse import urlsplit, urlunsplit
 
+_DISCUSSION_SEGMENTS = {"conversation", "conversations", "discussion", "discussions", "thread", "threads"}
+_DISCUSSION_ID = re.compile(
+    r"^(?:[0-9a-f]{12,}|[0-9]{6,}|[0-9a-f]{8}-[0-9a-f-]{8,})$", re.I,
+)
+
 
 def _canonical_url(url):
     if not url:
@@ -12,32 +17,96 @@ def _canonical_url(url):
         return None
 
 
+def _discussion_identity(url):
+    """Return a stable identity only for discussion URLs with an explicit ID.
+
+    Locale prefixes are intentionally ignored only after a discussion route has
+    been identified. Slug-only pages and ordinary product pages remain distinct.
+    """
+    if not url:
+        return None
+    try:
+        parts = urlsplit(url)
+        segments = [segment for segment in parts.path.split("/") if segment]
+        lowered = [segment.lower() for segment in segments]
+        marker = next((index for index, segment in enumerate(lowered)
+                       if segment in _DISCUSSION_SEGMENTS), None)
+        if marker is None or marker + 1 >= len(segments):
+            return None
+        identifier = segments[-1]
+        if not _DISCUSSION_ID.fullmatch(identifier):
+            return None
+        # A discussion ID is scoped to its host and route family. This prevents
+        # unrelated pages from collapsing merely because they share a token.
+        route = lowered[marker]
+        return f"{parts.netloc.lower()}:{route}:{identifier.lower()}"
+    except ValueError:
+        return None
+
+
+def _source_key(item):
+    url = item.get("url") if isinstance(item, dict) else None
+    discussion = _discussion_identity(url)
+    if discussion:
+        return ("discussion", discussion)
+    canonical = _canonical_url(url)
+    if canonical:
+        return ("url", canonical)
+    return ("document", _document_key(item))
+
+
+def deduplicate_sources(items):
+    """Deduplicate exact URLs and supported localized discussion variants.
+
+    The first accessible URL remains primary; equivalent locale URLs are kept
+    as metadata so source rendering never loses the original links.
+    """
+    unique = {}
+    for item in items or []:
+        if not isinstance(item, dict):
+            continue
+        key = _source_key(item)
+        if key not in unique:
+            unique[key] = {**item}
+            continue
+        existing = unique[key]
+        alternate_urls = list(existing.get("alternate_urls", []))
+        url = item.get("url")
+        if url and url != existing.get("url") and url not in alternate_urls:
+            alternate_urls.append(url)
+        if alternate_urls:
+            existing["alternate_urls"] = alternate_urls
+    return list(unique.values())
+
+
 def _document_key(item):
     return (item.get("document_id"), item.get("source_filename"), item.get("page_number"))
 
 
 def validate_sources(sources, retrieved):
     """Keep only deduplicated sources retrieved during the current turn."""
+    retrieved = deduplicate_sources(retrieved)
     allowed_documents = {
         _document_key(item): item
         for item in retrieved or []
         if item.get("document_id") or item.get("source_filename")
     }
-    allowed_urls = {_canonical_url(item.get("url")) for item in retrieved or []}
+    allowed_sources = {_source_key(item): item for item in retrieved or []}
     valid = []
     seen = set()
     for source in sources or []:
         url = _canonical_url(source.get("url"))
         document_key = _document_key(source)
-        is_valid = (url and url in allowed_urls) or document_key in allowed_documents
+        source_key = _source_key(source)
+        is_valid = source_key in allowed_sources or document_key in allowed_documents
         if not is_valid:
             continue
-        key = url or document_key
+        key = source_key if url else ("document", document_key)
         if key in seen:
             continue
         seen.add(key)
         # Page, title and section metadata must come from the retrieved document.
-        verified = allowed_documents.get(document_key) if not url else None
+        verified = allowed_documents.get(document_key) if not url else allowed_sources.get(source_key)
         valid.append({**(verified or source), "citation_valid": True})
     return valid
 
