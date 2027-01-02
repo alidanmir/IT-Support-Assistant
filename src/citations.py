@@ -5,7 +5,7 @@ _DISCUSSION_SEGMENTS = {"conversation", "conversations", "discussion", "discussi
 _DISCUSSION_ID = re.compile(
     r"^(?:[0-9a-f]{12,}|[0-9]{6,}|[0-9a-f]{8}-[0-9a-f-]{8,})$", re.I,
 )
-_PUBLISHER_DOCUMENT_ID = re.compile(r"^[a-z]{1,8}\d{5,}$", re.I)
+_PUBLISHER_DOCUMENT_ID = re.compile(r"(?<![a-z0-9])([a-z]{1,4}\d{5,})(?![a-z0-9])", re.I)
 _LOCALE_SEGMENT = re.compile(r"^[a-z]{2}(?:[-_][a-z]{2})?$", re.I)
 
 
@@ -53,11 +53,16 @@ def _publisher_document_identity(url):
     try:
         parts = urlsplit(url)
         segments = [segment for segment in parts.path.split("/") if segment]
-        for index, segment in enumerate(segments):
-            if not _PUBLISHER_DOCUMENT_ID.fullmatch(segment):
+        for segment in segments:
+            match = _PUBLISHER_DOCUMENT_ID.search(segment)
+            if not match:
                 continue
-            suffix = "/".join(segments[index + 1:])
-            return f"{parts.netloc.lower()}:{segment.lower()}:{suffix.lower()}:{parts.query.lower()}"
+            query = []
+            for key, value in re.findall(r"(?:^|&)([^=&]+)=?([^&]*)", parts.query.lower()):
+                if key not in {"lang", "language", "locale", "country", "region"}:
+                    query.append((key, value))
+            query_signature = "&".join(f"{key}={value}" for key, value in sorted(query))
+            return f"{parts.netloc.lower()}:{match.group(1).lower()}:{query_signature}"
     except ValueError:
         return None
     return None

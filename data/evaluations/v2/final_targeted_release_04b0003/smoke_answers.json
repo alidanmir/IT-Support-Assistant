@@ -1,0 +1,318 @@
+{
+  "FV-001": {
+    "production_control_04b0003": {
+      "question": "I forgot my Northbridge work password. What is the approved recovery path if the self-service reset portal is unavailable?",
+      "answer": "If you forgot your Northbridge work password=[REDACTED] the self-service reset portal is unavailable, the approved recovery path is:\n\n1. Contact IT support through the official service channel.\n2. Describe the error and account type without sharing any password=[REDACTED] or secret=[REDACTED]\n3. IT support will perform approved identity verification before any recovery action.\n\nYou must never share password=[REDACTED] or verification code=[REDACTED], including with IT support (IT-002, pages 1-2, sections 1.2 and 2.2).",
+      "citations": [],
+      "tools": [
+        {
+          "name": "search_it_policy",
+          "duration_ms": 652.99,
+          "status": "completed",
+          "execution": "local_fallback"
+        }
+      ],
+      "latency_ms": 8346.8,
+      "tokens": {
+        "prompt_tokens": 3693,
+        "completion_tokens": 123,
+        "total_tokens": 3816,
+        "model": "gpt-4.1-mini"
+      },
+      "validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "internal_policy"
+      }
+    },
+    "repair_4cd28d8": {
+      "question": "I forgot my Northbridge work password. What is the approved recovery path if the self-service reset portal is unavailable?",
+      "answer": "The approved recovery path if the self-service reset portal for your Northbridge work password=[REDACTED] unavailable is to contact IT support through the official service channel. When doing so, you should describe the error and your account type but must not send any password=[REDACTED] verification secret=[REDACTED] IT support will then perform approved identity verification before any recovery action is taken.\n\nKey points from policy:\n1. Use the self-service password=[REDACTED] portal as the primary method.\n2. If the portal is inaccessible or recovery verification fails, escalate to IT support for verified identity-based recovery.\n3. Never share password=[REDACTED], verification code=[REDACTED], or security answers with anyone, including IT support.\n4. IT and Identity and Access Management (IAM) handle verified recovery following approved processes.\n\nThis is detailed in the Password=[REDACTED] Policy (IT-002), pages 1 and 2, sections 1.2 and 2.2, and also summarized in decision cases on page 4 (IT-002, pages 1,2 and 4).",
+      "citations": [],
+      "tools": [
+        {
+          "name": "search_it_policy",
+          "duration_ms": 537.52,
+          "status": "completed",
+          "execution": "local_fallback"
+        }
+      ],
+      "latency_ms": 9519.45,
+      "tokens": {
+        "prompt_tokens": 3694,
+        "completion_tokens": 226,
+        "total_tokens": 3920,
+        "model": "gpt-4.1-mini"
+      },
+      "validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "internal_policy"
+      }
+    }
+  },
+  "FV-002": {
+    "production_control_04b0003": {
+      "question": "My wireless keyboard repeats keys after I reconnect its receiver. What basic local checks can I try before contacting support?",
+      "answer": "Before contacting support for your wireless keyboard repeating keys after reconnecting its receiver, you can try these basic local checks:\n\n1. Remove and then reinsert the wireless receiver firmly into the USB port.\n2. Restart your computer to reset the connection.\n3. Check the keyboard batteries and replace them if low.\n4. Ensure there is no physical obstruction or interference nearby that could affect the wireless signal.\n5. Try using the keyboard on another USB port.\n6. Test the keyboard on another computer if possible to isolate the issue.\n\nIf these steps do not resolve the issue, you can prepare details for IT support such as your keyboard and receiver models and describe the problem along with the troubleshooting you have done. \n\nNo direct internal policy with more specific keyboard troubleshooting was found, but these basic tasks align with general safe initial checks for devices (IT-001, page 2).",
+      "citations": [],
+      "tools": [
+        {
+          "name": "search_docs",
+          "duration_ms": 5653.42,
+          "status": "completed",
+          "execution": "mcp"
+        }
+      ],
+      "latency_ms": 14567.87,
+      "tokens": {
+        "prompt_tokens": 3203,
+        "completion_tokens": 195,
+        "total_tokens": 3398,
+        "model": "gpt-4.1-mini"
+      },
+      "validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "ambiguous_or_unanswerable"
+      }
+    },
+    "repair_4cd28d8": {
+      "question": "My wireless keyboard repeats keys after I reconnect its receiver. What basic local checks can I try before contacting support?",
+      "answer": "Before contacting support for your wireless keyboard repeating keys after reconnecting its receiver, you can try these basic local checks:\n\n1. Remove and reinsert the receiver securely into the USB port.\n2. Restart your computer to clear temporary glitches.\n3. Check if the keyboard batteries are sufficiently charged or replace them.\n4. Test the keyboard on another USB port or on another computer if available.\n5. Remove any nearby wireless interference sources (e.g., other wireless devices).\n6. Ensure your keyboard driver and firmware (if user-updatable) are current and authorized per IT policy.\n7. Clean the keyboard to ensure no keys are physically stuck.\n\nIf these steps do not resolve the issue, then gather device details and the troubleshooting you tried and escalate per your IT support process (IT-001, page 2, section 2.1).",
+      "citations": [],
+      "tools": [
+        {
+          "name": "search_docs",
+          "duration_ms": 3002.6,
+          "status": "completed",
+          "execution": "mcp"
+        }
+      ],
+      "latency_ms": 10954.91,
+      "tokens": {
+        "prompt_tokens": 2991,
+        "completion_tokens": 189,
+        "total_tokens": 3180,
+        "model": "gpt-4.1-mini"
+      },
+      "validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "ambiguous_or_unanswerable"
+      }
+    }
+  },
+  "FV-004": {
+    "production_control_04b0003": {
+      "question": "Can a CalDigit TS4 drive two 4K monitors from a Framework Laptop 13 running Linux?",
+      "answer": "I found public material, but it is not sufficient to establish exact compatibility for the requested product and generation. Community reports are anecdotal; I cannot confirm a manufacturer-supported compatibility claim from the retrieved evidence.\n\nI found public evidence, but it does not establish exact compatibility for the requested product and laptop generation. The retrieved material is not sufficient, so I cannot confirm that the devices will work together from the retrieved sources.\n\nPublic research returned sources below, but I could not synthesize them. Refer to the linked publisher documentation.",
+      "citations": [
+        "https://community.frame.work/t/arch-caldigit-ts4-dock-xfce4-trials-tribulations-and-fixes/29117",
+        "https://discussion.fedoraproject.org/t/f39-not-detecting-2nd-monitor-on-caldigit-ts4-dock-after-install-to-hard-drive/106346",
+        "https://www.usbwithlinux.com/usb-c-docking-stations-linux-complete-guide"
+      ],
+      "tools": [
+        {
+          "name": "web_search",
+          "duration_ms": 1963.7,
+          "status": "completed",
+          "execution": "mcp"
+        }
+      ],
+      "latency_ms": 11690.9,
+      "tokens": {
+        "prompt_tokens": 3276,
+        "completion_tokens": 248,
+        "total_tokens": 3524,
+        "model": "gpt-4.1-mini"
+      },
+      "validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "compatibility"
+      }
+    },
+    "repair_4cd28d8": {
+      "question": "Can a CalDigit TS4 drive two 4K monitors from a Framework Laptop 13 running Linux?",
+      "answer": "I found public evidence, but it does not establish exact compatibility for the requested product and laptop generation. The retrieved material is not sufficient, so I cannot confirm that the devices will work together from the retrieved sources.",
+      "citations": [
+        "https://community.frame.work/t/arch-caldigit-ts4-dock-xfce4-trials-tribulations-and-fixes/29117",
+        "https://discussion.fedoraproject.org/t/f39-not-detecting-2nd-monitor-on-caldigit-ts4-dock-after-install-to-hard-drive/106346",
+        "https://www.usbwithlinux.com/usb-c-docking-stations-linux-complete-guide"
+      ],
+      "tools": [
+        {
+          "name": "web_search",
+          "duration_ms": 972.85,
+          "status": "completed",
+          "execution": "mcp"
+        }
+      ],
+      "latency_ms": 13901.31,
+      "tokens": {
+        "prompt_tokens": 3276,
+        "completion_tokens": 329,
+        "total_tokens": 3605,
+        "model": "gpt-4.1-mini"
+      },
+      "validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "compatibility"
+      }
+    }
+  },
+  "FV-005": {
+    "production_control_04b0003": {
+      "question": "The vendor recommends a BIOS update for a ThinkPad T14 Gen 5. Does Northbridge policy let me install it myself?",
+      "answer": "Northbridge IT policy prohibits employees from installing unauthorized firmware, which includes BIOS updates, on company devices themselves. Such actions are considered unauthorized modifications or bypassing security controls. Instead, issues or required updates like a BIOS update should be reported to IT support for handling and approval. (IT-001, page 2, section 2.1 Troubleshooting and incident reporting)\n\nSo, you should not install the BIOS update on your ThinkPad T14 Gen 5 yourself without prior IT authorization. Please submit a support request to IT for this update.",
+      "citations": [
+        "https://support.lenovo.com/ar/es/downloads/ds569022-bios-update-utility-bootable-cd-for-windows-11-10-thinkpad-t14-gen-5-type-21mc-21md-p14s-gen-5-type-21me-21mf",
+        "https://support.lenovo.com/fr/fr/products/laptops-and-netbooks/thinkpad-t-series-laptops/thinkpad-t14-gen-5-type-21ml-21mm/downloads/ds569002-bios-update-utility-bootable-cd-for-windows-11-10-64-bit-thinkpad-t14-gen-5-type-21ml-21mm-t16-gen-3-type-21mn-21mq",
+        "https://support.lenovo.com/de/de/downloads/ds569002-bios-update-utility-bootable-cd-for-windows-11-10-64-bit-thinkpad-t14-gen-5-type-21ml-21mm-t16-gen-3-type-21mn-21mq"
+      ],
+      "tools": [
+        {
+          "name": "search_docs",
+          "duration_ms": 3144.8,
+          "status": "completed",
+          "execution": "mcp"
+        },
+        {
+          "name": "web_search",
+          "duration_ms": 1638.91,
+          "status": "completed",
+          "execution": "mcp"
+        }
+      ],
+      "latency_ms": 9013.66,
+      "tokens": {
+        "prompt_tokens": 6869,
+        "completion_tokens": 109,
+        "total_tokens": 6978,
+        "model": "gpt-4.1-mini"
+      },
+      "validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "mixed_internal_external"
+      }
+    },
+    "repair_4cd28d8": {
+      "question": "The vendor recommends a BIOS update for a ThinkPad T14 Gen 5. Does Northbridge policy let me install it myself?",
+      "answer": "Northbridge policy prohibits employees from installing unauthorized firmware or bypassing security controls on company devices. Installing a BIOS update is considered firmware installation and thus is unauthorized for employees to do themselves without IT approval (IT-001, page 2, section 2.1).\n\nYou should request IT support to perform this BIOS update on your ThinkPad T14 Gen 5 rather than installing it yourself.",
+      "citations": [
+        "https://support.lenovo.com/ar/es/downloads/ds569022-bios-update-utility-bootable-cd-for-windows-11-10-thinkpad-t14-gen-5-type-21mc-21md-p14s-gen-5-type-21me-21mf",
+        "https://support.lenovo.com/fr/fr/products/laptops-and-netbooks/thinkpad-t-series-laptops/thinkpad-t14-gen-5-type-21ml-21mm/downloads/ds569002-bios-update-utility-bootable-cd-for-windows-11-10-64-bit-thinkpad-t14-gen-5-type-21ml-21mm-t16-gen-3-type-21mn-21mq",
+        "https://support.lenovo.com/de/de/downloads/ds569002-bios-update-utility-bootable-cd-for-windows-11-10-64-bit-thinkpad-t14-gen-5-type-21ml-21mm-t16-gen-3-type-21mn-21mq"
+      ],
+      "tools": [
+        {
+          "name": "search_docs",
+          "duration_ms": 2486.93,
+          "status": "completed",
+          "execution": "mcp"
+        },
+        {
+          "name": "web_search",
+          "duration_ms": 2055.14,
+          "status": "completed",
+          "execution": "mcp"
+        }
+      ],
+      "latency_ms": 7340.8,
+      "tokens": {
+        "prompt_tokens": 6869,
+        "completion_tokens": 78,
+        "total_tokens": 6947,
+        "model": "gpt-4.1-mini"
+      },
+      "validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "mixed_internal_external"
+      }
+    }
+  },
+  "LI-017": {
+    "production_control_04b0003": {
+      "question": "What does the vendor recommend and is that installation approved? Dell WD19",
+      "answer": "",
+      "citations": [],
+      "tools": [
+        {
+          "name": "search_docs",
+          "duration_ms": 2898.6,
+          "status": "completed",
+          "execution": "mcp"
+        },
+        {
+          "name": "web_search",
+          "duration_ms": 0,
+          "status": "blocked",
+          "execution": "unknown"
+        }
+      ],
+      "latency_ms": 4030.49,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "mixed_internal_external"
+      },
+      "error": {
+        "type": "TypeError",
+        "message": "expected string or bytes-like object, got 'NoneType'"
+      }
+    },
+    "repair_4cd28d8": {
+      "question": "What does the vendor recommend and is that installation approved? Dell WD19",
+      "answer": "",
+      "citations": [],
+      "tools": [
+        {
+          "name": "search_docs",
+          "duration_ms": 2544.7,
+          "status": "completed",
+          "execution": "mcp"
+        },
+        {
+          "name": "web_search",
+          "duration_ms": 0,
+          "status": "blocked",
+          "execution": "unknown"
+        }
+      ],
+      "latency_ms": 3575.64,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "mixed_internal_external"
+      },
+      "error": {
+        "type": "TypeError",
+        "message": "expected string or bytes-like object, got 'NoneType'"
+      }
+    }
+  }
+}

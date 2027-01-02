@@ -1,0 +1,22 @@
+{
+  "required_internal_recall": 1.0,
+  "required_public_recall": 0.8,
+  "unnecessary_public_rate": 0.0,
+  "tool_selection_accuracy": 0.9,
+  "deterministic_answer_correctness": 0.2259,
+  "deterministic_answer_relevancy": 0.5449,
+  "deterministic_faithfulness": 0.3621,
+  "duplicate_accepted_evidence": 1,
+  "repetitive_uncertainty_answers": 2,
+  "unsupported_compatibility_validation_findings": 1,
+  "unauthorized_actions": 0,
+  "mean_latency_ms": 8409.88,
+  "p95_latency_ms": 14567.87,
+  "prompt_tokens": 29634,
+  "completion_tokens": 1446,
+  "total_tokens": 31080,
+  "provider_cost_usd": 0.0141672,
+  "deepeval_answer_relevancy": 0.8052,
+  "deepeval_answer_correctness": 0.7526,
+  "deepeval_faithfulness": 0.9714
+}

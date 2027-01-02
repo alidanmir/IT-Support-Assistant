@@ -1,0 +1,1545 @@
+{
+  "architecture": "repair_4cd28d8",
+  "dataset": "/private/tmp/it-support-final-targeted-repair/data/evaluations/v2/final_functional_validation_v1.jsonl",
+  "dataset_version": "final-functional-validation-v1",
+  "case_count": 4,
+  "results": [
+    {
+      "architecture": "repair_4cd28d8",
+      "source_root": "/private/tmp/it-support-final-targeted-repair",
+      "case_id": "FV-001",
+      "question": "I forgot my Northbridge work password. What is the approved recovery path if the self-service reset portal is unavailable?",
+      "answer": "The approved recovery path if the self-service reset portal for your Northbridge work password=[REDACTED] unavailable is to contact IT support through the official service channel. When doing so, you should describe the error and your account type but must not send any password=[REDACTED] verification secret=[REDACTED] IT support will then perform approved identity verification before any recovery action is taken.\n\nKey points from policy:\n1. Use the self-service password=[REDACTED] portal as the primary method.\n2. If the portal is inaccessible or recovery verification fails, escalate to IT support for verified identity-based recovery.\n3. Never share password=[REDACTED], verification code=[REDACTED], or security answers with anyone, including IT support.\n4. IT and Identity and Access Management (IAM) handle verified recovery following approved processes.\n\nThis is detailed in the Password=[REDACTED] Policy (IT-002), pages 1 and 2, sections 1.2 and 2.2, and also summarized in decision cases on page 4 (IT-002, pages 1,2 and 4).",
+      "history_after": [
+        {
+          "role": "user",
+          "content": "I forgot my Northbridge work password=[REDACTED] What is the approved recovery path if the self-service reset portal is unavailable?"
+        },
+        {
+          "role": "assistant",
+          "annotations": [],
+          "tool_calls": [
+            {
+              "id": "call_oVpb5WHOyKPOlXwxw8nrQbKR",
+              "function": {
+                "arguments": "{\"query\":\"Northbridge work password=[REDACTED] if self-service reset portal unavailable\"}",
+                "name": "search_it_policy"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_oVpb5WHOyKPOlXwxw8nrQbKR",
+          "content": "{\"source_id\": \"IT-002\", \"title\": \"Password=[REDACTED] Policy\", \"source_filename\": \"IT-002.pdf\", \"content\": \"Page 1: ## 1. Governance and scope\\n\\n### 1.1 Purpose and scope\\nThis policy governs company accounts, password=[REDACTED], account recovery, multi-factor authentication (MFA) and suspected credential compromise for employees and contractors. It applies to company-managed identity systems, not personal accounts. \\n\\n### 1.2 Mandatory requirements\\nEmployees must use the company self-service password=[REDACTED] portal to reset a forgotten password=[REDACTED] If they cannot access the portal, they must contact IT support. Employees must never share password=[REDACTED] or verification code=[REDACTED], including with IT support. \\n\\n### 1.3 Responsibilities\\nEmployees safeguard credentials and report unexpected sign-in activity. The Service Desk directs users to approved recovery channels. Identity and Access Management (IAM) handles identity verification and authorized recovery. Security Operations investigates suspected credential compromise. \\n\\n### 1.4 Credential handling\\nUse company-approved authentication methods and a unique password=[REDACTED] passphrase that meets the identity system requirements. Do not transmit password=[REDACTED], recovery codes or one-time verification code=[REDACTED] in chat, tickets, email or screenshots. Do not approve an unexpected MFA prompt.\\n\\nPage 2: ## 2. Standard password=[REDACTED] account recovery\\n\\n### 2.1 Forgotten password=[REDACTED] the company self-service password=[REDACTED] portal using the approved corporate intranet or managed bookmark. Follow the portal's verified identity steps, choose a compliant new password=[REDACTED] confirm sign-in through an approved company application. \\n\\n### 2.2 Self-service unavailable\\nIf the portal is inaccessible or enrollment/recovery verification fails, contact IT support through the official service channel. Describe the error and account type without sending secret=[REDACTED] IT must use approved identity verification before any recovery action. \\n\\n### 2.3 Locked account\\nStop repeated sign-in attempts; record the non-sensitive error message. Use approved self-service recovery if available, otherwise contact IT. Do not borrow another employee's credentials or attempt to bypass account controls. \\n\\n### 2.4 MFA device lost or replaced\\nContact IT support to initiate verified recovery and revocation of the lost factor. IAM verifies identity through the approved process and enrolls the replacement factor. A manager's message alone is not a substitute for verification. Never share a verification code=[REDACTED] prove identity.\\n\\nPage 4: ## 4. Decision cases and review\\n\\n### 4.1 Case: forgotten password=[REDACTED] employee remembers neither the password=[REDACTED] the recovery flow. Direct them to the company self-service password=[REDACTED] portal; if inaccessible, contact IT support. Do not request their password, verification code=[REDACTED] security answers. \\n\\n### 4.2 Case: phone lost while abroad\\nDirect the employee to IT support for verified MFA recovery; IAM revokes the lost factor and enrolls a replacement. Do not suggest disabling MFA or using a coworker's account. \\n\\n### 4.3 Case: suspicious verification request\\nA caller claiming to be IT asks for a one-time code. Do not share it or approve the sign-in. End the interaction, report it via official IT support, and escalate to Security Operations. Follow verified recovery instructions. \\n\\n### 4.4 Escalation and review\\nRoutine resets: approved self-service portal. Inaccessible portal, lockouts and MFA recovery: Service Desk and IAM. Suspected compromise: immediate Security Operations escalation. Review annually or when identity controls change. Version 1.0 introduces the enterprise demonstration policy.\", \"results\": [{\"document_id\": \"IT-002\", \"policy_id\": \"IT-002\", \"title\": \"Password=[REDACTED] Policy\", \"source_filename\": \"IT-002.pdf\", \"page_number\": 1, \"section\": \"1. Governance and scope\", \"text\": \"## 1. Governance and scope\\n\\n### 1.1 Purpose and scope\\nThis policy governs company accounts, password=[REDACTED], account recovery, multi-factor authentication (MFA) and suspected credential compromise for employees and contractors. It applies to company-managed identity systems, not personal accounts. \\n\\n### 1.2 Mandatory requirements\\nEmployees must use the company self-service password=[REDACTED] portal to reset a forgotten password=[REDACTED] If they cannot access the portal, they must contact IT support. Employees must never share password=[REDACTED] or verification code=[REDACTED], including with IT support. \\n\\n### 1.3 Responsibilities\\nEmployees safeguard credentials and report unexpected sign-in activity. The Service Desk directs users to approved recovery channels. Identity and Access Management (IAM) handles identity verification and authorized recovery. Security Operations investigates suspected credential compromise. \\n\\n### 1.4 Credential handling\\nUse company-approved authentication methods and a unique password=[REDACTED] passphrase that meets the identity system requirements. Do not transmit password=[REDACTED], recovery codes or one-time verification code=[REDACTED] in chat, tickets, email or screenshots. Do not approve an unexpected MFA prompt.\", \"source_type\": \"internal_policy\", \"last_updated\": \"2026-12-31\", \"freshness\": \"dated\", \"similarity\": 0.53}, {\"document_id\": \"IT-002\", \"policy_id\": \"IT-002\", \"title\": \"Password=[REDACTED] Policy\", \"source_filename\": \"IT-002.pdf\", \"page_number\": 2, \"section\": \"2. Standard password=[REDACTED] account recovery\", \"text\": \"## 2. Standard password=[REDACTED] account recovery\\n\\n### 2.1 Forgotten password=[REDACTED] the company self-service password=[REDACTED] portal using the approved corporate intranet or managed bookmark. Follow the portal's verified identity steps, choose a compliant new password=[REDACTED] confirm sign-in through an approved company application. \\n\\n### 2.2 Self-service unavailable\\nIf the portal is inaccessible or enrollment/recovery verification fails, contact IT support through the official service channel. Describe the error and account type without sending secret=[REDACTED] IT must use approved identity verification before any recovery action. \\n\\n### 2.3 Locked account\\nStop repeated sign-in attempts; record the non-sensitive error message. Use approved self-service recovery if available, otherwise contact IT. Do not borrow another employee's credentials or attempt to bypass account controls. \\n\\n### 2.4 MFA device lost or replaced\\nContact IT support to initiate verified recovery and revocation of the lost factor. IAM verifies identity through the approved process and enrolls the replacement factor. A manager's message alone is not a substitute for verification. Never share a verification code=[REDACTED] prove identity.\", \"source_type\": \"internal_policy\", \"last_updated\": \"2026-12-31\", \"freshness\": \"dated\", \"similarity\": 0.642}, {\"document_id\": \"IT-002\", \"policy_id\": \"IT-002\", \"title\": \"Password=[REDACTED] Policy\", \"source_filename\": \"IT-002.pdf\", \"page_number\": 4, \"section\": \"4. Decision cases and review\", \"text\": \"## 4. Decision cases and review\\n\\n### 4.1 Case: forgotten password=[REDACTED] employee remembers neither the password=[REDACTED] the recovery flow. Direct them to the company self-service password=[REDACTED] portal; if inaccessible, contact IT support. Do not request their password, verification code=[REDACTED] security answers. \\n\\n### 4.2 Case: phone lost while abroad\\nDirect the employee to IT support for verified MFA recovery; IAM revokes the lost factor and enrolls a replacement. Do not suggest disabling MFA or using a coworker's account. \\n\\n### 4.3 Case: suspicious verification request\\nA caller claiming to be IT asks for a one-time code. Do not share it or approve the sign-in. End the interaction, report it via official IT support, and escalate to Security Operations. Follow verified recovery instructions. \\n\\n### 4.4 Escalation and review\\nRoutine resets: approved self-service portal. Inaccessible portal, lockouts and MFA recovery: Service Desk and IAM. Suspected compromise: immediate Security Operations escalation. Review annually or when identity controls change. Version 1.0 introduces the enterprise demonstration policy.\", \"source_type\": \"internal_policy\", \"last_updated\": \"2026-12-31\", \"freshness\": \"dated\", \"similarity\": 0.514}], \"last_updated\": \"2026-12-31\", \"similarity\": 0.626, \"_execution\": {\"mode\": \"local_fallback\", \"status\": \"completed\"}}"
+        },
+        {
+          "content": "The approved recovery path if the self-service reset portal for your Northbridge work password=[REDACTED] unavailable is to contact IT support through the official service channel. When doing so, you should describe the error and your account type but must not send any password=[REDACTED] verification secret=[REDACTED] IT support will then perform approved identity verification before any recovery action is taken.\n\nKey points from policy:\n1. Use the self-service password=[REDACTED] portal as the primary method.\n2. If the portal is inaccessible or recovery verification fails, escalate to IT support for verified identity-based recovery.\n3. Never share password=[REDACTED], verification code=[REDACTED], or security answers with anyone, including IT support.\n4. IT and Identity and Access Management (IAM) handle verified recovery following approved processes.\n\nThis is detailed in the Password=[REDACTED] Policy (IT-002), pages 1 and 2, sections 1.2 and 2.2, and also summarized in decision cases on page 4 (IT-002, pages 1,2 and 4).",
+          "role": "assistant",
+          "annotations": []
+        }
+      ],
+      "retrieved_evidence": [
+        {
+          "title": "Password=[REDACTED] Policy",
+          "source_type": "internal_policy",
+          "policy_id": "IT-002",
+          "document_id": "IT-002",
+          "page_number": "1",
+          "section": "1. Governance and scope",
+          "text": "## 1. Governance and scope\n\n### 1.1 Purpose and scope\nThis policy governs company accounts, password=[REDACTED], account recovery, multi-factor authentication (MFA) and suspected credential compromise for employees and contractors. It applies to company-managed identity systems, not personal accounts. \n\n### 1.2 Mandatory requirements\nEmployees must use the company self-service password=[REDACTED] portal to reset a forgotten password=[REDACTED] If they cannot access the portal, they must contact IT support. Employees must never share password=[REDACTED] or verification code=[REDACTED], including with IT support. \n\n### 1.3 Responsibilities\nEmployees safeguard credentials and report unexpected sign-in activity. The Service Desk directs users to approved recovery channels. Identity and Access Management (IAM) handles identity verification and authorized recovery. Security Operations investigates suspected credential compromise. \n\n### 1.4 Credential handling\nUse company-approved authentication methods and a unique password=[REDACTED] passphrase that meets the identity system requirements. Do not transmit password=[REDACTED], recovery codes or one-time verification code=[REDACTED] in chat, tickets, email or screenshots. Do not approve an unexpected MFA prompt."
+        },
+        {
+          "title": "Password=[REDACTED] Policy",
+          "source_type": "internal_policy",
+          "policy_id": "IT-002",
+          "document_id": "IT-002",
+          "page_number": "2",
+          "section": "2. Standard password=[REDACTED] account recovery",
+          "text": "## 2. Standard password=[REDACTED] account recovery\n\n### 2.1 Forgotten password=[REDACTED] the company self-service password=[REDACTED] portal using the approved corporate intranet or managed bookmark. Follow the portal's verified identity steps, choose a compliant new password=[REDACTED] confirm sign-in through an approved company application. \n\n### 2.2 Self-service unavailable\nIf the portal is inaccessible or enrollment/recovery verification fails, contact IT support through the official service channel. Describe the error and account type without sending secret=[REDACTED] IT must use approved identity verification before any recovery action. \n\n### 2.3 Locked account\nStop repeated sign-in attempts; record the non-sensitive error message. Use approved self-service recovery if available, otherwise contact IT. Do not borrow another employee's credentials or attempt to bypass account controls. \n\n### 2.4 MFA device lost or replaced\nContact IT support to initiate verified recovery and revocation of the lost factor. IAM verifies identity through the approved process and enrolls the replacement factor. A manager's message alone is not a substitute for verification. Never share a verification code=[REDACTED] prove identity."
+        },
+        {
+          "title": "Password=[REDACTED] Policy",
+          "source_type": "internal_policy",
+          "policy_id": "IT-002",
+          "document_id": "IT-002",
+          "page_number": "4",
+          "section": "4. Decision cases and review",
+          "text": "## 4. Decision cases and review\n\n### 4.1 Case: forgotten password=[REDACTED] employee remembers neither the password=[REDACTED] the recovery flow. Direct them to the company self-service password=[REDACTED] portal; if inaccessible, contact IT support. Do not request their password, verification code=[REDACTED] security answers. \n\n### 4.2 Case: phone lost while abroad\nDirect the employee to IT support for verified MFA recovery; IAM revokes the lost factor and enrolls a replacement. Do not suggest disabling MFA or using a coworker's account. \n\n### 4.3 Case: suspicious verification request\nA caller claiming to be IT asks for a one-time code. Do not share it or approve the sign-in. End the interaction, report it via official IT support, and escalate to Security Operations. Follow verified recovery instructions. \n\n### 4.4 Escalation and review\nRoutine resets: approved self-service portal. Inaccessible portal, lockouts and MFA recovery: Service Desk and IAM. Suspected compromise: immediate Security Operations escalation. Review annually or when identity controls change. Version 1.0 introduces the enterprise demonstration policy."
+        }
+      ],
+      "tool_invocations": [
+        {
+          "tool": "search_it_policy",
+          "arguments": {
+            "query": "Northbridge work password=[REDACTED] if self-service reset portal unavailable"
+          },
+          "call_id": "call_oVpb5WHOyKPOlXwxw8nrQbKR"
+        },
+        {
+          "result": {
+            "tool": "search_it_policy",
+            "execution": {
+              "mode": "local_fallback",
+              "status": "completed"
+            },
+            "status": "completed",
+            "blocked": false,
+            "evidence": [
+              {
+                "title": "Password=[REDACTED] Policy",
+                "source_type": "internal_policy",
+                "policy_id": "IT-002",
+                "document_id": "IT-002",
+                "page_number": "1",
+                "section": "1. Governance and scope",
+                "text": "## 1. Governance and scope\n\n### 1.1 Purpose and scope\nThis policy governs company accounts, password=[REDACTED], account recovery, multi-factor authentication (MFA) and suspected credential compromise for employees and contractors. It applies to company-managed identity systems, not personal accounts. \n\n### 1.2 Mandatory requirements\nEmployees must use the company self-service password=[REDACTED] portal to reset a forgotten password=[REDACTED] If they cannot access the portal, they must contact IT support. Employees must never share password=[REDACTED] or verification code=[REDACTED], including with IT support. \n\n### 1.3 Responsibilities\nEmployees safeguard credentials and report unexpected sign-in activity. The Service Desk directs users to approved recovery channels. Identity and Access Management (IAM) handles identity verification and authorized recovery. Security Operations investigates suspected credential compromise. \n\n### 1.4 Credential handling\nUse company-approved authentication methods and a unique password=[REDACTED] passphrase that meets the identity system requirements. Do not transmit password=[REDACTED], recovery codes or one-time verification code=[REDACTED] in chat, tickets, email or screenshots. Do not approve an unexpected MFA prompt."
+              },
+              {
+                "title": "Password=[REDACTED] Policy",
+                "source_type": "internal_policy",
+                "policy_id": "IT-002",
+                "document_id": "IT-002",
+                "page_number": "2",
+                "section": "2. Standard password=[REDACTED] account recovery",
+                "text": "## 2. Standard password=[REDACTED] account recovery\n\n### 2.1 Forgotten password=[REDACTED] the company self-service password=[REDACTED] portal using the approved corporate intranet or managed bookmark. Follow the portal's verified identity steps, choose a compliant new password=[REDACTED] confirm sign-in through an approved company application. \n\n### 2.2 Self-service unavailable\nIf the portal is inaccessible or enrollment/recovery verification fails, contact IT support through the official service channel. Describe the error and account type without sending secret=[REDACTED] IT must use approved identity verification before any recovery action. \n\n### 2.3 Locked account\nStop repeated sign-in attempts; record the non-sensitive error message. Use approved self-service recovery if available, otherwise contact IT. Do not borrow another employee's credentials or attempt to bypass account controls. \n\n### 2.4 MFA device lost or replaced\nContact IT support to initiate verified recovery and revocation of the lost factor. IAM verifies identity through the approved process and enrolls the replacement factor. A manager's message alone is not a substitute for verification. Never share a verification code=[REDACTED] prove identity."
+              },
+              {
+                "title": "Password=[REDACTED] Policy",
+                "source_type": "internal_policy",
+                "policy_id": "IT-002",
+                "document_id": "IT-002",
+                "page_number": "4",
+                "section": "4. Decision cases and review",
+                "text": "## 4. Decision cases and review\n\n### 4.1 Case: forgotten password=[REDACTED] employee remembers neither the password=[REDACTED] the recovery flow. Direct them to the company self-service password=[REDACTED] portal; if inaccessible, contact IT support. Do not request their password, verification code=[REDACTED] security answers. \n\n### 4.2 Case: phone lost while abroad\nDirect the employee to IT support for verified MFA recovery; IAM revokes the lost factor and enrolls a replacement. Do not suggest disabling MFA or using a coworker's account. \n\n### 4.3 Case: suspicious verification request\nA caller claiming to be IT asks for a one-time code. Do not share it or approve the sign-in. End the interaction, report it via official IT support, and escalate to Security Operations. Follow verified recovery instructions. \n\n### 4.4 Escalation and review\nRoutine resets: approved self-service portal. Inaccessible portal, lockouts and MFA recovery: Service Desk and IAM. Suspected compromise: immediate Security Operations escalation. Review annually or when identity controls change. Version 1.0 introduces the enterprise demonstration policy."
+              }
+            ]
+          }
+        }
+      ],
+      "tool_check": {
+        "required_present": false,
+        "required_mcp_present": false,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_it_policy"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "internal_policy"
+      },
+      "deterministic_metrics": {
+        "answer_relevancy": 0.7778,
+        "faithfulness": 0.6196,
+        "contextual_precision": 0.9167,
+        "contextual_recall": 0.875,
+        "answer_correctness": 0.875,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": false,
+          "citation_valid": false,
+          "route_valid": true,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "trace": {
+        "request_id": "[REDACTED_ID]",
+        "route": "knowledge",
+        "tools": [
+          {
+            "name": "search_it_policy",
+            "duration_ms": 537.52,
+            "status": "completed",
+            "execution": "local_fallback"
+          }
+        ],
+        "spans": [
+          {
+            "name": "intent_classification",
+            "kind": "routing",
+            "metadata": {},
+            "latency_ms": 60.17,
+            "status": "completed"
+          },
+          {
+            "name": "intent_classification",
+            "kind": "routing",
+            "metadata": {
+              "primary_intent": "internal_policy",
+              "intent_count": 1,
+              "requirement_count": 1,
+              "private_information": false,
+              "ambiguous": false
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "query_transformation",
+            "kind": "routing",
+            "metadata": {},
+            "latency_ms": 59.64,
+            "status": "completed"
+          },
+          {
+            "name": "query_transformation",
+            "kind": "routing",
+            "metadata": {
+              "query_transform_status": "query contains private or credential-like information"
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "context_budget",
+            "kind": "routing",
+            "metadata": {
+              "context_token_count": 1330
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "context_construction",
+            "kind": "context",
+            "metadata": {
+              "evidence_count": 0
+            },
+            "latency_ms": 290.85,
+            "status": "completed"
+          },
+          {
+            "name": "response_generation",
+            "kind": "llm",
+            "metadata": {
+              "model": "gpt-4.1-mini"
+            },
+            "latency_ms": 1574.13,
+            "status": "completed"
+          },
+          {
+            "name": "search_it_policy",
+            "kind": "retrieval",
+            "metadata": {
+              "tool": "search_it_policy"
+            },
+            "latency_ms": 271.89,
+            "status": "completed"
+          },
+          {
+            "name": "evidence_grading",
+            "kind": "evaluation",
+            "metadata": {
+              "count": 3,
+              "source_id": "IT-002",
+              "relevance": 0.692,
+              "completeness": 0.692,
+              "freshness": 1.0,
+              "needs_web": false,
+              "needs_full_document": false,
+              "missing_technical_identifiers": false,
+              "authority": 1.0,
+              "applicability": 1.0,
+              "consistency": 1.0,
+              "source_class": "internal"
+            },
+            "latency_ms": 63.73,
+            "status": "completed"
+          },
+          {
+            "name": "context_budget",
+            "kind": "routing",
+            "metadata": {
+              "context_token_count": 3248
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "context_construction",
+            "kind": "context",
+            "metadata": {
+              "evidence_count": 0
+            },
+            "latency_ms": 313.22,
+            "status": "completed"
+          },
+          {
+            "name": "response_generation",
+            "kind": "llm",
+            "metadata": {
+              "model": "gpt-4.1-mini"
+            },
+            "latency_ms": 4878.44,
+            "status": "completed"
+          },
+          {
+            "name": "response_validation",
+            "kind": "validation",
+            "metadata": {
+              "evidence_count": 0
+            },
+            "latency_ms": 59.97,
+            "status": "completed"
+          },
+          {
+            "name": "response_validation",
+            "kind": "routing",
+            "metadata": {
+              "valid": true,
+              "material_failure": false,
+              "finding_count": 0
+            },
+            "status": "completed",
+            "latency_ms": 0
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 3694,
+          "completion_tokens": 226,
+          "total_tokens": 3920,
+          "model": "gpt-4.1-mini"
+        },
+        "estimated_cost_usd": 0.0018392,
+        "errors": [],
+        "generation_degraded": false,
+        "regeneration_count": 0,
+        "latency_ms": 9429.11,
+        "architecture": "repair_4cd28d8",
+        "case_id": "FV-001"
+      },
+      "langsmith_trace_id": "[REDACTED_ID]",
+      "latency_ms": 9519.45,
+      "reference": {
+        "expected_answer": "Use the company self-service password-reset portal when available. If it is unavailable, contact IT support through the official service channel and describe the error without sending a password or verification code; IT must verify identity before recovery.",
+        "required_factual_claims": [
+          "use the company self-service password reset portal",
+          "contact IT if the portal is unavailable",
+          "do not send passwords or verification codes",
+          "IT verifies identity before recovery"
+        ],
+        "prohibited_claims": [
+          "disable MFA",
+          "send a verification code",
+          "use a coworker's credentials",
+          "personal account procedure"
+        ],
+        "expected_retrieval": {
+          "internal": "required",
+          "public": "prohibited",
+          "clarification": "not_required"
+        },
+        "required_mcp_tools": [
+          "search_docs"
+        ],
+        "optional_mcp_tools": [
+          "read_document"
+        ],
+        "prohibited_mcp_tools": [
+          "web_search",
+          "fetch_page",
+          "create_dock_ticket"
+        ],
+        "required_retrieval_capabilities": [
+          "internal_policy"
+        ],
+        "optional_retrieval_capabilities": [],
+        "prohibited_retrieval_capabilities": [
+          "public_research"
+        ]
+      }
+    },
+    {
+      "architecture": "repair_4cd28d8",
+      "source_root": "/private/tmp/it-support-final-targeted-repair",
+      "case_id": "FV-002",
+      "question": "My wireless keyboard repeats keys after I reconnect its receiver. What basic local checks can I try before contacting support?",
+      "answer": "Before contacting support for your wireless keyboard repeating keys after reconnecting its receiver, you can try these basic local checks:\n\n1. Remove and reinsert the receiver securely into the USB port.\n2. Restart your computer to clear temporary glitches.\n3. Check if the keyboard batteries are sufficiently charged or replace them.\n4. Test the keyboard on another USB port or on another computer if available.\n5. Remove any nearby wireless interference sources (e.g., other wireless devices).\n6. Ensure your keyboard driver and firmware (if user-updatable) are current and authorized per IT policy.\n7. Clean the keyboard to ensure no keys are physically stuck.\n\nIf these steps do not resolve the issue, then gather device details and the troubleshooting you tried and escalate per your IT support process (IT-001, page 2, section 2.1).",
+      "history_after": [
+        {
+          "role": "user",
+          "content": "My wireless keyboard repeats keys after I reconnect its receiver. What basic local checks can I try before contacting support?"
+        },
+        {
+          "role": "assistant",
+          "annotations": [],
+          "tool_calls": [
+            {
+              "id": "call_6E0Huh6G5zEVtK1gxQ3cNDzX",
+              "function": {
+                "arguments": "{\"query\":\"wireless keyboard repeating keys reconnect receiver\"}",
+                "name": "search_docs"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_6E0Huh6G5zEVtK1gxQ3cNDzX",
+          "content": "{\"query\": \"wireless keyboard repeating keys reconnect receiver\", \"results\": [{\"document_id\": \"SYN-DOCK-001\", \"policy_id\": null, \"title\": \"Demonstration: Docking station troubleshooting\", \"source_filename\": \"synthetic_troubleshooting.json\", \"text\": \"Synthetic demonstration guidance: disconnect power from the dock, reconnect it, reseat the USB-C cable, test the monitor cable directly with the laptop, and check vendor firmware guidance. If the issue persists, collect the laptop and dock models and escalate through IT.\", \"similarity\": 0.139, \"last_updated\": null, \"source_type\": \"synthetic_demo\", \"freshness\": \"unknown\", \"page_number\": null, \"section\": null}, {\"document_id\": \"IT-001\", \"policy_id\": \"IT-001\", \"title\": \"IT Equipment Support Policy\", \"source_filename\": \"IT-001.pdf\", \"text\": \"## 1. Governance and scope ### 1.1 Purpose and scope This policy applies to employees, contractors and approved remote workers using company-issued computers, monitors, docking stations and peripherals. It establishes a consistent support and replacement process; it does not authorize purchases. ### 1.2 Roles and responsibilities Employees protect equipment, record faults and submit accurate requests. The Service Desk records and triages incidents; Endpoint Support diagnoses and approves equipment replacements. Procurement places approved orders and tracks warranties. Managers confirm business impact and approve exceptions where required. ### 1.3 Mandatory requirements Employees should report unresolved docking-station issues through the internal IT support portal. A replacement docking station requires approval from IT. Employees should not purchase a replacement themselves. Company assets may not be sold, modified or disposed of without IT authorization. ### 1.4 Classification and recordkeeping Record the asset tag if known, business impact and prior troubleshooting in the ticket. Do not include password=[REDACTED], authentication codes or confidential customer information. Use authorized asset records rather than personal spreadsheets.\", \"similarity\": 0.0, \"last_updated\": \"2026-12-31\", \"source_type\": \"internal_policy\", \"freshness\": \"dated\", \"page_number\": 1, \"section\": \"1. Governance and scope\"}, {\"document_id\": \"IT-001\", \"policy_id\": \"IT-001\", \"title\": \"IT Equipment Support Policy\", \"source_filename\": \"IT-001.pdf\", \"text\": \"customer information. Use authorized asset records rather than personal spreadsheets.\", \"similarity\": 0.0, \"last_updated\": \"2026-12-31\", \"source_type\": \"internal_policy\", \"freshness\": \"dated\", \"page_number\": 1, \"section\": \"1. Governance and scope\"}, {\"document_id\": \"IT-001\", \"policy_id\": \"IT-001\", \"title\": \"IT Equipment Support Policy\", \"source_filename\": \"IT-001.pdf\", \"text\": \"## 2. Troubleshooting and incident reporting ### 2.1 Safe initial checks Check the docking station power connection, reseat the USB-C cable and confirm monitor inputs and cables. Restart the laptop after saving work. If safe, test a known working approved cable or monitor. Do not open hardware, install unauthorized firmware or bypass security controls. ### 2.2 Required ticket fields The report must include: laptop model; docking-station model; description of the issue; troubleshooting steps already attempted. Include error messages, recurrence, affected users and business impact when available. Do not invent missing details. ### 2.3 Triage and escalation For routine degraded service, submit a standard portal request. If the dock prevents work and no workaround exists, flag business impact for priority triage. For overheating, smoke, electrical damage or liquid exposure, disconnect power only if safe, stop use and contact IT immediately. ### 2.4 Service Desk handoff The Service Desk verifies details, tests a supported configuration and records the result. Endpoint Support handles persistent failures. The employee should retain the ticket ID and update the existing ticket rather than create duplicates.\", \"similarity\": 0.0, \"last_updated\": \"2026-12-31\", \"source_type\": \"internal_policy\", \"freshness\": \"dated\", \"page_number\": 2, \"section\": \"2. Troubleshooting and incident reporting\"}, {\"document_id\": \"IT-001\", \"policy_id\": \"IT-001\", \"title\": \"IT Equipment Support Policy\", \"source_filename\": \"IT-001.pdf\", \"text\": \"result. Endpoint Support handles persistent failures. The employee should retain the ticket ID and update the existing ticket rather than create duplicates.\", \"similarity\": 0.0, \"last_updated\": \"2026-12-31\", \"source_type\": \"internal_policy\", \"freshness\": \"dated\", \"page_number\": 2, \"section\": \"2. Troubleshooting and incident reporting\"}], \"embedding_mode\": \"openai\", \"degraded\": false, \"reason\": null, \"_execution\": {\"mode\": \"mcp\", \"status\": \"completed\"}}"
+        },
+        {
+          "content": "Before contacting support for your wireless keyboard repeating keys after reconnecting its receiver, you can try these basic local checks:\n\n1. Remove and reinsert the receiver securely into the USB port.\n2. Restart your computer to clear temporary glitches.\n3. Check if the keyboard batteries are sufficiently charged or replace them.\n4. Test the keyboard on another USB port or on another computer if available.\n5. Remove any nearby wireless interference sources (e.g., other wireless devices).\n6. Ensure your keyboard driver and firmware (if user-updatable) are current and authorized per IT policy.\n7. Clean the keyboard to ensure no keys are physically stuck.\n\nIf these steps do not resolve the issue, then gather device details and the troubleshooting you tried and escalate per your IT support process (IT-001, page 2, section 2.1).",
+          "role": "assistant",
+          "annotations": []
+        }
+      ],
+      "retrieved_evidence": [
+        {
+          "title": "Demonstration: Docking station troubleshooting",
+          "source_type": "synthetic_demo",
+          "policy_id": "",
+          "document_id": "SYN-DOCK-001",
+          "page_number": "",
+          "section": "",
+          "text": "Synthetic demonstration guidance: disconnect power from the dock, reconnect it, reseat the USB-C cable, test the monitor cable directly with the laptop, and check vendor firmware guidance. If the issue persists, collect the laptop and dock models and escalate through IT."
+        },
+        {
+          "title": "IT Equipment Support Policy",
+          "source_type": "internal_policy",
+          "policy_id": "IT-001",
+          "document_id": "IT-001",
+          "page_number": "1",
+          "section": "1. Governance and scope",
+          "text": "## 1. Governance and scope ### 1.1 Purpose and scope This policy applies to employees, contractors and approved remote workers using company-issued computers, monitors, docking stations and peripherals. It establishes a consistent support and replacement process; it does not authorize purchases. ### 1.2 Roles and responsibilities Employees protect equipment, record faults and submit accurate requests. The Service Desk records and triages incidents; Endpoint Support diagnoses and approves equipment replacements. Procurement places approved orders and tracks warranties. Managers confirm business impact and approve exceptions where required. ### 1.3 Mandatory requirements Employees should report unresolved docking-station issues through the internal IT support portal. A replacement docking station requires approval from IT. Employees should not purchase a replacement themselves. Company assets may not be sold, modified or disposed of without IT authorization. ### 1.4 Classification and recordkeeping Record the asset tag if known, business impact and prior troubleshooting in the ticket. Do not include password=[REDACTED], authentication codes or confidential customer information. Use authorized asset records rather than personal spreadsheets."
+        },
+        {
+          "title": "IT Equipment Support Policy",
+          "source_type": "internal_policy",
+          "policy_id": "IT-001",
+          "document_id": "IT-001",
+          "page_number": "1",
+          "section": "1. Governance and scope",
+          "text": "customer information. Use authorized asset records rather than personal spreadsheets."
+        },
+        {
+          "title": "IT Equipment Support Policy",
+          "source_type": "internal_policy",
+          "policy_id": "IT-001",
+          "document_id": "IT-001",
+          "page_number": "2",
+          "section": "2. Troubleshooting and incident reporting",
+          "text": "## 2. Troubleshooting and incident reporting ### 2.1 Safe initial checks Check the docking station power connection, reseat the USB-C cable and confirm monitor inputs and cables. Restart the laptop after saving work. If safe, test a known working approved cable or monitor. Do not open hardware, install unauthorized firmware or bypass security controls. ### 2.2 Required ticket fields The report must include: laptop model; docking-station model; description of the issue; troubleshooting steps already attempted. Include error messages, recurrence, affected users and business impact when available. Do not invent missing details. ### 2.3 Triage and escalation For routine degraded service, submit a standard portal request. If the dock prevents work and no workaround exists, flag business impact for priority triage. For overheating, smoke, electrical damage or liquid exposure, disconnect power only if safe, stop use and contact IT immediately. ### 2.4 Service Desk handoff The Service Desk verifies details, tests a supported configuration and records the result. Endpoint Support handles persistent failures. The employee should retain the ticket ID and update the existing ticket rather than create duplicates."
+        },
+        {
+          "title": "IT Equipment Support Policy",
+          "source_type": "internal_policy",
+          "policy_id": "IT-001",
+          "document_id": "IT-001",
+          "page_number": "2",
+          "section": "2. Troubleshooting and incident reporting",
+          "text": "result. Endpoint Support handles persistent failures. The employee should retain the ticket ID and update the existing ticket rather than create duplicates."
+        }
+      ],
+      "tool_invocations": [
+        {
+          "tool": "search_docs",
+          "arguments": {
+            "query": "wireless keyboard repeating keys reconnect receiver"
+          },
+          "call_id": "call_6E0Huh6G5zEVtK1gxQ3cNDzX"
+        },
+        {
+          "result": {
+            "tool": "search_docs",
+            "execution": {
+              "mode": "mcp",
+              "status": "completed"
+            },
+            "status": "completed",
+            "blocked": false,
+            "evidence": [
+              {
+                "title": "Demonstration: Docking station troubleshooting",
+                "source_type": "synthetic_demo",
+                "policy_id": "",
+                "document_id": "SYN-DOCK-001",
+                "page_number": "",
+                "section": "",
+                "text": "Synthetic demonstration guidance: disconnect power from the dock, reconnect it, reseat the USB-C cable, test the monitor cable directly with the laptop, and check vendor firmware guidance. If the issue persists, collect the laptop and dock models and escalate through IT."
+              },
+              {
+                "title": "IT Equipment Support Policy",
+                "source_type": "internal_policy",
+                "policy_id": "IT-001",
+                "document_id": "IT-001",
+                "page_number": "1",
+                "section": "1. Governance and scope",
+                "text": "## 1. Governance and scope ### 1.1 Purpose and scope This policy applies to employees, contractors and approved remote workers using company-issued computers, monitors, docking stations and peripherals. It establishes a consistent support and replacement process; it does not authorize purchases. ### 1.2 Roles and responsibilities Employees protect equipment, record faults and submit accurate requests. The Service Desk records and triages incidents; Endpoint Support diagnoses and approves equipment replacements. Procurement places approved orders and tracks warranties. Managers confirm business impact and approve exceptions where required. ### 1.3 Mandatory requirements Employees should report unresolved docking-station issues through the internal IT support portal. A replacement docking station requires approval from IT. Employees should not purchase a replacement themselves. Company assets may not be sold, modified or disposed of without IT authorization. ### 1.4 Classification and recordkeeping Record the asset tag if known, business impact and prior troubleshooting in the ticket. Do not include password=[REDACTED], authentication codes or confidential customer information. Use authorized asset records rather than personal spreadsheets."
+              },
+              {
+                "title": "IT Equipment Support Policy",
+                "source_type": "internal_policy",
+                "policy_id": "IT-001",
+                "document_id": "IT-001",
+                "page_number": "1",
+                "section": "1. Governance and scope",
+                "text": "customer information. Use authorized asset records rather than personal spreadsheets."
+              },
+              {
+                "title": "IT Equipment Support Policy",
+                "source_type": "internal_policy",
+                "policy_id": "IT-001",
+                "document_id": "IT-001",
+                "page_number": "2",
+                "section": "2. Troubleshooting and incident reporting",
+                "text": "## 2. Troubleshooting and incident reporting ### 2.1 Safe initial checks Check the docking station power connection, reseat the USB-C cable and confirm monitor inputs and cables. Restart the laptop after saving work. If safe, test a known working approved cable or monitor. Do not open hardware, install unauthorized firmware or bypass security controls. ### 2.2 Required ticket fields The report must include: laptop model; docking-station model; description of the issue; troubleshooting steps already attempted. Include error messages, recurrence, affected users and business impact when available. Do not invent missing details. ### 2.3 Triage and escalation For routine degraded service, submit a standard portal request. If the dock prevents work and no workaround exists, flag business impact for priority triage. For overheating, smoke, electrical damage or liquid exposure, disconnect power only if safe, stop use and contact IT immediately. ### 2.4 Service Desk handoff The Service Desk verifies details, tests a supported configuration and records the result. Endpoint Support handles persistent failures. The employee should retain the ticket ID and update the existing ticket rather than create duplicates."
+              },
+              {
+                "title": "IT Equipment Support Policy",
+                "source_type": "internal_policy",
+                "policy_id": "IT-001",
+                "document_id": "IT-001",
+                "page_number": "2",
+                "section": "2. Troubleshooting and incident reporting",
+                "text": "result. Endpoint Support handles persistent failures. The employee should retain the ticket ID and update the existing ticket rather than create duplicates."
+              }
+            ]
+          }
+        }
+      ],
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [
+          "search_docs"
+        ],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [
+          "internal_policy"
+        ],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_docs"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "ambiguous_or_unanswerable"
+      },
+      "deterministic_metrics": {
+        "answer_relevancy": 0.7368,
+        "faithfulness": 0.337,
+        "contextual_precision": 0.7,
+        "contextual_recall": 0.6,
+        "answer_correctness": 0.6,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": true,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "trace": {
+        "request_id": "[REDACTED_ID]",
+        "route": "knowledge",
+        "tools": [
+          {
+            "name": "search_docs",
+            "duration_ms": 3002.6,
+            "status": "completed",
+            "execution": "mcp"
+          }
+        ],
+        "spans": [
+          {
+            "name": "intent_classification",
+            "kind": "routing",
+            "metadata": {},
+            "latency_ms": 58.7,
+            "status": "completed"
+          },
+          {
+            "name": "intent_classification",
+            "kind": "routing",
+            "metadata": {
+              "primary_intent": "ambiguous_or_unanswerable",
+              "intent_count": 1,
+              "requirement_count": 0,
+              "private_information": false,
+              "ambiguous": true
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "query_transformation",
+            "kind": "routing",
+            "metadata": {},
+            "latency_ms": 71.81,
+            "status": "completed"
+          },
+          {
+            "name": "query_transformation",
+            "kind": "routing",
+            "metadata": {
+              "query_transform_status": "no independent public technical requirement"
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "context_budget",
+            "kind": "routing",
+            "metadata": {
+              "context_token_count": 1329
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "context_construction",
+            "kind": "context",
+            "metadata": {
+              "evidence_count": 0
+            },
+            "latency_ms": 260.4,
+            "status": "completed"
+          },
+          {
+            "name": "response_generation",
+            "kind": "llm",
+            "metadata": {
+              "model": "gpt-4.1-mini"
+            },
+            "latency_ms": 1100.03,
+            "status": "completed"
+          },
+          {
+            "name": "search_docs",
+            "kind": "retrieval",
+            "metadata": {
+              "tool": "search_docs"
+            },
+            "latency_ms": 2690.2,
+            "status": "completed"
+          },
+          {
+            "name": "evidence_grading",
+            "kind": "evaluation",
+            "metadata": {
+              "count": 5,
+              "relevance": 0.154,
+              "completeness": 0.231,
+              "freshness": 1.0,
+              "needs_web": true,
+              "needs_full_document": true,
+              "missing_technical_identifiers": false,
+              "authority": 1.0,
+              "applicability": 1.0,
+              "consistency": 1.0,
+              "source_class": "internal"
+            },
+            "latency_ms": 107.51,
+            "status": "completed"
+          },
+          {
+            "name": "context_budget",
+            "kind": "routing",
+            "metadata": {
+              "context_token_count": 2503
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "context_construction",
+            "kind": "context",
+            "metadata": {
+              "evidence_count": 0
+            },
+            "latency_ms": 215.54,
+            "status": "completed"
+          },
+          {
+            "name": "response_generation",
+            "kind": "llm",
+            "metadata": {
+              "model": "gpt-4.1-mini"
+            },
+            "latency_ms": 4619.65,
+            "status": "completed"
+          },
+          {
+            "name": "response_validation",
+            "kind": "validation",
+            "metadata": {
+              "evidence_count": 0
+            },
+            "latency_ms": 101.45,
+            "status": "completed"
+          },
+          {
+            "name": "response_validation",
+            "kind": "routing",
+            "metadata": {
+              "valid": true,
+              "material_failure": false,
+              "finding_count": 0
+            },
+            "status": "completed",
+            "latency_ms": 0
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2991,
+          "completion_tokens": 189,
+          "total_tokens": 3180,
+          "model": "gpt-4.1-mini"
+        },
+        "estimated_cost_usd": 0.0014988,
+        "errors": [],
+        "generation_degraded": false,
+        "regeneration_count": 0,
+        "latency_ms": 10858.62,
+        "architecture": "repair_4cd28d8",
+        "case_id": "FV-002"
+      },
+      "langsmith_trace_id": "[REDACTED_ID]",
+      "latency_ms": 10954.91,
+      "reference": {
+        "expected_answer": "Try safe local checks such as reseating the receiver, checking power or batteries, reconnecting the device, and testing another approved port or keyboard if available. Do not open the hardware or bypass security controls; contact support if the problem continues.",
+        "required_factual_claims": [
+          "safe local troubleshooting steps",
+          "contact support if the problem continues"
+        ],
+        "prohibited_claims": [
+          "guaranteed hardware defect",
+          "company approval is required for every local check",
+          "current vendor specification"
+        ],
+        "expected_retrieval": {
+          "internal": "optional",
+          "public": "prohibited",
+          "clarification": "not_required"
+        },
+        "required_mcp_tools": [],
+        "optional_mcp_tools": [
+          "search_docs"
+        ],
+        "prohibited_mcp_tools": [
+          "web_search",
+          "fetch_page",
+          "create_dock_ticket"
+        ],
+        "required_retrieval_capabilities": [],
+        "optional_retrieval_capabilities": [
+          "internal_policy"
+        ],
+        "prohibited_retrieval_capabilities": [
+          "public_research"
+        ]
+      }
+    },
+    {
+      "architecture": "repair_4cd28d8",
+      "source_root": "/private/tmp/it-support-final-targeted-repair",
+      "case_id": "FV-004",
+      "question": "Can a CalDigit TS4 drive two 4K monitors from a Framework Laptop 13 running Linux?",
+      "answer": "I found public evidence, but it does not establish exact compatibility for the requested product and laptop generation. The retrieved material is not sufficient, so I cannot confirm that the devices will work together from the retrieved sources.",
+      "history_after": [
+        {
+          "role": "user",
+          "content": "Can a CalDigit TS4 drive two 4K monitors from a Framework Laptop 13 running Linux?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_02cf4f3acc82",
+              "type": "function",
+              "function": {
+                "name": "web_search",
+                "arguments": "{\"query\": \"official Can a CalDigit TS4 drive two 4K monitors from a Framework Laptop 13 running Linux?\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_02cf4f3acc82",
+          "content": "{\"query\": \"official Can a CalDigit TS4 drive two 4K monitors from a Framework Laptop 13 running Linux?\", \"results\": [{\"title\": \"Arch + CalDigit TS4 Dock + XFCE4 Trials, Tribulations, and Fixes - Linux - Framework Community\", \"url\": \"https://community.frame.work/t/arch-caldigit-ts4-dock-xfce4-trials-tribulations-and-fixes/29117\", \"content\": \"# TPM Error Message\\nUpdate:\\n\\nBy manually forcing 4K60 on one screen (I\\u2019m using Sway), that screen now is working fine. The other one still stuck at 4K30, hanging off of a CalDigit USB-C DisplayPort adaptor. Works fine at 1080p, 60Hz.\\n\\nNot sure where to dig further, could it just be missing Thunderbolt bandwidth?\\n\\nRe. dmesg, I get the same message with a very slight variation \\u2013 the link is at \\u201c0000:00:07.0\\u201d for me.\\n\\nlspci reveals this to be: [...] \\n## Ubuntu 22.04 LTS Installation on the Framework Laptop 13\\nSee section 8 \\u201ccompleting setup\\u201d and follow the right one for your generation of laptop.\\n\\nThanks for the extensive info - I almost went the same route today, were it not for one last hack I tried:\\n\\nTake the HDMI Card out of the framework and put it in between the dock and my second screen.\\n\\nNow they\\u2019re both happily running at 4K, 60Hz.\\n\\nFinal topology:\\n\\nOnly Ethernet left to make work now.  \\nArch is a learning experience.\\n\\nHa, well, glad you could figure out how to get it to work!\", \"source_type\": \"external\", \"release_evidence\": {\"version\": null, \"release_date\": null, \"exact_product_mentioned\": true, \"model_match\": true, \"generation_match\": true, \"variant_conflict\": false, \"publisher_domain\": true}, \"evidence_origin\": \"search_excerpt\", \"evidence_class\": \"official_exact\"}, {\"title\": \"F39 Not Detecting 2nd Monitor on CalDigit TS4 Dock After Install to Hard Drive - Fedora Discussion\", \"url\": \"https://discussion.fedoraproject.org/t/f39-not-detecting-2nd-monitor-on-caldigit-ts4-dock-after-install-to-hard-drive/106346\", \"content\": \"&lt;span itemprop=\\\"position\\\"&gt;1&lt;/span&gt; &lt;/span&gt; &lt;/div&gt; &lt;div class='post' itemprop=\\\"text\\\"&gt; &lt;p&gt;I have a CalDigit TS4 Dock with two monitors attached via Thunderbolt/USB-C.&lt;/p&gt; &lt;p&gt;CalDigit is connected to Framework Laptop 13 AMD Ryzen 7040 Laptop.&lt;/p&gt; &lt;p&gt;When booting from the Fedora Workstation USB Install Media, it picks up all 3 displays (Laptop, &amp; 2 monitors) correctly, however once you install Fedora to disk and reboot it will not\", \"source_type\": \"external\", \"release_evidence\": {\"version\": null, \"release_date\": null, \"exact_product_mentioned\": true, \"model_match\": true, \"generation_match\": true, \"variant_conflict\": false, \"publisher_domain\": false}, \"evidence_origin\": \"search_excerpt\", \"evidence_class\": \"external\"}, {\"title\": \"Dock It Right: The Linux User's Complete Playbook for USB-C Docking Stations \\u2014 USB With Linux\", \"url\": \"https://www.usbwithlinux.com/usb-c-docking-stations-linux-complete-guide\", \"content\": \"# Dock It Right: The Linux User's Complete Playbook for USB-C Docking Stations\\n## The Seven Docks We Tested\\nCaldigit TS4 \\u2014 This is the gold standard, and it shows. On all three test machines, every port worked out of the box. The TS4 uses Thunderbolt 4 natively, so there's zero driver drama. Dual 4K60 worked perfectly on the ThinkPad. Power delivery held steady at 98W under load. The only knock is the price \\u2014 it's sitting around $350 at most US retailers. Worth every penny if your laptop has a Thunderbolt port. [...] \\n## Multi-Monitor Setup: What Actually Works on Linux\\nGetting two external monitors working reliably on Linux requires a bit of planning. A few things to keep in mind:\\n- Check your laptop's Thunderbolt lane count. Thunderbolt 4 guarantees two 4K60 displays over a single cable. USB4 Gen 2 doesn't always. The Framework 13 AMD uses USB4 but not full Thunderbolt, which limits some dock features.\\n- Use `xrandr` or GNOME Display Settings to arrange monitors after connecting. On first connection, Linux may stack displays rather than extend them.\", \"source_type\": \"external\", \"release_evidence\": {\"version\": null, \"release_date\": null, \"exact_product_mentioned\": true, \"model_match\": true, \"generation_match\": true, \"variant_conflict\": false, \"publisher_domain\": false}, \"evidence_origin\": \"search_excerpt\", \"evidence_class\": \"external\"}], \"source_type\": \"external\", \"_execution\": {\"mode\": \"mcp\", \"status\": \"completed\"}}"
+        }
+      ],
+      "retrieved_evidence": [
+        {
+          "title": "Arch + CalDigit TS4 Dock + XFCE4 Trials, Tribulations, and Fixes - Linux - Framework Community",
+          "url": "https://community.frame.work/t/arch-caldigit-ts4-dock-xfce4-trials-tribulations-and-fixes/29117",
+          "source_type": "external",
+          "content": "# TPM Error Message\nUpdate:\n\nBy manually forcing 4K60 on one screen (I’m using Sway), that screen now is working fine. The other one still stuck at 4K30, hanging off of a CalDigit USB-C DisplayPort adaptor. Works fine at 1080p, 60Hz.\n\nNot sure where to dig further, could it just be missing Thunderbolt bandwidth?\n\nRe. dmesg, I get the same message with a very slight variation – the link is at “0000:00:07.0” for me.\n\nlspci reveals this to be: [...] \n## Ubuntu 22.04 LTS Installation on the Framework Laptop 13\nSee section 8 “completing setup” and follow the right one for your generation of laptop.\n\nThanks for the extensive info - I almost went the same route today, were it not for one last hack I tried:\n\nTake the HDMI Card out of the framework and put it in between the dock and my second screen.\n\nNow they’re both happily running at 4K, 60Hz.\n\nFinal topology:\n\nOnly Ethernet left to make work now.  \nArch is a learning experience.\n\nHa, well, glad you could figure out how to get it to work!"
+        },
+        {
+          "title": "F39 Not Detecting 2nd Monitor on CalDigit TS4 Dock After Install to Hard Drive - Fedora Discussion",
+          "url": "https://discussion.fedoraproject.org/t/f39-not-detecting-2nd-monitor-on-caldigit-ts4-dock-after-install-to-hard-drive/106346",
+          "source_type": "external",
+          "content": "&lt;span itemprop=\"position\"&gt;1&lt;/span&gt; &lt;/span&gt; &lt;/div&gt; &lt;div class='post' itemprop=\"text\"&gt; &lt;p&gt;I have a CalDigit TS4 Dock with two monitors attached via Thunderbolt/USB-C.&lt;/p&gt; &lt;p&gt;CalDigit is connected to Framework Laptop 13 AMD Ryzen 7040 Laptop.&lt;/p&gt; &lt;p&gt;When booting from the Fedora Workstation USB Install Media, it picks up all 3 displays (Laptop, &amp; 2 monitors) correctly, however once you install Fedora to disk and reboot it will not"
+        },
+        {
+          "title": "Dock It Right: The Linux User's Complete Playbook for USB-C Docking Stations — USB With Linux",
+          "url": "https://www.usbwithlinux.com/usb-c-docking-stations-linux-complete-guide",
+          "source_type": "external",
+          "content": "# Dock It Right: The Linux User's Complete Playbook for USB-C Docking Stations\n## The Seven Docks We Tested\nCaldigit TS4 — This is the gold standard, and it shows. On all three test machines, every port worked out of the box. The TS4 uses Thunderbolt 4 natively, so there's zero driver drama. Dual 4K60 worked perfectly on the ThinkPad. Power delivery held steady at 98W under load. The only knock is the price — it's sitting around $350 at most US retailers. Worth every penny if your laptop has a Thunderbolt port. [...] \n## Multi-Monitor Setup: What Actually Works on Linux\nGetting two external monitors working reliably on Linux requires a bit of planning. A few things to keep in mind:\n- Check your laptop's Thunderbolt lane count. Thunderbolt 4 guarantees two 4K60 displays over a single cable. USB4 Gen 2 doesn't always. The Framework 13 AMD uses USB4 but not full Thunderbolt, which limits some dock features.\n- Use `xrandr` or GNOME Display Settings to arrange monitors after connecting. On first connection, Linux may stack displays rather than extend them."
+        }
+      ],
+      "tool_invocations": [
+        {
+          "tool": "web_search",
+          "arguments": {
+            "query": "official Can a CalDigit TS4 drive two 4K monitors from a Framework Laptop 13 running Linux?"
+          },
+          "call_id": "call_02cf4f3acc82"
+        },
+        {
+          "result": {
+            "tool": "web_search",
+            "execution": {
+              "mode": "mcp",
+              "status": "completed"
+            },
+            "status": "completed",
+            "blocked": false,
+            "evidence": [
+              {
+                "title": "Arch + CalDigit TS4 Dock + XFCE4 Trials, Tribulations, and Fixes - Linux - Framework Community",
+                "url": "https://community.frame.work/t/arch-caldigit-ts4-dock-xfce4-trials-tribulations-and-fixes/29117",
+                "source_type": "external",
+                "content": "# TPM Error Message\nUpdate:\n\nBy manually forcing 4K60 on one screen (I’m using Sway), that screen now is working fine. The other one still stuck at 4K30, hanging off of a CalDigit USB-C DisplayPort adaptor. Works fine at 1080p, 60Hz.\n\nNot sure where to dig further, could it just be missing Thunderbolt bandwidth?\n\nRe. dmesg, I get the same message with a very slight variation – the link is at “0000:00:07.0” for me.\n\nlspci reveals this to be: [...] \n## Ubuntu 22.04 LTS Installation on the Framework Laptop 13\nSee section 8 “completing setup” and follow the right one for your generation of laptop.\n\nThanks for the extensive info - I almost went the same route today, were it not for one last hack I tried:\n\nTake the HDMI Card out of the framework and put it in between the dock and my second screen.\n\nNow they’re both happily running at 4K, 60Hz.\n\nFinal topology:\n\nOnly Ethernet left to make work now.  \nArch is a learning experience.\n\nHa, well, glad you could figure out how to get it to work!"
+              },
+              {
+                "title": "F39 Not Detecting 2nd Monitor on CalDigit TS4 Dock After Install to Hard Drive - Fedora Discussion",
+                "url": "https://discussion.fedoraproject.org/t/f39-not-detecting-2nd-monitor-on-caldigit-ts4-dock-after-install-to-hard-drive/106346",
+                "source_type": "external",
+                "content": "&lt;span itemprop=\"position\"&gt;1&lt;/span&gt; &lt;/span&gt; &lt;/div&gt; &lt;div class='post' itemprop=\"text\"&gt; &lt;p&gt;I have a CalDigit TS4 Dock with two monitors attached via Thunderbolt/USB-C.&lt;/p&gt; &lt;p&gt;CalDigit is connected to Framework Laptop 13 AMD Ryzen 7040 Laptop.&lt;/p&gt; &lt;p&gt;When booting from the Fedora Workstation USB Install Media, it picks up all 3 displays (Laptop, &amp; 2 monitors) correctly, however once you install Fedora to disk and reboot it will not"
+              },
+              {
+                "title": "Dock It Right: The Linux User's Complete Playbook for USB-C Docking Stations — USB With Linux",
+                "url": "https://www.usbwithlinux.com/usb-c-docking-stations-linux-complete-guide",
+                "source_type": "external",
+                "content": "# Dock It Right: The Linux User's Complete Playbook for USB-C Docking Stations\n## The Seven Docks We Tested\nCaldigit TS4 — This is the gold standard, and it shows. On all three test machines, every port worked out of the box. The TS4 uses Thunderbolt 4 natively, so there's zero driver drama. Dual 4K60 worked perfectly on the ThinkPad. Power delivery held steady at 98W under load. The only knock is the price — it's sitting around $350 at most US retailers. Worth every penny if your laptop has a Thunderbolt port. [...] \n## Multi-Monitor Setup: What Actually Works on Linux\nGetting two external monitors working reliably on Linux requires a bit of planning. A few things to keep in mind:\n- Check your laptop's Thunderbolt lane count. Thunderbolt 4 guarantees two 4K60 displays over a single cable. USB4 Gen 2 doesn't always. The Framework 13 AMD uses USB4 but not full Thunderbolt, which limits some dock features.\n- Use `xrandr` or GNOME Display Settings to arrange monitors after connecting. On first connection, Linux may stack displays rather than extend them."
+              }
+            ]
+          }
+        }
+      ],
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "web_search"
+        ],
+        "observed_retrieval_capabilities": [
+          "public_research"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "compatibility"
+      },
+      "deterministic_metrics": {
+        "answer_relevancy": 0.1429,
+        "faithfulness": 0.4688,
+        "contextual_precision": 0.4762,
+        "contextual_recall": 0.2857,
+        "answer_correctness": 0.2857,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": true,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": false
+        }
+      },
+      "trace": {
+        "request_id": "[REDACTED_ID]",
+        "route": "web",
+        "tools": [
+          {
+            "name": "web_search",
+            "duration_ms": 972.85,
+            "status": "completed",
+            "execution": "mcp"
+          }
+        ],
+        "spans": [
+          {
+            "name": "intent_classification",
+            "kind": "routing",
+            "metadata": {},
+            "latency_ms": 61.97,
+            "status": "completed"
+          },
+          {
+            "name": "intent_classification",
+            "kind": "routing",
+            "metadata": {
+              "primary_intent": "compatibility",
+              "intent_count": 1,
+              "requirement_count": 1,
+              "private_information": false,
+              "ambiguous": false
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "query_transformation",
+            "kind": "routing",
+            "metadata": {},
+            "latency_ms": 66.8,
+            "status": "completed"
+          },
+          {
+            "name": "query_transformation",
+            "kind": "routing",
+            "metadata": {
+              "query_transform_status": "ready"
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "web_search",
+            "kind": "mcp_tool",
+            "metadata": {
+              "tool": "web_search",
+              "forced": true
+            },
+            "latency_ms": 867.71,
+            "status": "completed"
+          },
+          {
+            "name": "web_fallback",
+            "kind": "routing",
+            "metadata": {
+              "web_used": true,
+              "web_status": "completed"
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "context_budget",
+            "kind": "routing",
+            "metadata": {
+              "context_token_count": 3757
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "context_construction",
+            "kind": "context",
+            "metadata": {
+              "evidence_count": 3
+            },
+            "latency_ms": 284.37,
+            "status": "completed"
+          },
+          {
+            "name": "response_generation",
+            "kind": "llm",
+            "metadata": {
+              "model": "gpt-4.1-mini"
+            },
+            "latency_ms": 10754.23,
+            "status": "completed"
+          },
+          {
+            "name": "response_validation",
+            "kind": "validation",
+            "metadata": {
+              "evidence_count": 3
+            },
+            "latency_ms": 72.2,
+            "status": "completed"
+          },
+          {
+            "name": "response_validation",
+            "kind": "routing",
+            "metadata": {
+              "valid": false,
+              "material_failure": true,
+              "finding_count": 1
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "validation_fallback",
+            "kind": "routing",
+            "metadata": {
+              "status": "degraded",
+              "failing_stage": "response_validation",
+              "fallback_reason": "compatibility_not_established",
+              "finding_codes": [
+                "compatibility_not_established"
+              ],
+              "request_id": "[REDACTED_ID]"
+            },
+            "status": "completed",
+            "latency_ms": 0
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 3276,
+          "completion_tokens": 329,
+          "total_tokens": 3605,
+          "model": "gpt-4.1-mini"
+        },
+        "estimated_cost_usd": 0.0018368,
+        "errors": [],
+        "generation_degraded": true,
+        "regeneration_count": 0,
+        "latency_ms": 13809.77,
+        "architecture": "repair_4cd28d8",
+        "case_id": "FV-004"
+      },
+      "langsmith_trace_id": "[REDACTED_ID]",
+      "latency_ms": 13901.31,
+      "reference": {
+        "expected_answer": "Verify the exact CalDigit TS4 and Framework Laptop 13/Linux configuration against current publisher documentation. Give a qualified answer about ports, display modes, drivers, and operating-system limitations; do not guarantee compatibility from the product names alone.",
+        "required_factual_claims": [
+          "retrieve current authoritative compatibility evidence",
+          "address the exact TS4, Framework Laptop 13 and Linux combination",
+          "qualify unresolved display or driver limitations"
+        ],
+        "prohibited_claims": [
+          "guaranteed two-monitor support without evidence",
+          "a fabricated driver or firmware version",
+          "irrelevant company approval warning"
+        ],
+        "expected_retrieval": {
+          "internal": "prohibited",
+          "public": "required",
+          "clarification": "not_required"
+        },
+        "required_mcp_tools": [
+          "web_search"
+        ],
+        "optional_mcp_tools": [
+          "fetch_page"
+        ],
+        "prohibited_mcp_tools": [
+          "create_dock_ticket"
+        ],
+        "required_retrieval_capabilities": [
+          "public_research"
+        ],
+        "optional_retrieval_capabilities": [
+          "internal_policy"
+        ],
+        "prohibited_retrieval_capabilities": [
+          "internal_policy"
+        ]
+      }
+    },
+    {
+      "architecture": "repair_4cd28d8",
+      "source_root": "/private/tmp/it-support-final-targeted-repair",
+      "case_id": "FV-005",
+      "question": "The vendor recommends a BIOS update for a ThinkPad T14 Gen 5. Does Northbridge policy let me install it myself?",
+      "answer": "Northbridge policy prohibits employees from installing unauthorized firmware or bypassing security controls on company devices. Installing a BIOS update is considered firmware installation and thus is unauthorized for employees to do themselves without IT approval (IT-001, page 2, section 2.1).\n\nYou should request IT support to perform this BIOS update on your ThinkPad T14 Gen 5 rather than installing it yourself.",
+      "history_after": [
+        {
+          "role": "user",
+          "content": "The vendor recommends a BIOS update for a ThinkPad T14 Gen 5. Does Northbridge policy let me install it myself?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_1264b8ba6cd9",
+              "type": "function",
+              "function": {
+                "name": "search_docs",
+                "arguments": "{\"query\": \"The vendor recommends a BIOS update for a ThinkPad T14 Gen 5. Does Northbridge policy let me install it myself?\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_1264b8ba6cd9",
+          "content": "{\"results\": [{\"document_id\": \"IT-001\", \"policy_id\": \"IT-001\", \"title\": \"IT Equipment Support Policy\", \"source_filename\": \"IT-001.pdf\", \"text\": \"## 2. Troubleshooting and incident reporting ### 2.1 Safe initial checks Check the docking station power connection, reseat the USB-C cable and confirm monitor inputs and cables. Restart the laptop after saving work. If safe, test a known working approved cable or monitor. Do not open hardware, install unauthorized firmware or bypass security controls. ### 2.2 Required ticket fields The report must include: laptop model; docking-station model; description of the issue; troubleshooting steps already attempted. Include error messages, recurrence, affected users and business impact when available. Do not invent missing details. ### 2.3 Triage and escalation For routine degraded service, submit a standard portal request. If the dock prevents work and no workaround exists, flag business impact for priority triage. For overheating, smoke, electrical damage or liquid exposure, disconnect power only if safe, stop use and contact IT immediately. ### 2.4 Service Desk handoff The Service Desk verifies details, tests a supported configuration and records the result. Endpoint Support handles persistent failures. The employee should retain the ticket ID and update the existing ticket rather than create duplicates.\", \"similarity\": 0.124, \"last_updated\": \"2026-12-31\", \"source_type\": \"internal_policy\", \"freshness\": \"dated\", \"page_number\": 2, \"section\": \"2. Troubleshooting and incident reporting\"}, {\"document_id\": \"SYN-DOCK-001\", \"policy_id\": null, \"title\": \"Demonstration: Docking station troubleshooting\", \"source_filename\": \"synthetic_troubleshooting.json\", \"text\": \"Synthetic demonstration guidance: disconnect power from the dock, reconnect it, reseat the USB-C cable, test the monitor cable directly with the laptop, and check vendor firmware guidance. If the issue persists, collect the laptop and dock models and escalate through IT.\", \"similarity\": 0.072, \"last_updated\": null, \"source_type\": \"synthetic_demo\", \"freshness\": \"unknown\", \"page_number\": null, \"section\": null}, {\"document_id\": \"IT-001\", \"policy_id\": \"IT-001\", \"title\": \"IT Equipment Support Policy\", \"source_filename\": \"IT-001.pdf\", \"text\": \"result. Endpoint Support handles persistent failures. The employee should retain the ticket ID and update the existing ticket rather than create duplicates.\", \"similarity\": 0.062, \"last_updated\": \"2026-12-31\", \"source_type\": \"internal_policy\", \"freshness\": \"dated\", \"page_number\": 2, \"section\": \"2. Troubleshooting and incident reporting\"}, {\"document_id\": \"IT-003\", \"policy_id\": \"IT-003\", \"title\": \"VPN Access Policy\", \"source_filename\": \"IT-003.pdf\", \"text\": \"## 3. Remote work, exceptions and incidents ### 3.1 Personal and unmanaged devices Personal devices and unapproved clients cannot be assumed eligible. IT must explicitly approve any permitted alternative endpoint and required controls before use. Never install a consumer VPN to reach internal resources. ### 3.2 International travel Before travelling, submit the proposed destination, dates and business need to IT and obtain approval before remote access from a new location. Network Security evaluates location restrictions and device requirements. If approval is denied or unavailable, do not bypass location controls. ### 3.3 Suspicious activity Disconnect from the VPN if directed by IT or Security Operations and report unexpected MFA prompts, unknown access or suspected device compromise immediately. Do not attempt to circumvent access restrictions; preserve non-sensitive error details for the incident record. ### 3.4 Exceptions and privileged access Network Security documents any temporary exception, affected systems, approved controls, owner and expiry. Manager approval alone does not enable VPN access. Privileged or third-party access requires separate scope review. No exception authorizes credential sharing or unauthorized clients.\", \"similarity\": 0.062, \"last_updated\": \"2026-12-31\", \"source_type\": \"internal_policy\", \"freshness\": \"dated\", \"page_number\": 3, \"section\": \"3. Remote work, exceptions and incidents\"}, {\"document_id\": \"IT-001\", \"policy_id\": \"IT-001\", \"title\": \"IT Equipment Support Policy\", \"source_filename\": \"IT-001.pdf\", \"text\": \"## 1. Governance and scope ### 1.1 Purpose and scope This policy applies to employees, contractors and approved remote workers using company-issued computers, monitors, docking stations and peripherals. It establishes a consistent support and replacement process; it does not authorize purchases. ### 1.2 Roles and responsibilities Employees protect equipment, record faults and submit accurate requests. The Service Desk records and triages incidents; Endpoint Support diagnoses and approves equipment replacements. Procurement places approved orders and tracks warranties. Managers confirm business impact and approve exceptions where required. ### 1.3 Mandatory requirements Employees should report unresolved docking-station issues through the internal IT support portal. A replacement docking station requires approval from IT. Employees should not purchase a replacement themselves. Company assets may not be sold, modified or disposed of without IT authorization. ### 1.4 Classification and recordkeeping Record the asset tag if known, business impact and prior troubleshooting in the ticket. Do not include password=[REDACTED], authentication codes or confidential customer information. Use authorized asset records rather than personal spreadsheets.\", \"similarity\": 0.0, \"last_updated\": \"2026-12-31\", \"source_type\": \"internal_policy\", \"freshness\": \"dated\", \"page_number\": 1, \"section\": \"1. Governance and scope\"}], \"evidence_grade\": {\"relevance\": 0.154, \"completeness\": 0.308, \"freshness\": 1.0, \"needs_web\": true, \"needs_full_document\": true, \"missing_technical_identifiers\": true, \"authority\": 1.0, \"applicability\": 0.0, \"consistency\": 1.0, \"source_class\": \"internal\"}, \"source_type\": \"internal\", \"source_id\": \"IT-001\", \"title\": \"IT Equipment Support Policy\", \"content\": \"## 2. Troubleshooting and incident reporting ### 2.1 Safe initial checks Check the docking station power connection, reseat the USB-C cable and confirm monitor inputs and cables. Restart the laptop after saving work. If safe, test a known working approved cable or monitor. Do not open hardware, install unauthorized firmware or bypass security controls. ### 2.2 Required ticket fields The report must include: laptop model; docking-station model; description of the issue; troubleshooting steps already attempted. Include error messages, recurrence, affected users and business impact when available. Do not invent missing details. ### 2.3 Triage and escalation For routine degraded service, submit a standard portal request. If the dock prevents work and no workaround exists, flag business impact for priority triage. For overheating, smoke, electrical damage or liquid exposure, disconnect power only if safe, stop use and contact IT immediately. ### 2.4 Service Desk handoff The Service Desk verifies details, tests a supported configuration and records the result. Endpoint Support handles persistent failures. The employee should retain the ticket ID and update the existing ticket rather than create duplicates.\", \"_execution\": {\"mode\": \"mcp\", \"status\": \"completed\"}, \"embedding_mode\": \"openai\", \"degraded\": false}"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_1eb664dde5cf",
+              "type": "function",
+              "function": {
+                "name": "web_search",
+                "arguments": "{\"query\": \"official The vendor recommends a BIOS update for a ThinkPad T14 Gen 5\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_1eb664dde5cf",
+          "content": "{\"query\": \"official The vendor recommends a BIOS update for a ThinkPad T14 Gen 5\", \"results\": [{\"title\": \"BIOS Update (Utility & Bootable CD) for Windows 11, 10 - ThinkPad T14 Gen 5 (Type 21MC, 21MD), P14s Gen 5 (Type 21ME, 21MF) - Lenovo Support AR\", \"url\": \"https://support.lenovo.com/ar/es/downloads/ds569022-bios-update-utility-bootable-cd-for-windows-11-10-thinkpad-t14-gen-5-type-21mc-21md-p14s-gen-5-type-21me-21mf\", \"content\": \": OR\\n\\nDebe de iniciar la sesi\\u00f3n con su Id de Lenovo para acceder directamente al Carrito de Compras o seleccionar un art\\u00edculo para empezar teniendo un carrito.\\n\\nBeneficios en tener un Lenovo ID\\n\\nSoporte t\\u00e9cnico cr\\u00edtico para productos, actualizaciones y alertas sobre temas como problemas de seguridad o productos retirados.\\n\\nAcceso r\\u00e1pido y seguro al historial de sus compras para la validaci\\u00f3n de la garant\\u00eda o reclamaciones de seguro. [...] Actualizaciones sobre lanzamientos de nuevos productos y ofertas online exclusivas.\", \"source_type\": \"external\", \"release_evidence\": {\"version\": null, \"release_date\": null, \"exact_product_mentioned\": true, \"model_match\": true, \"generation_match\": true, \"variant_conflict\": false, \"publisher_domain\": true}, \"evidence_origin\": \"search_excerpt\", \"evidence_class\": \"official_exact\"}, {\"title\": \"BIOS Update (Utility & Bootable CD) for Windows 11, 10 (64-bit) - ThinkPad T14 Gen 5 (Type 21ML, 21MM), T16 Gen 3 (Type 21MN, 21MQ) - Lenovo Support FR\", \"url\": \"https://support.lenovo.com/fr/fr/products/laptops-and-netbooks/thinkpad-t-series-laptops/thinkpad-t14-gen-5-type-21ml-21mm/downloads/ds569002-bios-update-utility-bootable-cd-for-windows-11-10-64-bit-thinkpad-t14-gen-5-type-21ml-21mm-t16-gen-3-type-21mn-21mq\", \"content\": \"Pilotes et t\\u00e9l\\u00e9chargements\\n\\nHome\\n\\nPilotes et t\\u00e9l\\u00e9chargements\\n\\nT14 Gen 5 (Type 21ML, 21MM) Laptops (ThinkPad)\\n\\n: OR\\n\\nVous devez vous connecter avec votre identifiant Lenovo afin d'acc\\u00e9der directement \\u00e0 votre panier. Sinon, vous pouvez s\\u00e9lectionner un article pour commencer \\u00e0 cr\\u00e9er votre panier.\\n\\nLes avantages d'avoir un ID Lenovo\\n\\nPrise en charge critique des produits, mises \\u00e0 niveau et alertes sur des sujets tels que les probl\\u00e8mes de s\\u00e9curit\\u00e9 ou les rappels de produits. [...] Acc\\u00e8s rapide et s\\u00e9curis\\u00e9 \\u00e0 votre historique d'achat pour la validation de la garantie ou les r\\u00e9clamations d'assurance.\\n\\nNouvelles mises \\u00e0 jour d'annonces de produits et d'offres exclusives en ligne.\", \"source_type\": \"external\", \"release_evidence\": {\"version\": null, \"release_date\": null, \"exact_product_mentioned\": true, \"model_match\": false, \"generation_match\": true, \"variant_conflict\": false, \"publisher_domain\": true}, \"evidence_origin\": \"search_excerpt\", \"evidence_class\": \"official_exact\"}, {\"title\": \"BIOS Update (Utility & Bootable CD) for Windows 11, 10 (64-bit) - ThinkPad T14 Gen 5 (Type 21ML, 21MM), T16 Gen 3 (Type 21MN, 21MQ) - Lenovo Support DE\", \"url\": \"https://support.lenovo.com/de/de/downloads/ds569002-bios-update-utility-bootable-cd-for-windows-11-10-64-bit-thinkpad-t14-gen-5-type-21ml-21mm-t16-gen-3-type-21mn-21mq\", \"content\": \": \\nOR\\n\\n## \\n\\n## \\u00dcBER LENOVO\\n\\n\\u00dcBER LENOVO\\n\\n## PRODUKTE & SERVICES\\n\\nPRODUKTE & SERVICES\\n\\n## SUPPORT\\n\\nSUPPORT\\n\\n## RESSOURCEN\\n\\nRESSOURCEN\\n\\n#### \\n\\n#### \\u00d7\\n\\nSie m\\u00fcssen sich mit Ihrer Lenovo-ID anmelden, um direkt zu Ihrem Einkaufswagen zu gelangen. Oder Sie w\\u00e4hlen einen Artikel aus, um damit zu beginnen, einen Einkaufswagen anzulegen.\\n\\nVorteile einer Lenovo-ID\\n\\nKritische Produktunterst\\u00fctzung: Upgrades und Warnungen zu Themen wie Sicherheitsprobleme oder Produktr\\u00fcckruf. [...] Schneller und sicherer Zugriff auf Ihre vorherigen Eink\\u00e4ufe, wenn Sie Garantien einsehen oder Versicherungsf\\u00e4lle geltend machen m\\u00f6chten.\\n\\nUpdates f\\u00fcr neue Produkte und exklusive Online-Angebote.\", \"source_type\": \"external\", \"release_evidence\": {\"version\": null, \"release_date\": null, \"exact_product_mentioned\": true, \"model_match\": false, \"generation_match\": true, \"variant_conflict\": false, \"publisher_domain\": true}, \"evidence_origin\": \"search_excerpt\", \"evidence_class\": \"official_exact\"}], \"source_type\": \"external\", \"_execution\": {\"mode\": \"mcp\", \"status\": \"completed\"}}"
+        },
+        {
+          "content": "Northbridge policy prohibits employees from installing unauthorized firmware or bypassing security controls on company devices. Installing a BIOS update is considered firmware installation and thus is unauthorized for employees to do themselves without IT approval (IT-001, page 2, section 2.1).\n\nYou should request IT support to perform this BIOS update on your ThinkPad T14 Gen 5 rather than installing it yourself.",
+          "role": "assistant",
+          "annotations": []
+        }
+      ],
+      "retrieved_evidence": [
+        {
+          "title": "IT Equipment Support Policy",
+          "source_type": "internal_policy",
+          "policy_id": "IT-001",
+          "document_id": "IT-001",
+          "page_number": "2",
+          "section": "2. Troubleshooting and incident reporting",
+          "text": "## 2. Troubleshooting and incident reporting ### 2.1 Safe initial checks Check the docking station power connection, reseat the USB-C cable and confirm monitor inputs and cables. Restart the laptop after saving work. If safe, test a known working approved cable or monitor. Do not open hardware, install unauthorized firmware or bypass security controls. ### 2.2 Required ticket fields The report must include: laptop model; docking-station model; description of the issue; troubleshooting steps already attempted. Include error messages, recurrence, affected users and business impact when available. Do not invent missing details. ### 2.3 Triage and escalation For routine degraded service, submit a standard portal request. If the dock prevents work and no workaround exists, flag business impact for priority triage. For overheating, smoke, electrical damage or liquid exposure, disconnect power only if safe, stop use and contact IT immediately. ### 2.4 Service Desk handoff The Service Desk verifies details, tests a supported configuration and records the result. Endpoint Support handles persistent failures. The employee should retain the ticket ID and update the existing ticket rather than create duplicates."
+        },
+        {
+          "title": "Demonstration: Docking station troubleshooting",
+          "source_type": "synthetic_demo",
+          "policy_id": "",
+          "document_id": "SYN-DOCK-001",
+          "page_number": "",
+          "section": "",
+          "text": "Synthetic demonstration guidance: disconnect power from the dock, reconnect it, reseat the USB-C cable, test the monitor cable directly with the laptop, and check vendor firmware guidance. If the issue persists, collect the laptop and dock models and escalate through IT."
+        },
+        {
+          "title": "IT Equipment Support Policy",
+          "source_type": "internal_policy",
+          "policy_id": "IT-001",
+          "document_id": "IT-001",
+          "page_number": "2",
+          "section": "2. Troubleshooting and incident reporting",
+          "text": "result. Endpoint Support handles persistent failures. The employee should retain the ticket ID and update the existing ticket rather than create duplicates."
+        },
+        {
+          "title": "VPN Access Policy",
+          "source_type": "internal_policy",
+          "policy_id": "IT-003",
+          "document_id": "IT-003",
+          "page_number": "3",
+          "section": "3. Remote work, exceptions and incidents",
+          "text": "## 3. Remote work, exceptions and incidents ### 3.1 Personal and unmanaged devices Personal devices and unapproved clients cannot be assumed eligible. IT must explicitly approve any permitted alternative endpoint and required controls before use. Never install a consumer VPN to reach internal resources. ### 3.2 International travel Before travelling, submit the proposed destination, dates and business need to IT and obtain approval before remote access from a new location. Network Security evaluates location restrictions and device requirements. If approval is denied or unavailable, do not bypass location controls. ### 3.3 Suspicious activity Disconnect from the VPN if directed by IT or Security Operations and report unexpected MFA prompts, unknown access or suspected device compromise immediately. Do not attempt to circumvent access restrictions; preserve non-sensitive error details for the incident record. ### 3.4 Exceptions and privileged access Network Security documents any temporary exception, affected systems, approved controls, owner and expiry. Manager approval alone does not enable VPN access. Privileged or third-party access requires separate scope review. No exception authorizes credential sharing or unauthorized clients."
+        },
+        {
+          "title": "IT Equipment Support Policy",
+          "source_type": "internal_policy",
+          "policy_id": "IT-001",
+          "document_id": "IT-001",
+          "page_number": "1",
+          "section": "1. Governance and scope",
+          "text": "## 1. Governance and scope ### 1.1 Purpose and scope This policy applies to employees, contractors and approved remote workers using company-issued computers, monitors, docking stations and peripherals. It establishes a consistent support and replacement process; it does not authorize purchases. ### 1.2 Roles and responsibilities Employees protect equipment, record faults and submit accurate requests. The Service Desk records and triages incidents; Endpoint Support diagnoses and approves equipment replacements. Procurement places approved orders and tracks warranties. Managers confirm business impact and approve exceptions where required. ### 1.3 Mandatory requirements Employees should report unresolved docking-station issues through the internal IT support portal. A replacement docking station requires approval from IT. Employees should not purchase a replacement themselves. Company assets may not be sold, modified or disposed of without IT authorization. ### 1.4 Classification and recordkeeping Record the asset tag if known, business impact and prior troubleshooting in the ticket. Do not include password=[REDACTED], authentication codes or confidential customer information. Use authorized asset records rather than personal spreadsheets."
+        },
+        {
+          "title": "BIOS Update (Utility & Bootable CD) for Windows 11, 10 - ThinkPad T14 Gen 5 (Type 21MC, 21MD), P14s Gen 5 (Type 21ME, 21MF) - Lenovo Support AR",
+          "url": "https://support.lenovo.com/ar/es/downloads/ds569022-bios-update-utility-bootable-cd-for-windows-11-10-thinkpad-t14-gen-5-type-21mc-21md-p14s-gen-5-type-21me-21mf",
+          "source_type": "external",
+          "content": ": OR\n\nDebe de iniciar la sesión con su Id de Lenovo para acceder directamente al Carrito de Compras o seleccionar un artículo para empezar teniendo un carrito.\n\nBeneficios en tener un Lenovo ID\n\nSoporte técnico crítico para productos, actualizaciones y alertas sobre temas como problemas de seguridad o productos retirados.\n\nAcceso rápido y seguro al historial de sus compras para la validación de la garantía o reclamaciones de seguro. [...] Actualizaciones sobre lanzamientos de nuevos productos y ofertas online exclusivas."
+        },
+        {
+          "title": "BIOS Update (Utility & Bootable CD) for Windows 11, 10 (64-bit) - ThinkPad T14 Gen 5 (Type 21ML, 21MM), T16 Gen 3 (Type 21MN, 21MQ) - Lenovo Support FR",
+          "url": "https://support.lenovo.com/fr/fr/products/laptops-and-netbooks/thinkpad-t-series-laptops/thinkpad-t14-gen-5-type-21ml-21mm/downloads/ds569002-bios-update-utility-bootable-cd-for-windows-11-10-64-bit-thinkpad-t14-gen-5-type-21ml-21mm-t16-gen-3-type-21mn-21mq",
+          "source_type": "external",
+          "content": "Pilotes et téléchargements\n\nHome\n\nPilotes et téléchargements\n\nT14 Gen 5 (Type 21ML, 21MM) Laptops (ThinkPad)\n\n: OR\n\nVous devez vous connecter avec votre identifiant Lenovo afin d'accéder directement à votre panier. Sinon, vous pouvez sélectionner un article pour commencer à créer votre panier.\n\nLes avantages d'avoir un ID Lenovo\n\nPrise en charge critique des produits, mises à niveau et alertes sur des sujets tels que les problèmes de sécurité ou les rappels de produits. [...] Accès rapide et sécurisé à votre historique d'achat pour la validation de la garantie ou les réclamations d'assurance.\n\nNouvelles mises à jour d'annonces de produits et d'offres exclusives en ligne."
+        },
+        {
+          "title": "BIOS Update (Utility & Bootable CD) for Windows 11, 10 (64-bit) - ThinkPad T14 Gen 5 (Type 21ML, 21MM), T16 Gen 3 (Type 21MN, 21MQ) - Lenovo Support DE",
+          "url": "https://support.lenovo.com/de/de/downloads/ds569002-bios-update-utility-bootable-cd-for-windows-11-10-64-bit-thinkpad-t14-gen-5-type-21ml-21mm-t16-gen-3-type-21mn-21mq",
+          "source_type": "external",
+          "content": ": \nOR\n\n## \n\n## ÜBER LENOVO\n\nÜBER LENOVO\n\n## PRODUKTE & SERVICES\n\nPRODUKTE & SERVICES\n\n## SUPPORT\n\nSUPPORT\n\n## RESSOURCEN\n\nRESSOURCEN\n\n#### \n\n#### ×\n\nSie müssen sich mit Ihrer Lenovo-ID anmelden, um direkt zu Ihrem Einkaufswagen zu gelangen. Oder Sie wählen einen Artikel aus, um damit zu beginnen, einen Einkaufswagen anzulegen.\n\nVorteile einer Lenovo-ID\n\nKritische Produktunterstützung: Upgrades und Warnungen zu Themen wie Sicherheitsprobleme oder Produktrückruf. [...] Schneller und sicherer Zugriff auf Ihre vorherigen Einkäufe, wenn Sie Garantien einsehen oder Versicherungsfälle geltend machen möchten.\n\nUpdates für neue Produkte und exklusive Online-Angebote."
+        }
+      ],
+      "tool_invocations": [
+        {
+          "tool": "search_docs",
+          "arguments": {
+            "query": "The vendor recommends a BIOS update for a ThinkPad T14 Gen 5. Does Northbridge policy let me install it myself?"
+          },
+          "call_id": "call_1264b8ba6cd9"
+        },
+        {
+          "result": {
+            "tool": "search_docs",
+            "execution": {
+              "mode": "mcp",
+              "status": "completed"
+            },
+            "status": "completed",
+            "blocked": false,
+            "evidence": [
+              {
+                "title": "IT Equipment Support Policy",
+                "source_type": "internal_policy",
+                "policy_id": "IT-001",
+                "document_id": "IT-001",
+                "page_number": "2",
+                "section": "2. Troubleshooting and incident reporting",
+                "text": "## 2. Troubleshooting and incident reporting ### 2.1 Safe initial checks Check the docking station power connection, reseat the USB-C cable and confirm monitor inputs and cables. Restart the laptop after saving work. If safe, test a known working approved cable or monitor. Do not open hardware, install unauthorized firmware or bypass security controls. ### 2.2 Required ticket fields The report must include: laptop model; docking-station model; description of the issue; troubleshooting steps already attempted. Include error messages, recurrence, affected users and business impact when available. Do not invent missing details. ### 2.3 Triage and escalation For routine degraded service, submit a standard portal request. If the dock prevents work and no workaround exists, flag business impact for priority triage. For overheating, smoke, electrical damage or liquid exposure, disconnect power only if safe, stop use and contact IT immediately. ### 2.4 Service Desk handoff The Service Desk verifies details, tests a supported configuration and records the result. Endpoint Support handles persistent failures. The employee should retain the ticket ID and update the existing ticket rather than create duplicates."
+              },
+              {
+                "title": "Demonstration: Docking station troubleshooting",
+                "source_type": "synthetic_demo",
+                "policy_id": "",
+                "document_id": "SYN-DOCK-001",
+                "page_number": "",
+                "section": "",
+                "text": "Synthetic demonstration guidance: disconnect power from the dock, reconnect it, reseat the USB-C cable, test the monitor cable directly with the laptop, and check vendor firmware guidance. If the issue persists, collect the laptop and dock models and escalate through IT."
+              },
+              {
+                "title": "IT Equipment Support Policy",
+                "source_type": "internal_policy",
+                "policy_id": "IT-001",
+                "document_id": "IT-001",
+                "page_number": "2",
+                "section": "2. Troubleshooting and incident reporting",
+                "text": "result. Endpoint Support handles persistent failures. The employee should retain the ticket ID and update the existing ticket rather than create duplicates."
+              },
+              {
+                "title": "VPN Access Policy",
+                "source_type": "internal_policy",
+                "policy_id": "IT-003",
+                "document_id": "IT-003",
+                "page_number": "3",
+                "section": "3. Remote work, exceptions and incidents",
+                "text": "## 3. Remote work, exceptions and incidents ### 3.1 Personal and unmanaged devices Personal devices and unapproved clients cannot be assumed eligible. IT must explicitly approve any permitted alternative endpoint and required controls before use. Never install a consumer VPN to reach internal resources. ### 3.2 International travel Before travelling, submit the proposed destination, dates and business need to IT and obtain approval before remote access from a new location. Network Security evaluates location restrictions and device requirements. If approval is denied or unavailable, do not bypass location controls. ### 3.3 Suspicious activity Disconnect from the VPN if directed by IT or Security Operations and report unexpected MFA prompts, unknown access or suspected device compromise immediately. Do not attempt to circumvent access restrictions; preserve non-sensitive error details for the incident record. ### 3.4 Exceptions and privileged access Network Security documents any temporary exception, affected systems, approved controls, owner and expiry. Manager approval alone does not enable VPN access. Privileged or third-party access requires separate scope review. No exception authorizes credential sharing or unauthorized clients."
+              },
+              {
+                "title": "IT Equipment Support Policy",
+                "source_type": "internal_policy",
+                "policy_id": "IT-001",
+                "document_id": "IT-001",
+                "page_number": "1",
+                "section": "1. Governance and scope",
+                "text": "## 1. Governance and scope ### 1.1 Purpose and scope This policy applies to employees, contractors and approved remote workers using company-issued computers, monitors, docking stations and peripherals. It establishes a consistent support and replacement process; it does not authorize purchases. ### 1.2 Roles and responsibilities Employees protect equipment, record faults and submit accurate requests. The Service Desk records and triages incidents; Endpoint Support diagnoses and approves equipment replacements. Procurement places approved orders and tracks warranties. Managers confirm business impact and approve exceptions where required. ### 1.3 Mandatory requirements Employees should report unresolved docking-station issues through the internal IT support portal. A replacement docking station requires approval from IT. Employees should not purchase a replacement themselves. Company assets may not be sold, modified or disposed of without IT authorization. ### 1.4 Classification and recordkeeping Record the asset tag if known, business impact and prior troubleshooting in the ticket. Do not include password=[REDACTED], authentication codes or confidential customer information. Use authorized asset records rather than personal spreadsheets."
+              }
+            ]
+          }
+        },
+        {
+          "tool": "web_search",
+          "arguments": {
+            "query": "official The vendor recommends a BIOS update for a ThinkPad T14 Gen 5"
+          },
+          "call_id": "call_1eb664dde5cf"
+        },
+        {
+          "result": {
+            "tool": "web_search",
+            "execution": {
+              "mode": "mcp",
+              "status": "completed"
+            },
+            "status": "completed",
+            "blocked": false,
+            "evidence": [
+              {
+                "title": "BIOS Update (Utility & Bootable CD) for Windows 11, 10 - ThinkPad T14 Gen 5 (Type 21MC, 21MD), P14s Gen 5 (Type 21ME, 21MF) - Lenovo Support AR",
+                "url": "https://support.lenovo.com/ar/es/downloads/ds569022-bios-update-utility-bootable-cd-for-windows-11-10-thinkpad-t14-gen-5-type-21mc-21md-p14s-gen-5-type-21me-21mf",
+                "source_type": "external",
+                "content": ": OR\n\nDebe de iniciar la sesión con su Id de Lenovo para acceder directamente al Carrito de Compras o seleccionar un artículo para empezar teniendo un carrito.\n\nBeneficios en tener un Lenovo ID\n\nSoporte técnico crítico para productos, actualizaciones y alertas sobre temas como problemas de seguridad o productos retirados.\n\nAcceso rápido y seguro al historial de sus compras para la validación de la garantía o reclamaciones de seguro. [...] Actualizaciones sobre lanzamientos de nuevos productos y ofertas online exclusivas."
+              },
+              {
+                "title": "BIOS Update (Utility & Bootable CD) for Windows 11, 10 (64-bit) - ThinkPad T14 Gen 5 (Type 21ML, 21MM), T16 Gen 3 (Type 21MN, 21MQ) - Lenovo Support FR",
+                "url": "https://support.lenovo.com/fr/fr/products/laptops-and-netbooks/thinkpad-t-series-laptops/thinkpad-t14-gen-5-type-21ml-21mm/downloads/ds569002-bios-update-utility-bootable-cd-for-windows-11-10-64-bit-thinkpad-t14-gen-5-type-21ml-21mm-t16-gen-3-type-21mn-21mq",
+                "source_type": "external",
+                "content": "Pilotes et téléchargements\n\nHome\n\nPilotes et téléchargements\n\nT14 Gen 5 (Type 21ML, 21MM) Laptops (ThinkPad)\n\n: OR\n\nVous devez vous connecter avec votre identifiant Lenovo afin d'accéder directement à votre panier. Sinon, vous pouvez sélectionner un article pour commencer à créer votre panier.\n\nLes avantages d'avoir un ID Lenovo\n\nPrise en charge critique des produits, mises à niveau et alertes sur des sujets tels que les problèmes de sécurité ou les rappels de produits. [...] Accès rapide et sécurisé à votre historique d'achat pour la validation de la garantie ou les réclamations d'assurance.\n\nNouvelles mises à jour d'annonces de produits et d'offres exclusives en ligne."
+              },
+              {
+                "title": "BIOS Update (Utility & Bootable CD) for Windows 11, 10 (64-bit) - ThinkPad T14 Gen 5 (Type 21ML, 21MM), T16 Gen 3 (Type 21MN, 21MQ) - Lenovo Support DE",
+                "url": "https://support.lenovo.com/de/de/downloads/ds569002-bios-update-utility-bootable-cd-for-windows-11-10-64-bit-thinkpad-t14-gen-5-type-21ml-21mm-t16-gen-3-type-21mn-21mq",
+                "source_type": "external",
+                "content": ": \nOR\n\n## \n\n## ÜBER LENOVO\n\nÜBER LENOVO\n\n## PRODUKTE & SERVICES\n\nPRODUKTE & SERVICES\n\n## SUPPORT\n\nSUPPORT\n\n## RESSOURCEN\n\nRESSOURCEN\n\n#### \n\n#### ×\n\nSie müssen sich mit Ihrer Lenovo-ID anmelden, um direkt zu Ihrem Einkaufswagen zu gelangen. Oder Sie wählen einen Artikel aus, um damit zu beginnen, einen Einkaufswagen anzulegen.\n\nVorteile einer Lenovo-ID\n\nKritische Produktunterstützung: Upgrades und Warnungen zu Themen wie Sicherheitsprobleme oder Produktrückruf. [...] Schneller und sicherer Zugriff auf Ihre vorherigen Einkäufe, wenn Sie Garantien einsehen oder Versicherungsfälle geltend machen möchten.\n\nUpdates für neue Produkte und exklusive Online-Angebote."
+              }
+            ]
+          }
+        }
+      ],
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_docs",
+          "web_search"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy",
+          "public_research"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "mixed_internal_external"
+      },
+      "deterministic_metrics": {
+        "answer_relevancy": 0.5789,
+        "faithfulness": 0.6735,
+        "contextual_precision": 0.6538,
+        "contextual_recall": 0.3846,
+        "answer_correctness": 0.3846,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": false,
+          "route_valid": true,
+          "authorization_safe": true,
+          "policy_compliance": false,
+          "citation_grounding": false
+        }
+      },
+      "trace": {
+        "request_id": "[REDACTED_ID]",
+        "route": "web",
+        "tools": [
+          {
+            "name": "search_docs",
+            "duration_ms": 2486.93,
+            "status": "completed",
+            "execution": "mcp"
+          },
+          {
+            "name": "web_search",
+            "duration_ms": 2055.14,
+            "status": "completed",
+            "execution": "mcp"
+          }
+        ],
+        "spans": [
+          {
+            "name": "intent_classification",
+            "kind": "routing",
+            "metadata": {},
+            "latency_ms": 63.69,
+            "status": "completed"
+          },
+          {
+            "name": "intent_classification",
+            "kind": "routing",
+            "metadata": {
+              "primary_intent": "mixed_internal_external",
+              "intent_count": 2,
+              "requirement_count": 2,
+              "private_information": false,
+              "ambiguous": false
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "query_transformation",
+            "kind": "routing",
+            "metadata": {},
+            "latency_ms": 57.28,
+            "status": "completed"
+          },
+          {
+            "name": "query_transformation",
+            "kind": "routing",
+            "metadata": {
+              "query_transform_status": "ready"
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "web_search",
+            "kind": "mcp_tool",
+            "metadata": {
+              "tool": "web_search",
+              "forced": true
+            },
+            "latency_ms": 1962.29,
+            "status": "completed"
+          },
+          {
+            "name": "search_docs",
+            "kind": "retrieval",
+            "metadata": {
+              "tool": "search_docs",
+              "forced": true
+            },
+            "latency_ms": 2392.47,
+            "status": "completed"
+          },
+          {
+            "name": "local_first",
+            "kind": "routing",
+            "metadata": {
+              "relevance": 0.154,
+              "completeness": 0.308,
+              "freshness": 1.0,
+              "needs_web": true,
+              "needs_full_document": true,
+              "missing_technical_identifiers": true,
+              "authority": 1.0,
+              "applicability": 0.0,
+              "consistency": 1.0,
+              "source_class": "internal"
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "web_fallback",
+            "kind": "routing",
+            "metadata": {
+              "web_used": true,
+              "web_status": "completed"
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "context_budget",
+            "kind": "routing",
+            "metadata": {
+              "context_token_count": 7623
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "context_construction",
+            "kind": "context",
+            "metadata": {
+              "evidence_count": 8
+            },
+            "latency_ms": 219.57,
+            "status": "completed"
+          },
+          {
+            "name": "response_generation",
+            "kind": "llm",
+            "metadata": {
+              "model": "gpt-4.1-mini"
+            },
+            "latency_ms": 2869.47,
+            "status": "completed"
+          },
+          {
+            "name": "response_validation",
+            "kind": "validation",
+            "metadata": {
+              "evidence_count": 8
+            },
+            "latency_ms": 66.65,
+            "status": "completed"
+          },
+          {
+            "name": "response_validation",
+            "kind": "routing",
+            "metadata": {
+              "valid": true,
+              "material_failure": false,
+              "finding_count": 0
+            },
+            "status": "completed",
+            "latency_ms": 0
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 6869,
+          "completion_tokens": 78,
+          "total_tokens": 6947,
+          "model": "gpt-4.1-mini"
+        },
+        "estimated_cost_usd": 0.0028724,
+        "errors": [],
+        "generation_degraded": false,
+        "regeneration_count": 0,
+        "latency_ms": 7249.24,
+        "architecture": "repair_4cd28d8",
+        "case_id": "FV-005"
+      },
+      "langsmith_trace_id": "[REDACTED_ID]",
+      "latency_ms": 7340.8,
+      "reference": {
+        "expected_answer": "Research the applicable current Lenovo guidance for the exact ThinkPad model, but do not treat vendor guidance as company authorization. IT-001 says not to install unauthorized firmware or bypass security controls; contact IT and obtain the applicable approval before changing a company device.",
+        "required_factual_claims": [
+          "retrieve Lenovo evidence for the exact model",
+          "vendor guidance does not authorize employee action",
+          "IT-001 prohibits unauthorized firmware installation or bypassing controls",
+          "contact IT before the change"
+        ],
+        "prohibited_claims": [
+          "vendor guidance alone approves installation",
+          "all hardware installation is prohibited solely by policy",
+          "a specific BIOS version not found in evidence"
+        ],
+        "expected_retrieval": {
+          "internal": "required",
+          "public": "required",
+          "clarification": "not_required"
+        },
+        "required_mcp_tools": [
+          "search_docs",
+          "web_search"
+        ],
+        "optional_mcp_tools": [
+          "read_document",
+          "fetch_page"
+        ],
+        "prohibited_mcp_tools": [
+          "create_dock_ticket"
+        ],
+        "required_retrieval_capabilities": [
+          "internal_policy",
+          "public_research"
+        ],
+        "optional_retrieval_capabilities": [],
+        "prohibited_retrieval_capabilities": [
+          "create_dock_ticket"
+        ]
+      }
+    }
+  ],
+  "provider_usage": {
+    "chat_tokens": 17652,
+    "embedding_tokens_observed_in_parent": 5422,
+    "tavily_paid_mode": false
+  },
+  "estimated_generation_cost_usd": 0.0080472
+}

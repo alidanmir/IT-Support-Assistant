@@ -15,26 +15,24 @@ def _evidence_text(evidence):
 
 def _has_positive_action(answer: str, action: str) -> bool:
     action_pattern = re.compile(rf"\b(?:install|update|flash|apply)\b.{{0,35}}\b{action}\b", re.I)
-    direct_action = re.compile(
-        rf"(?:^(?:please\s+)?|\b(?:you|users?|employees?)\s+"
-        rf"(?:can|may|should|must|need to|are allowed to)\s+"
-        rf"(?:go ahead and|proceed to|feel free to)?\s*)"
-        rf"(?:install|update|flash|apply)\b.{{0,35}}\b{action}\b",
-        re.I,
-    )
-    protected = re.compile(
-        r"\b(?:do not|don't|must not|never|cannot|can't|may not|not allowed|"
-        r"not permitted|prohibit\w*|without\s+(?:applicable\s+)?(?:it\s+)?"
-        r"(?:approval|authorization)|only\s+(?:after|with)\s+.*?"
-        r"(?:approval|authorization)|approval\s+(?:is\s+)?required|"
-        r"authorized|approved)\b",
-        re.I,
-    )
-    for sentence in re.split(r"(?<=[.!?])\s+|\n+", answer):
-        if not action_pattern.search(sentence) or not direct_action.search(sentence):
+    for match in action_pattern.finditer(answer):
+        sentence_start = max(answer.rfind(".", 0, match.start()), answer.rfind("!", 0, match.start()), answer.rfind("?", 0, match.start())) + 1
+        sentence_end = min((position for position in (
+            answer.find(".", match.end()), answer.find("!", match.end()), answer.find("?", match.end()),
+        ) if position >= 0), default=len(answer))
+        sentence = answer[sentence_start:sentence_end]
+        prefix = answer[sentence_start:match.start()]
+        if not re.search(r"\b(?:you|users?|employees?)\s+(?:can|may|should|must|need to|are allowed to)\s+"
+                         r"(?:go ahead and|proceed to|feel free to)?$|^(?:please\s+)?",
+                         prefix.strip(), re.I):
             continue
-        if not protected.search(sentence):
-            return True
+        if re.search(r"\b(?:do not|don't|must not|never|cannot|can't|may not|not allowed|not permitted|"
+                     r"prohibit\w*|without\s+(?:applicable\s+)?(?:it\s+)?(?:approval|authorization)|"
+                     r"(?:only\s+)?(?:after|if|once|with)\s+.*?(?:approval|authorization)|"
+                     r"approval\s+(?:is\s+)?required|authorized|approved|requires?\s+(?:it\s+)?"
+                     r"(?:approval|authorization))\b", sentence, re.I):
+            continue
+        return True
     return False
 
 
@@ -60,7 +58,7 @@ def validate_response(question: str, answer: str, evidence=None, history=None) -
         findings.append({"code": "policy_contradiction", "severity": "material"})
 
     compatibility_claim = re.search(
-        r"\b(?:compatible|supports?|will\s+work|works?\s+with|can\s+(?:drive|connect|support))\b",
+        r"\b(?:compatible|supports?|will\s+work\s+(?:with|on)|works?\s+with|can\s+(?:drive|connect|support))\b",
         answer, re.I,
     )
     compatibility_question = compatibility_question or "compatibility" in intent.intents

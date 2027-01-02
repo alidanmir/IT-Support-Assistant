@@ -1162,6 +1162,7 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
             result, duration_ms = _perform_public_search(
                 query, client, policies, owner_session_id, trace,
             )
+    evidence_query = query or question
     if not reserved:
         try:
             budget.consume("web_search")
@@ -1170,19 +1171,23 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
             return
     if not isinstance(result, dict):
         result = {"unavailable": True, "results": []}
+    if not isinstance(result.get("results"), list):
+        result["results"] = []
+        result["unavailable"] = True
     if not result.get("results") and not result.get("blocked"):
         result["unavailable"] = True
+    execution = result.get("_execution") if isinstance(result.get("_execution"), dict) else {}
     trace.record_tool("web_search", duration_ms if query else 0,
-                      status=_tool_status(result), execution=result.get("_execution", {}).get("mode"))
+                      status=_tool_status(result), execution=execution.get("mode"))
     if result.get("results"):
-        result["results"] = rank_public_evidence(query, result["results"])
+        result["results"] = rank_public_evidence(evidence_query, result["results"])
     _append_tool_exchange(messages, "web_search", {"query": query or "[blocked]"}, result)
     public_results = list(result.get("results", []))
     # A first search dominated by community or related-model pages is
     # materially insufficient for compatibility. Spend at most one additional
     # web-search slot on a documentation-focused query before fetching a page.
     authoritative = {"official_exact", "official_model_match"}
-    compatibility_query = bool(re.search(
+    compatibility_query = bool(query and re.search(
         r"\b(?:compatib(?:ility|le)|work(?:s)?\s+with|connect(?:s|ed|ing)?(?:\s+to)?|"
         r"support(?:s)?\s+(?:two|dual|multiple|(?:an?\s+)?(?:external\s+)?(?:display(?:s)?|monitor(?:s)?|screen(?:s)?)))\b",
         query, re.I,
@@ -1204,16 +1209,20 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
                 )
                 if not isinstance(secondary_result, dict):
                     secondary_result = {"unavailable": True, "results": []}
+                if not isinstance(secondary_result.get("results"), list):
+                    secondary_result["results"] = []
+                    secondary_result["unavailable"] = True
                 secondary_result["results"] = rank_public_evidence(
-                    query, secondary_result.get("results", []),
+                    evidence_query, secondary_result.get("results", []),
                 )
                 if secondary_result["results"]:
                     public_results.extend(secondary_result["results"])
-                    public_results = rank_public_evidence(query, public_results)
+                    public_results = rank_public_evidence(evidence_query, public_results)
                     secondary_used = True
+                execution = secondary_result.get("_execution") if isinstance(secondary_result.get("_execution"), dict) else {}
                 trace.record_tool("web_search", secondary_duration,
                                   status=_tool_status(secondary_result),
-                                  execution=secondary_result.get("_execution", {}).get("mode"))
+                                  execution=execution.get("mode"))
                 _append_tool_exchange(messages, "web_search", {"query": safe_secondary}, secondary_result)
             except RuntimeError:
                 pass
@@ -1239,12 +1248,16 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
                     retry = {"unavailable": True, "results": []}
                 if not isinstance(retry, dict):
                     retry = {"unavailable": True, "results": []}
-                retry["results"] = rank_public_evidence(query, retry.get("results", []))
+                if not isinstance(retry.get("results"), list):
+                    retry["results"] = []
+                    retry["unavailable"] = True
+                retry["results"] = rank_public_evidence(evidence_query, retry.get("results", []))
                 if not retry["results"]:
                     retry["unavailable"] = True
                 public_results.extend(retry["results"])
+                execution = retry.get("_execution") if isinstance(retry.get("_execution"), dict) else {}
                 trace.record_tool("web_search", (time.perf_counter() - started) * 1000,
-                                  status=_tool_status(retry), execution=retry.get("_execution", {}).get("mode"))
+                                  status=_tool_status(retry), execution=execution.get("mode"))
                 _append_tool_exchange(messages, "web_search", {"query": safe_retry}, retry)
         else:
             url = public_results[0].get("url")
@@ -1263,10 +1276,11 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
                 if not isinstance(fetched, dict):
                     fetched = {"error": "Publisher page unavailable."}
                 if fetched.get("url") and fetched.get("content") and not fetched.get("error"):
-                    fetched = {**fetched, "results": rank_public_evidence(query, [{**fetched, "evidence_origin": "publisher_page"}])}
+                    fetched = {**fetched, "results": rank_public_evidence(evidence_query, [{**fetched, "evidence_origin": "publisher_page"}])}
                     public_results.extend(fetched["results"])
+                execution = fetched.get("_execution") if isinstance(fetched.get("_execution"), dict) else {}
                 trace.record_tool("fetch_page", (time.perf_counter() - started) * 1000,
-                                  status=_tool_status(fetched), execution=fetched.get("_execution", {}).get("mode"))
+                                  status=_tool_status(fetched), execution=execution.get("mode"))
                 _append_tool_exchange(messages, "fetch_page", {"url": url}, fetched)
     elif public_results and query and secondary_used and len(budget.calls) < budget.maximum:
         url = next((item.get("url") for item in public_results
@@ -1285,17 +1299,17 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
                 fetched = {"error": "Publisher page unavailable."}
             if isinstance(fetched, dict) and fetched.get("url") and fetched.get("content") and not fetched.get("error"):
                 fetched = {**fetched, "results": rank_public_evidence(
-                    query, [{**fetched, "evidence_origin": "publisher_page"}],
+                    evidence_query, [{**fetched, "evidence_origin": "publisher_page"}],
                 )}
                 public_results.extend(fetched["results"])
+            execution = fetched.get("_execution") if isinstance(fetched.get("_execution"), dict) else {}
             trace.record_tool("fetch_page", (time.perf_counter() - started) * 1000,
-                              status=_tool_status(fetched),
-                              execution=fetched.get("_execution", {}).get("mode") if isinstance(fetched, dict) else None)
+                              status=_tool_status(fetched), execution=execution.get("mode"))
             _append_tool_exchange(messages, "fetch_page", {"url": url}, fetched)
     # Deduplicate every search/fetch branch before grading, validation, or
     # citation rendering. Locale variants remain alternate URLs on one source.
-    state["public_results"] = rank_public_evidence(query, public_results) if public_results else []
-    state["public_grade"] = grade_evidence(query, state["public_results"])
+    state["public_results"] = rank_public_evidence(evidence_query, public_results) if public_results else []
+    state["public_grade"] = grade_evidence(evidence_query, state["public_results"])
     state["web_used"] = True
     state["external_unavailable"] = not bool(result.get("results"))
     trace.record_decision({"web_used": True, "web_status": _tool_status(result)}, "web_fallback")
