@@ -782,10 +782,7 @@ def _apply_public_evidence_guard(question, answer, state):
     if not public or not state.get("public_required"):
         return answer
     urls = {item["url"] for item in public}
-    if any(url in answer for url in urls) or re.search(
-            r"\b(?:public evidence|vendor guidance|manufacturer source|official source|public research)\b",
-            answer, re.I,
-    ):
+    if any(url in answer for url in urls):
         return answer
     source = public[0]
     title = source.get("title") or source["url"]
@@ -896,6 +893,14 @@ def _offline_support(question, history, client, policies, owner_session_id=None,
         "before", "contact", "contacting", "help", "issue", "issues", "problem", "problems", "support",
     }
     candidates = []
+    troubleshooting_request = bool(re.search(
+        r"\b(?:troubleshoot(?:ing)?|fix|issue|problem|not\s+working|black\s+monitor|check)\b",
+        question, re.I,
+    ))
+    authorization_request = bool(re.search(
+        r"\b(?:approval|approved|authorized|authorization|permitted|allowed|install(?:ation)?)\b",
+        question, re.I,
+    ))
     for item in local:
         # Avoid using unrelated policies just because their text matches
         # generic IT words. Device troubleshooting can still use synthetic docs.
@@ -917,12 +922,15 @@ def _offline_support(question, history, client, policies, owner_session_id=None,
             # and cable steps that do not repeat the user's exact terminology.
             action = bool(re.match(r"(?:check|restart|confirm|reseat|disconnect|reconnect|test|do not|employees should|if |report|record)", sentence, re.I))
             dock_procedure = (action and item.get("policy_id") == "IT-001" and item.get("page_number") == 2
+                              and troubleshooting_request
                               and re.search(r"\b(dock|docking|monitor|wd19)\b", question, re.I))
-            if not matches and not dock_procedure:
+            authorization_policy = (authorization_request and item.get("policy_id") == "IT-001"
+                                    and re.search(r"\b(?:approval|authorized|permit|install|firmware|purchase)\b", sentence, re.I))
+            if not matches and not dock_procedure and not authorization_policy:
                 continue
             if sentence.startswith("#") or not sentence.endswith((".", "!", "?")):
                 continue
-            score = len(matches) + (3 if action else 0) + (4 if dock_procedure else 0)
+            score = len(matches) + (3 if action else 0) + (4 if dock_procedure else 0) + (4 if authorization_policy else 0)
             citation = item.get("policy_id") or item.get("document_id")
             if citation and item.get("page_number"):
                 citation = f"{citation}, page {item['page_number']}"
@@ -948,6 +956,8 @@ def _offline_support(question, history, client, policies, owner_session_id=None,
             intro += "\n\nPublic research returned sources below, but I could not synthesize them. Refer to the linked publisher documentation."
     if not excerpts and not state.get("web_used"):
         intro += "\n\nI could not identify a supporting internal excerpt."
+    if state.get("public_required") and state.get("public_results"):
+        intro = _apply_public_evidence_guard(question, intro, state)
     return intro
 
 

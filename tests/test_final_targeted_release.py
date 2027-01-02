@@ -142,6 +142,68 @@ def test_public_evidence_is_not_lost_when_model_omits_mixed_requirement(monkeypa
     assert {item["source_scope"] for item in package["independent_requirements"]} == {"internal", "public"}
 
 
+def test_validation_fallback_preserves_public_evidence_without_reintroducing_rejected_claim(monkeypatch):
+    question = "What does the vendor recommend and is that installation approved? Dell WD19"
+    public_url = "https://www.dell.com/support/manuals/en-us/dell-wd19-130w-dock/wd19_userguide"
+    calls = []
+
+    def fake_execute(name, arguments, client, policies, **kwargs):
+        del arguments, client, policies, kwargs
+        calls.append(name)
+        if name == "search_docs":
+            return {"results": [
+                {"policy_id": "IT-001", "page_number": 1, "source_type": "internal_policy",
+                 "text": "Employees must obtain IT approval before changing company equipment."},
+                {"policy_id": "IT-001", "page_number": 2, "source_type": "internal_policy",
+                 "text": "Do not open hardware, install unauthorized firmware or bypass security controls."},
+                {"policy_id": "IT-001", "page_number": 3, "source_type": "internal_policy",
+                 "text": "IT approval is required for a replacement; employees should not purchase replacement docks."},
+            ], "_execution": {"mode": "mcp"}}
+        if name == "web_search":
+            return {"results": [{
+                "title": "Dell WD19 User Guide", "url": public_url,
+                "content": "Dell WD19 guidance recommends current BIOS, graphics drivers and dock firmware.",
+                "source_type": "external",
+            }], "_execution": {"mode": "mcp"}}
+        raise AssertionError(name)
+
+    class Message:
+        tool_calls = []
+        content = "You can install the Dell WD19 firmware update yourself because the vendor recommends it."
+
+        def model_dump(self, **kwargs):
+            del kwargs
+            return {"role": "assistant", "content": self.content}
+
+    def create(**kwargs):
+        del kwargs
+        return type("Response", (), {
+            "choices": [type("Choice", (), {"message": Message()})()],
+            "usage": type("Usage", (), {"prompt_tokens": 10, "completion_tokens": 12, "total_tokens": 22})(),
+        })()
+
+    monkeypatch.setattr("src.agent.execute_tool", fake_execute)
+    monkeypatch.setattr("src.agent.validate_response", validate_response)
+    client = type("Client", (), {"chat": type("Chat", (), {
+        "completions": type("Completions", (), {"create": staticmethod(create)})(),
+    })()})()
+    raw = Message.content
+    assert any(item["code"] == "policy_contradiction"
+               for item in validate_response(question, raw, [
+                   {"text": "Do not install unauthorized firmware or bypass security controls."},
+               ])["findings"])
+
+    for stream_event in (None, lambda event: None):
+        response = agent.support_chat(question, [], client, [], stream_event=stream_event)
+        assert public_url in response
+        assert "IT approval" in response
+        assert "install the Dell WD19 firmware update yourself" not in response
+        assert "Restart the laptop" not in response
+        assert "reseat the USB-C cable" not in response
+    assert calls.count("search_docs") == 2
+    assert calls.count("web_search") == 2
+
+
 def test_public_fallback_statuses_are_not_conflated():
     question = "What does the vendor recommend and is that installation approved? Dell WD19"
     messages = [{"role": "system", "content": agent.SYSTEM_PROMPT}, {"role": "user", "content": question}]
