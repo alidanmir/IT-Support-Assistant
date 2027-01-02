@@ -311,6 +311,11 @@ def transform_external_query(question: str) -> tuple[str | None, str | None]:
     selected = [clause for clause in clauses if _SPECIFIC_TECHNICAL.search(clause)
                 or _COMPATIBILITY.search(clause)
                 or (_CURRENT.search(clause) and _HARDWARE.search(clause))]
+    # Mixed questions may put the public cue and device identifier in separate
+    # clauses. Preserve only the safe hardware component for public research.
+    if not selected and public_research_signal and _HARDWARE.search(safe):
+        hardware = " ".join(_unique(match.group(0) for match in _HARDWARE.finditer(safe)))
+        selected = [f"{hardware} vendor technical guidance"]
     if not selected and (_SPECIFIC_TECHNICAL.search(safe)
                          or (_CURRENT.search(safe) and _HARDWARE.search(safe))):
         selected = [safe]

@@ -1,11 +1,17 @@
 """Focused offline coverage for the final targeted release repairs."""
 
+import json
+
 import src.agent as agent
 from src.agent import _offline_support
 from src.citations import deduplicate_sources, validate_sources
 from src.context import build_context_package
 from src.intent import classify_intent
-from src.routing import external_information_required, requires_corrective_rag
+from src.routing import (
+    external_information_required,
+    requires_corrective_rag,
+    rewrite_external_query,
+)
 from src.validation import validate_response
 from src.web import rank_public_evidence
 
@@ -52,13 +58,15 @@ def test_recorded_lenovo_urls_dedupe_locales_and_navigation_paths_without_collap
     assert len(validate_sources(raw, ranked)) == 2
 
 
-def test_missing_public_query_preserves_internal_evidence_in_streaming_and_non_streaming_paths(monkeypatch):
+def test_mixed_query_preserves_internal_evidence_when_public_retrieval_returns_nothing(monkeypatch):
     question = "What does the vendor recommend and is that installation approved? Dell WD19"
     calls = []
 
     def fake_execute(name, arguments, client, policies, **kwargs):
         del client, policies, kwargs
         calls.append((name, arguments))
+        if name == "web_search":
+            return {"results": [], "unavailable": True}
         return {"results": [{
             "policy_id": "IT-001", "page_number": 2,
             "text": "Employees should obtain IT approval before installation of company firmware updates.",
@@ -71,7 +79,86 @@ def test_missing_public_query_preserves_internal_evidence_in_streaming_and_non_s
         )
         assert "IT-001" in response
         assert "temporarily unavailable" not in response.lower()
-    assert [name for name, _ in calls] == ["search_docs", "search_docs"]
+    assert [name for name, _ in calls].count("search_docs") == 2
+    assert [name for name, _ in calls].count("web_search") == 2
+
+
+def test_mixed_vendor_policy_query_keeps_safe_public_component():
+    query, reason = rewrite_external_query(
+        "What does the vendor recommend and is that installation approved? Dell WD19"
+    )
+    assert reason is None
+    assert query == "official WD19 vendor technical guidance"
+    assert "approved" not in query.lower()
+
+
+def test_public_evidence_is_not_lost_when_model_omits_mixed_requirement(monkeypatch):
+    question = "The vendor recommends a BIOS update for a ThinkPad T14 Gen 5. Does Northbridge policy let me install it myself?"
+    captured = []
+
+    def fake_execute(name, arguments, client, policies, **kwargs):
+        del arguments, client, policies, kwargs
+        if name == "search_docs":
+            return {"results": [{
+                "policy_id": "IT-001", "page_number": 2, "source_type": "internal_policy",
+                "text": "Do not install unauthorized firmware or bypass security controls.",
+            }], "_execution": {"mode": "mcp"}}
+        if name == "web_search":
+            return {"results": [{
+                "title": "Lenovo T14 Gen 5 BIOS update",
+                "url": "https://support.lenovo.com/downloads/ds569022-bios-update-utility",
+                "content": "Lenovo BIOS update utility for ThinkPad T14 Gen 5.",
+                "source_type": "external",
+            }], "_execution": {"mode": "mcp"}}
+        raise AssertionError(name)
+
+    class Message:
+        tool_calls = []
+        content = "Northbridge policy requires IT authorization before firmware changes (IT-001, page 2)."
+
+        def model_dump(self, **kwargs):
+            del kwargs
+            return {"role": "assistant", "content": self.content}
+
+    def create(**kwargs):
+        captured.append(kwargs["messages"])
+        return type("Response", (), {
+            "choices": [type("Choice", (), {"message": Message()})()],
+            "usage": type("Usage", (), {"prompt_tokens": 10, "completion_tokens": 8, "total_tokens": 18})(),
+        })()
+
+    monkeypatch.setattr("src.agent.execute_tool", fake_execute)
+    client = type("Client", (), {"chat": type("Chat", (), {
+        "completions": type("Completions", (), {"create": staticmethod(create)})(),
+    })()})()
+    response = agent.support_chat(question, [], client, [], stream_event=None)
+
+    assert "IT-001, page 2" in response
+    assert "Public evidence" in response
+    assert "ds569022" in response
+    package = next(json.loads(message["content"])["_context_package"]
+                   for message in captured[0] if message.get("role") == "tool"
+                   if "_context_package" in json.loads(message["content"]))
+    assert {item["source_scope"] for item in package["independent_requirements"]} == {"internal", "public"}
+
+
+def test_public_fallback_statuses_are_not_conflated():
+    question = "What does the vendor recommend and is that installation approved? Dell WD19"
+    messages = [{"role": "system", "content": agent.SYSTEM_PROMPT}, {"role": "user", "content": question}]
+    common = {"prefetched": True, "web_used": True, "external_unavailable": True}
+    not_attempted = agent._offline_support(
+        question, [], None, [], messages=messages, state={**common, "public_retrieval_status": "not_attempted"},
+    )
+    blocked = agent._offline_support(
+        question, [], None, [], messages=messages, state={**common, "public_retrieval_status": "blocked"},
+    )
+    attempted = agent._offline_support(
+        question, [], None, [], messages=messages, state={**common, "public_retrieval_status": "attempted_unsuccessful"},
+    )
+    assert "no safe public query" in not_attempted
+    assert "blocked by privacy or safety" in blocked
+    assert "returned no usable evidence" in attempted
+    assert "found public material" not in attempted.lower()
 
 
 def test_malformed_public_result_degrades_without_discarding_internal_evidence(monkeypatch):
