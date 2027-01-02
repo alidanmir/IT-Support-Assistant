@@ -104,7 +104,7 @@ No provider credentials are sent to the browser, and no tickets are submitted to
 
 ## Core capabilities
 
-- Internal policy and troubleshooting retrieval from seeded JSON, Markdown, text and PDF sources.
+- Internal policy and troubleshooting retrieval from version-controlled PDF sources plus derived SQLite/Chroma indexes and synthetic documents.
 - Corrective RAG with relevance, completeness and freshness grading.
 - Automatic query rewriting and privacy sanitization before public research.
 - Conditional Tavily research through the Web MCP server, with internal policy precedence and graceful abstention when public evidence is unavailable.
@@ -193,7 +193,7 @@ The FastAPI agent starts each stdio MCP server, discovers advertised tools, invo
 
 The benchmark compares traditional local-only RAG, always-web retrieval and agentic corrective RAG across scenarios covering internal policy, troubleshooting, freshness, web fallback, privacy, injection resistance, ticket authorization and MCP failure handling. The default benchmark is offline and reproducible; live runs require explicit approval.
 
-The following are historical results from the 93-response live benchmark run before the latest production routing repairs:
+The following are historical results from the 93-response live benchmark run before the final targeted repairs. Each leg used the same 31-case historical dataset; these results are descriptive and must not be combined with later targeted datasets. The source commits were V1 `ea14d6f146dcf978c6adc039903b45c240f3a301`, V2.2 `b8b00416347f8e18c5eb2b0ecf31eaf1303a15b5`, and the simplified planner candidate `a26254b`.
 
 | Approach | Responses | Descriptive correctness | Provider tokens | Estimated generation cost |
 | --- | ---: | ---: | ---: | ---: |
@@ -203,7 +203,9 @@ The following are historical results from the 93-response live benchmark run bef
 
 Across the benchmark, 48 of 57 attempted web searches succeeded. Records also contain latency, token estimates, cost estimates, faithfulness, relevancy, citation validity, abstention and deterministic safety metrics. These descriptive results do not establish that agentic corrective RAG outperformed the alternatives.
 
-A separate five-question pilot recorded 15 provider-generated responses, 6,657 provider-reported tokens, estimated generation cost of US$0.004007, average latency of 2,014.10 ms and 6 successful external evidence consumptions from 8 attempts. See [the sanitized pilot summary](data/evaluations/live_pilot_summary.md) and [quality report](data/evaluations/live_pilot_quality_report.md).
+A separate five-question pilot recorded 15 provider-generated responses, 6,657 provider-reported tokens, estimated generation cost of US$0.004007, average latency of 2,014.10 ms and 6 successful external evidence consumptions from 8 attempts. See [the sanitized pilot summary](data/evaluations/live_pilot_summary.md) and [quality report](data/evaluations/live_pilot_quality_report.md). This is a separate dataset, not an aggregate with the 93-response run.
+
+The matched two-candidate comparison used 10 frozen questions per candidate: production control `a1271cd4cf486da72a250db5fe890c0cde15a0d4` and simplification experiment `a26254b`. Its judge coverage was incomplete and is preserved as such in [the final targeted artifacts](data/evaluations/v2/final_targeted_release_04b0003/); it is not used as a release score.
 
 ### Verified repaired release
 
@@ -218,9 +220,22 @@ targeted post-repair regression results, not independent held-out results, and
 must not be combined with or substituted for the historical matched comparison.
 See the [targeted release-readiness report](docs/TARGETED_RETEST_RELEASE_READINESS_2efd4a9.md).
 
-### Latest production verification (January 1, 2027)
+### Final targeted live replay
 
-Release `d8e5e3f196287febd40ae49a17089b60e74d5ec3` restored public research by generalizing display-related query transformation and preserving independently planned public retrieval even when internal evidence is strong. Two live production checks passed (public compatibility and mixed retrieval); runtime diagnostics confirmed three public results reached application context. Backend tests: 135 passed, 2 skipped; frontend tests: 18 passed. Production ticket writes were not exercised in this retest, and no new comparative DeepEval benchmark was run.
+The final repaired candidate was `66f632944cde95b8c4669579ebd90887d8306b2b`, merged into main as `5e47461551bdd0b8f92af9f514c7c94a57764c75`. Two fresh-state synthetic production replays passed after the fallback repair:
+
+| Case | Routing and tools | Result | Provider cost |
+| --- | --- | --- | ---: |
+| FV-005 mixed Lenovo guidance and IT approval | `web`; `search_docs` + `web_search` | Internal policy and Lenovo citation both preserved; no validator findings | US$0.00285600 |
+| LI-017 mixed Dell guidance and approval | `web`; `search_docs` + `web_search` | Dell guidance, IT authorization and citations preserved; no validator findings | US$0.00280080 |
+
+The replay used GPT-4.1 mini, Tavily free-credit mode, 12,975 chat tokens and US$0.00576502 incremental OpenAI/embedding expenditure. Hosted LangSmith traces were readable for both cases. The final two-case artifacts, including sanitized pre-validation answers and the budget ledger, are in [final_targeted_release_04b0003](data/evaluations/v2/final_targeted_release_04b0003/). This is a two-case targeted replay, not a benchmark and not an aggregate performance score.
+
+### Final release verification
+
+The final merged application retains the deterministic planner production configuration (`IT_SUPPORT_ROUTING_MODE=planner`, `IT_SUPPORT_PLANNER_PROVIDER=0`) and GPT-4.1 mini generation. The final offline verification recorded **174 backend tests passed, 2 skipped**, **13 focused fallback tests passed**, and **18 frontend tests passed**; Ruff, ESLint, TypeScript, production build, npm audit and clean hosted `pip check` passed. PR #24 hosted CI run [#93](https://github.com/alidanmir/IT-Support-Assistant/actions/runs/53268054972) passed both backend and frontend jobs.
+
+Production smoke verification covers health/release identity, frontend availability, anonymous session setup, authentication boundaries, policy catalog/PDF access, reset behavior and security boundaries. Ticket writes and additional paid provider calls are not part of the final smoke suite.
 
 ## Observability and LLMOps
 

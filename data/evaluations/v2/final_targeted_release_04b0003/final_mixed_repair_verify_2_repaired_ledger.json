@@ -1,0 +1,32 @@
+{
+  "authorized_usd": 0.01417898,
+  "spent_usd": 0.00576502,
+  "calls": [
+    {
+      "kind": "embedding",
+      "prompt_tokens": 5411,
+      "completion_tokens": 0,
+      "total_tokens": 5411,
+      "cost_usd": 0.00010822,
+      "usage_status": "reported"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 6620,
+      "completion_tokens": 130,
+      "total_tokens": 6750,
+      "cost_usd": 0.002856,
+      "usage_status": "reported",
+      "status": "completed"
+    },
+    {
+      "kind": "chat",
+      "prompt_tokens": 5966,
+      "completion_tokens": 259,
+      "total_tokens": 6225,
+      "cost_usd": 0.0028008,
+      "usage_status": "reported",
+      "status": "completed"
+    }
+  ]
+}
