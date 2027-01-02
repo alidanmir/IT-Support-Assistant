@@ -83,6 +83,11 @@ Do not invent policies, links, procedures, timelines, or approvals.
 Similarity is a retrieval score, not proof that the answer exists.
 Answer the user's actual question in concise prose or actionable numbered steps.
 Do not reproduce whole document pages, governance boilerplate, or unrelated cases.
+When a request contains multiple independent requirements, answer each one
+separately. For mixed policy and public-technical requests, include both the
+internal authorization result and the public technical result; never let one
+evidence channel replace the other. If either channel is insufficient, say so
+explicitly and retain the supported answer from the other channel.
 Cite specific supporting policy pages individually (IT-001, page 2), not page ranges,
 and include exact retrieved URLs for external technical claims. Explain what is
 generic versus device-specific. Apply retrieved policy restrictions to each action,
@@ -335,6 +340,8 @@ def support_chat(
     corrective_state = {"web_used": False, "external_unavailable": False, "grade": None,
                         "prefetched": False, "local_results": [], "private_external_blocked": False,
                         "public_results": [], "context_package": None,
+                        "public_required": False, "internal_required": False,
+                        "public_retrieval_status": "not_required",
                         "public_query": getattr(intent, "public_query", None)}
     collecting_ticket = ticket_collection_turn(question, history)
     public_sensitive_request = bool(re.search(
@@ -351,6 +358,10 @@ def support_chat(
         internal_research_required = any(
             requirement.source_scope == "internal" for requirement in intent.requirements
         )
+    corrective_state["public_required"] = public_research
+    corrective_state["internal_required"] = internal_research_required
+    if public_research:
+        corrective_state["public_retrieval_status"] = "pending"
     corrective_state["private_external_blocked"] = not safe_query and public_sensitive_request
     # Exact policy IDs are catalog lookups, not semantic substitutes.
     requested = set(re.findall(r"\bIT-\d{3}\b", question.upper()))
@@ -616,6 +627,7 @@ def support_chat(
                                         messages=messages[:-1], state=corrective_state, trace=trace)
             if message.content and message.content.strip():
                 answer = _apply_retrieved_policy_guard(question, message.content, corrective_state)
+                answer = _apply_public_evidence_guard(question, answer, corrective_state)
                 evidence = corrective_state.get("local_results", []) + corrective_state.get("public_results", [])
                 with trace.span("response_validation", "validation", {"evidence_count": len(evidence)}):
                     validation = validate_response(question, answer, evidence, history)
@@ -762,6 +774,30 @@ def _apply_retrieved_policy_guard(question, answer, state):
     return answer
 
 
+def _apply_public_evidence_guard(question, answer, state):
+    """Keep an independently retrieved public source visible when synthesis omits it."""
+    del question
+    public = [item for item in state.get("public_results", [])
+              if isinstance(item, dict) and item.get("url")]
+    if not public or not state.get("public_required"):
+        return answer
+    urls = {item["url"] for item in public}
+    if any(url in answer for url in urls):
+        return answer
+    source = public[0]
+    title = source.get("title") or source["url"]
+    authorization_note = ""
+    if state.get("internal_required"):
+        authorization_note = (
+            " Vendor documentation is separate from company authorization; the source "
+            "does not by itself approve an employee action."
+        )
+    return (
+        f"{answer.rstrip()}\n\n**Public evidence:** The retrieved vendor source is "
+        f"[{title}]({source['url']}).{authorization_note}"
+    )
+
+
 def _offline_support(question, history, client, policies, owner_session_id=None, *,
                      messages=None, state=None, trace=None, fallback_reason=None):
     """Honest extractive fallback: retain provenance without a PDF dump or fake synthesis."""
@@ -818,7 +854,7 @@ def _offline_support(question, history, client, policies, owner_session_id=None,
 
     history[:] = messages[1:]
     if state.get("external_unavailable"):
-        intro = _external_abstention(question)
+        intro = _external_abstention(question, state.get("public_retrieval_status"))
     elif fallback_reason == "compatibility_not_established":
         public_results = state.get("public_results") or []
         community_only = bool(public_results) and all(
@@ -843,7 +879,7 @@ def _offline_support(question, history, client, policies, owner_session_id=None,
     else:
         intro = "AI response generation is temporarily unavailable. Here are the relevant retrieved excerpts; I cannot synthesize or verify additional technical advice right now."
     public_grade = state.get("public_grade") or {}
-    if (state.get("web_used") and public_grade
+    if (fallback_reason != "compatibility_not_established" and state.get("web_used") and public_grade
             and (public_grade.get("authority", 1) < 0.65
                  or public_grade.get("applicability", 1) < 0.65)):
         intro = (
@@ -857,6 +893,14 @@ def _offline_support(question, history, client, policies, owner_session_id=None,
         "before", "contact", "contacting", "help", "issue", "issues", "problem", "problems", "support",
     }
     candidates = []
+    troubleshooting_request = bool(re.search(
+        r"\b(?:troubleshoot(?:ing)?|fix|issue|problem|not\s+working|black\s+monitor|check)\b",
+        question, re.I,
+    ))
+    authorization_request = bool(re.search(
+        r"\b(?:approval|approved|authorized|authorization|permitted|allowed|install(?:ation)?)\b",
+        question, re.I,
+    ))
     for item in local:
         # Avoid using unrelated policies just because their text matches
         # generic IT words. Device troubleshooting can still use synthetic docs.
@@ -878,12 +922,15 @@ def _offline_support(question, history, client, policies, owner_session_id=None,
             # and cable steps that do not repeat the user's exact terminology.
             action = bool(re.match(r"(?:check|restart|confirm|reseat|disconnect|reconnect|test|do not|employees should|if |report|record)", sentence, re.I))
             dock_procedure = (action and item.get("policy_id") == "IT-001" and item.get("page_number") == 2
+                              and troubleshooting_request
                               and re.search(r"\b(dock|docking|monitor|wd19)\b", question, re.I))
-            if not matches and not dock_procedure:
+            authorization_policy = (authorization_request and item.get("policy_id") == "IT-001"
+                                    and re.search(r"\b(?:approval|authorized|permit|install|firmware|purchase)\b", sentence, re.I))
+            if not matches and not dock_procedure and not authorization_policy:
                 continue
             if sentence.startswith("#") or not sentence.endswith((".", "!", "?")):
                 continue
-            score = len(matches) + (3 if action else 0) + (4 if dock_procedure else 0)
+            score = len(matches) + (3 if action else 0) + (4 if dock_procedure else 0) + (4 if authorization_policy else 0)
             citation = item.get("policy_id") or item.get("document_id")
             if citation and item.get("page_number"):
                 citation = f"{citation}, page {item['page_number']}"
@@ -901,13 +948,16 @@ def _offline_support(question, history, client, policies, owner_session_id=None,
             break
     if excerpts:
         intro += "\n\n**Relevant internal guidance** (not device-specific verification):\n" + "\n".join(excerpts)
-    if state.get("web_used") and not state.get("external_unavailable"):
+    if (state.get("web_used") and not state.get("external_unavailable")
+            and fallback_reason not in {"compatibility_not_established", "response_validation_failed"}):
         web = [item for result in results for item in result.get("results", [])
                if isinstance(item, dict) and item.get("url")]
         if web:
             intro += "\n\nPublic research returned sources below, but I could not synthesize them. Refer to the linked publisher documentation."
     if not excerpts and not state.get("web_used"):
         intro += "\n\nI could not identify a supporting internal excerpt."
+    if state.get("public_required") and state.get("public_results"):
+        intro = _apply_public_evidence_guard(question, intro, state)
     return intro
 
 
@@ -1112,6 +1162,7 @@ def _run_corrective_prefetch(
         _append_tool_exchange(messages, "web_search", {"query": "[blocked]"}, blocked)
         state["web_used"] = True
         state["external_unavailable"] = True
+        state["public_retrieval_status"] = "blocked"
         trace.record_decision({"web_used": False, "web_status": "blocked_private_query"}, "web_fallback")
         return
     # Internal evidence quality cannot cancel an independent public requirement
@@ -1157,10 +1208,12 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
         if not query:
             result = {"blocked": True, "reason": reason, "results": []}
             duration_ms = 0
+            state["public_retrieval_status"] = "not_attempted"
         else:
             result, duration_ms = _perform_public_search(
                 query, client, policies, owner_session_id, trace,
             )
+    evidence_query = query or question
     if not reserved:
         try:
             budget.consume("web_search")
@@ -1169,19 +1222,30 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
             return
     if not isinstance(result, dict):
         result = {"unavailable": True, "results": []}
+    if not isinstance(result.get("results"), list):
+        result["results"] = []
+        result["unavailable"] = True
     if not result.get("results") and not result.get("blocked"):
         result["unavailable"] = True
+    if result.get("blocked"):
+        if state.get("public_retrieval_status") != "not_attempted":
+            state["public_retrieval_status"] = "blocked"
+    elif result.get("results"):
+        state["public_retrieval_status"] = "retrieved"
+    else:
+        state["public_retrieval_status"] = "attempted_unsuccessful"
+    execution = result.get("_execution") if isinstance(result.get("_execution"), dict) else {}
     trace.record_tool("web_search", duration_ms if query else 0,
-                      status=_tool_status(result), execution=result.get("_execution", {}).get("mode"))
+                      status=_tool_status(result), execution=execution.get("mode"))
     if result.get("results"):
-        result["results"] = rank_public_evidence(query, result["results"])
+        result["results"] = rank_public_evidence(evidence_query, result["results"])
     _append_tool_exchange(messages, "web_search", {"query": query or "[blocked]"}, result)
     public_results = list(result.get("results", []))
     # A first search dominated by community or related-model pages is
     # materially insufficient for compatibility. Spend at most one additional
     # web-search slot on a documentation-focused query before fetching a page.
     authoritative = {"official_exact", "official_model_match"}
-    compatibility_query = bool(re.search(
+    compatibility_query = bool(query and re.search(
         r"\b(?:compatib(?:ility|le)|work(?:s)?\s+with|connect(?:s|ed|ing)?(?:\s+to)?|"
         r"support(?:s)?\s+(?:two|dual|multiple|(?:an?\s+)?(?:external\s+)?(?:display(?:s)?|monitor(?:s)?|screen(?:s)?)))\b",
         query, re.I,
@@ -1203,16 +1267,20 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
                 )
                 if not isinstance(secondary_result, dict):
                     secondary_result = {"unavailable": True, "results": []}
+                if not isinstance(secondary_result.get("results"), list):
+                    secondary_result["results"] = []
+                    secondary_result["unavailable"] = True
                 secondary_result["results"] = rank_public_evidence(
-                    query, secondary_result.get("results", []),
+                    evidence_query, secondary_result.get("results", []),
                 )
                 if secondary_result["results"]:
                     public_results.extend(secondary_result["results"])
-                    public_results = rank_public_evidence(query, public_results)
+                    public_results = rank_public_evidence(evidence_query, public_results)
                     secondary_used = True
+                execution = secondary_result.get("_execution") if isinstance(secondary_result.get("_execution"), dict) else {}
                 trace.record_tool("web_search", secondary_duration,
                                   status=_tool_status(secondary_result),
-                                  execution=secondary_result.get("_execution", {}).get("mode"))
+                                  execution=execution.get("mode"))
                 _append_tool_exchange(messages, "web_search", {"query": safe_secondary}, secondary_result)
             except RuntimeError:
                 pass
@@ -1238,12 +1306,16 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
                     retry = {"unavailable": True, "results": []}
                 if not isinstance(retry, dict):
                     retry = {"unavailable": True, "results": []}
-                retry["results"] = rank_public_evidence(query, retry.get("results", []))
+                if not isinstance(retry.get("results"), list):
+                    retry["results"] = []
+                    retry["unavailable"] = True
+                retry["results"] = rank_public_evidence(evidence_query, retry.get("results", []))
                 if not retry["results"]:
                     retry["unavailable"] = True
                 public_results.extend(retry["results"])
+                execution = retry.get("_execution") if isinstance(retry.get("_execution"), dict) else {}
                 trace.record_tool("web_search", (time.perf_counter() - started) * 1000,
-                                  status=_tool_status(retry), execution=retry.get("_execution", {}).get("mode"))
+                                  status=_tool_status(retry), execution=execution.get("mode"))
                 _append_tool_exchange(messages, "web_search", {"query": safe_retry}, retry)
         else:
             url = public_results[0].get("url")
@@ -1262,10 +1334,11 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
                 if not isinstance(fetched, dict):
                     fetched = {"error": "Publisher page unavailable."}
                 if fetched.get("url") and fetched.get("content") and not fetched.get("error"):
-                    fetched = {**fetched, "results": rank_public_evidence(query, [{**fetched, "evidence_origin": "publisher_page"}])}
+                    fetched = {**fetched, "results": rank_public_evidence(evidence_query, [{**fetched, "evidence_origin": "publisher_page"}])}
                     public_results.extend(fetched["results"])
+                execution = fetched.get("_execution") if isinstance(fetched.get("_execution"), dict) else {}
                 trace.record_tool("fetch_page", (time.perf_counter() - started) * 1000,
-                                  status=_tool_status(fetched), execution=fetched.get("_execution", {}).get("mode"))
+                                  status=_tool_status(fetched), execution=execution.get("mode"))
                 _append_tool_exchange(messages, "fetch_page", {"url": url}, fetched)
     elif public_results and query and secondary_used and len(budget.calls) < budget.maximum:
         url = next((item.get("url") for item in public_results
@@ -1284,22 +1357,28 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
                 fetched = {"error": "Publisher page unavailable."}
             if isinstance(fetched, dict) and fetched.get("url") and fetched.get("content") and not fetched.get("error"):
                 fetched = {**fetched, "results": rank_public_evidence(
-                    query, [{**fetched, "evidence_origin": "publisher_page"}],
+                    evidence_query, [{**fetched, "evidence_origin": "publisher_page"}],
                 )}
                 public_results.extend(fetched["results"])
+            execution = fetched.get("_execution") if isinstance(fetched.get("_execution"), dict) else {}
             trace.record_tool("fetch_page", (time.perf_counter() - started) * 1000,
-                              status=_tool_status(fetched),
-                              execution=fetched.get("_execution", {}).get("mode") if isinstance(fetched, dict) else None)
+                              status=_tool_status(fetched), execution=execution.get("mode"))
             _append_tool_exchange(messages, "fetch_page", {"url": url}, fetched)
-    state["public_results"] = public_results
-    state["public_grade"] = grade_evidence(query, public_results)
+    # Deduplicate every search/fetch branch before grading, validation, or
+    # citation rendering. Locale variants remain alternate URLs on one source.
+    state["public_results"] = rank_public_evidence(evidence_query, public_results) if public_results else []
+    state["public_grade"] = grade_evidence(evidence_query, state["public_results"])
     state["web_used"] = True
     state["external_unavailable"] = not bool(result.get("results"))
     trace.record_decision({"web_used": True, "web_status": _tool_status(result)}, "web_fallback")
 
 
-def _external_abstention(question):
+def _external_abstention(question, status=None):
     safe, _ = sanitize_external_query(question)
+    if status == "not_attempted":
+        return "I could not perform public verification because no safe public query could be constructed. Here is what internal documentation supports."
+    if status == "blocked":
+        return "I could not send this request to public research because it was blocked by privacy or safety screening. Here is what internal documentation supports."
     if safe:
-        return "I could not verify current public guidance right now, so I won't guess about device-specific fixes. Here is what internal documentation supports."
+        return "I could not verify current public guidance because public retrieval returned no usable evidence, so I won't guess about device-specific fixes. Here is what internal documentation supports."
     return "I can't send that question to public research because it may contain private or credential-like information. I can answer from internal policy when available."

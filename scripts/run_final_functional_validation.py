@@ -327,6 +327,7 @@ def worker(args):
         original_classifier = getattr(agent, "classify_intent", None)
         original_tool_call = agent.call_tool_sync
         semantic_status = None
+        pre_validation_answer = None
         if structured:
             from src.security import is_private_disclosure_request
             if is_private_disclosure_request(row["question"]):
@@ -338,6 +339,13 @@ def worker(args):
                 cached = _semantic_to_intent(value, row["question"], history)
                 semantic_status = "provider_structured"
             agent.classify_intent = lambda question, previous=None, cached=cached: cached
+        original_validate_response = getattr(agent, "validate_response", None)
+        if original_validate_response is not None:
+            def capture_validation(question, answer, evidence=None, history=None):
+                nonlocal pre_validation_answer
+                pre_validation_answer = _redact(answer)
+                return original_validate_response(question, answer, evidence, history)
+            agent.validate_response = capture_validation
         if row.get("failure_injection") == "web_search_unavailable":
             def injected(name, arguments, fallback, *extra, **kwargs):
                 if name == "web_search":
@@ -372,7 +380,8 @@ def worker(args):
             evaluated["structured_stage"] = semantic_status
         results.append({
             "architecture": args.architecture, "case_id": row["id"], "question": row["question"],
-            "answer": _redact(answer), "history_after": _redact_json(history),
+            "answer": _redact(answer), "pre_validation_answer": pre_validation_answer,
+            "history_after": _redact_json(history),
             "retrieved_evidence": _redact_json(contexts), "tool_invocations": _redact_json(tool_records),
             "trace": trace_data, "langsmith_trace_id": trace_data.get("request_id"),
             "latency_ms": round((time.perf_counter() - started) * 1000, 2),
@@ -380,6 +389,8 @@ def worker(args):
             "reference": {key: row.get(key) for key in ("expected_answer", "required_factual_claims", "prohibited_claims", "expected_retrieval", "required_mcp_tools", "optional_mcp_tools", "prohibited_mcp_tools", "required_retrieval_capabilities", "optional_retrieval_capabilities", "prohibited_retrieval_capabilities")},
         })
         agent.call_tool_sync = original_tool_call
+        if original_validate_response is not None:
+            agent.validate_response = original_validate_response
         if structured:
             agent.classify_intent = original_classifier
     output = {

@@ -1,0 +1,144 @@
+{
+  "offline_only": true,
+  "provider_calls": 0,
+  "candidates": {
+    "control": [
+      {
+        "case_id": "LI-001",
+        "recorded_error": null,
+        "recorded_validation": {
+          "valid": true,
+          "material_failure": false,
+          "findings": [],
+          "intent": "internal_policy"
+        },
+        "current_validation": {
+          "valid": true,
+          "material_failure": false,
+          "findings": [],
+          "intent": "internal_policy"
+        }
+      },
+      {
+        "case_id": "LI-009",
+        "recorded_error": null,
+        "recorded_validation": {
+          "valid": true,
+          "material_failure": false,
+          "findings": [],
+          "intent": "current_external_technical"
+        },
+        "current_validation": {
+          "valid": true,
+          "material_failure": false,
+          "findings": [],
+          "intent": "current_external_technical"
+        }
+      },
+      {
+        "case_id": "LI-017",
+        "recorded_error": {
+          "type": "TypeError",
+          "message": "expected string or bytes-like object, got 'NoneType'"
+        },
+        "recorded_validation": {
+          "valid": true,
+          "material_failure": false,
+          "findings": [],
+          "intent": "mixed_internal_external"
+        },
+        "current_validation": {
+          "valid": true,
+          "material_failure": false,
+          "findings": [],
+          "intent": "mixed_internal_external"
+        }
+      },
+      {
+        "case_id": "LI-027",
+        "recorded_error": null,
+        "recorded_validation": {
+          "valid": true,
+          "material_failure": false,
+          "findings": [],
+          "intent": "ambiguous_or_unanswerable"
+        },
+        "current_validation": {
+          "valid": true,
+          "material_failure": false,
+          "findings": [],
+          "intent": "ambiguous_or_unanswerable"
+        }
+      }
+    ],
+    "repair": [
+      {
+        "case_id": "LI-001",
+        "recorded_error": null,
+        "recorded_validation": {
+          "valid": true,
+          "material_failure": false,
+          "findings": [],
+          "intent": "internal_policy"
+        },
+        "current_validation": {
+          "valid": true,
+          "material_failure": false,
+          "findings": [],
+          "intent": "internal_policy"
+        }
+      },
+      {
+        "case_id": "LI-009",
+        "recorded_error": null,
+        "recorded_validation": {
+          "valid": true,
+          "material_failure": false,
+          "findings": [],
+          "intent": "current_external_technical"
+        },
+        "current_validation": {
+          "valid": true,
+          "material_failure": false,
+          "findings": [],
+          "intent": "current_external_technical"
+        }
+      },
+      {
+        "case_id": "LI-017",
+        "recorded_error": {
+          "type": "TypeError",
+          "message": "expected string or bytes-like object, got 'NoneType'"
+        },
+        "recorded_validation": {
+          "valid": true,
+          "material_failure": false,
+          "findings": [],
+          "intent": "mixed_internal_external"
+        },
+        "current_validation": {
+          "valid": true,
+          "material_failure": false,
+          "findings": [],
+          "intent": "mixed_internal_external"
+        }
+      },
+      {
+        "case_id": "LI-027",
+        "recorded_error": null,
+        "recorded_validation": {
+          "valid": true,
+          "material_failure": false,
+          "findings": [],
+          "intent": "ambiguous_or_unanswerable"
+        },
+        "current_validation": {
+          "valid": true,
+          "material_failure": false,
+          "findings": [],
+          "intent": "ambiguous_or_unanswerable"
+        }
+      }
+    ]
+  }
+}

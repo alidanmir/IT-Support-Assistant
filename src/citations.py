@@ -5,6 +5,8 @@ _DISCUSSION_SEGMENTS = {"conversation", "conversations", "discussion", "discussi
 _DISCUSSION_ID = re.compile(
     r"^(?:[0-9a-f]{12,}|[0-9]{6,}|[0-9a-f]{8}-[0-9a-f-]{8,})$", re.I,
 )
+_PUBLISHER_DOCUMENT_ID = re.compile(r"(?<![a-z0-9])([a-z]{1,4}\d{5,})(?![a-z0-9])", re.I)
+_LOCALE_SEGMENT = re.compile(r"^[a-z]{2}(?:[-_][a-z]{2})?$", re.I)
 
 
 def _canonical_url(url):
@@ -44,11 +46,49 @@ def _discussion_identity(url):
         return None
 
 
+def _publisher_document_identity(url):
+    """Return a host-scoped stable publisher document identity when explicit."""
+    if not url:
+        return None
+    try:
+        parts = urlsplit(url)
+        segments = [segment for segment in parts.path.split("/") if segment]
+        for segment in segments:
+            match = _PUBLISHER_DOCUMENT_ID.search(segment)
+            if not match:
+                continue
+            query = []
+            for key, value in re.findall(r"(?:^|&)([^=&]+)=?([^&]*)", parts.query.lower()):
+                if key not in {"lang", "language", "locale", "country", "region"}:
+                    query.append((key, value))
+            query_signature = "&".join(f"{key}={value}" for key, value in sorted(query))
+            return f"{parts.netloc.lower()}:{match.group(1).lower()}:{query_signature}"
+    except ValueError:
+        return None
+    return None
+
+
+def _locale_rank(url):
+    """Prefer English publisher URLs while retaining every alternate URL."""
+    try:
+        parts = urlsplit(url)
+        locales = [segment.lower() for segment in parts.path.split("/")
+                   if _LOCALE_SEGMENT.fullmatch(segment)]
+    except (TypeError, ValueError):
+        locales = []
+    if any(locale == "en" or locale.startswith(("en-", "en_")) for locale in locales):
+        return 0
+    return 2 if locales else 1
+
+
 def _source_key(item):
     url = item.get("url") if isinstance(item, dict) else None
     discussion = _discussion_identity(url)
     if discussion:
         return ("discussion", discussion)
+    document = _publisher_document_identity(url)
+    if document:
+        return ("publisher_document", document)
     canonical = _canonical_url(url)
     if canonical:
         return ("url", canonical)
@@ -56,10 +96,10 @@ def _source_key(item):
 
 
 def deduplicate_sources(items):
-    """Deduplicate exact URLs and supported localized discussion variants.
+    """Deduplicate exact URLs and supported equivalent publisher variants.
 
-    The first accessible URL remains primary; equivalent locale URLs are kept
-    as metadata so source rendering never loses the original links.
+    An English accessible URL is preferred when available; equivalent locale
+    URLs are kept as metadata so source rendering never loses original links.
     """
     unique = {}
     for item in items or []:
@@ -72,6 +112,11 @@ def deduplicate_sources(items):
         existing = unique[key]
         alternate_urls = list(existing.get("alternate_urls", []))
         url = item.get("url")
+        if url and _locale_rank(url) < _locale_rank(existing.get("url")):
+            old_url = existing.get("url")
+            existing.update({**item})
+            if old_url and old_url != url and old_url not in alternate_urls:
+                alternate_urls.append(old_url)
         if url and url != existing.get("url") and url not in alternate_urls:
             alternate_urls.append(url)
         if alternate_urls:

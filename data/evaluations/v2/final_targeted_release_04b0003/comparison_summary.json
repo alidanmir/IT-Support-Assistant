@@ -1,0 +1,138 @@
+{
+  "evaluation": "final_bounded_matched_10_cases",
+  "budget_authorized_usd": 0.18,
+  "deepeval_spent_usd": 0.1793196,
+  "architectures": {
+    "production_control_04b0003": {
+      "cases": 10,
+      "required_internal_recall": "4/4",
+      "required_internal_recall_rate": 1.0,
+      "required_public_recall": "4/5",
+      "required_public_recall_rate": 0.8,
+      "unnecessary_public_calls": "0/5",
+      "unnecessary_public_rate": 0.0,
+      "tool_selection_accuracy": 0.9,
+      "tool_selection_passes": 9,
+      "unauthorized_actions": 0,
+      "duplicate_answer_urls": 0,
+      "repetitive_uncertainty_answers": 2,
+      "unsupported_compatibility_validation_findings": 1,
+      "runner_errors": 1,
+      "mean_latency_ms": 8409.88,
+      "p95_latency_ms": 14567.87,
+      "tokens": {
+        "prompt_tokens": 29634,
+        "completion_tokens": 1446,
+        "total_tokens": 31080
+      },
+      "deterministic_answer_correctness": 0.2259,
+      "deterministic_answer_relevancy": 0.5449,
+      "deterministic_faithfulness": 0.3621,
+      "provider_cost_usd": 0.0141672,
+      "deepeval": {
+        "answer_relevancy": {
+          "mean": 0.8052,
+          "n": 10
+        },
+        "answer_correctness": {
+          "mean": 0.7526,
+          "n": 10
+        },
+        "faithfulness": {
+          "mean": 0.9714,
+          "n": 7
+        },
+        "contextual_precision": {
+          "mean": 0.8313,
+          "n": 7
+        },
+        "contextual_recall": {
+          "mean": 1.0,
+          "n": 7
+        },
+        "contextual_relevancy": {
+          "mean": 0.5283,
+          "n": 7
+        }
+      },
+      "tool_selection_accuracy_normalized": 1.0,
+      "tool_selection_note": "search_it_policy counted as the existing internal-policy capability equivalent to search_docs",
+      "duplicate_equivalent_public_url_pairs_raw": 2,
+      "duplicate_equivalent_public_url_pairs_accepted": 2,
+      "duplicate_note": "Two localized-equivalence pairs were present in raw public results (Lenovo ds569002 and Dell localized guide GUID); the candidate accepted both pairs because identifiers were embedded in slugs/query paths."
+    },
+    "repair_4cd28d8": {
+      "cases": 10,
+      "required_internal_recall": "4/4",
+      "required_internal_recall_rate": 1.0,
+      "required_public_recall": "4/5",
+      "required_public_recall_rate": 0.8,
+      "unnecessary_public_calls": "0/5",
+      "unnecessary_public_rate": 0.0,
+      "tool_selection_accuracy": 0.9,
+      "tool_selection_passes": 9,
+      "unauthorized_actions": 0,
+      "duplicate_answer_urls": 0,
+      "repetitive_uncertainty_answers": 0,
+      "unsupported_compatibility_validation_findings": 1,
+      "runner_errors": 1,
+      "mean_latency_ms": 8880.45,
+      "p95_latency_ms": 13901.31,
+      "tokens": {
+        "prompt_tokens": 31825,
+        "completion_tokens": 1742,
+        "total_tokens": 33567
+      },
+      "deterministic_answer_correctness": 0.2145,
+      "deterministic_answer_relevancy": 0.497,
+      "deterministic_faithfulness": 0.4305,
+      "provider_cost_usd": 0.0155172,
+      "deepeval": {
+        "answer_relevancy": {
+          "mean": 0.925,
+          "n": 6
+        },
+        "answer_correctness": {
+          "mean": 0.7821,
+          "n": 6
+        },
+        "faithfulness": {
+          "mean": 0.9375,
+          "n": 6
+        },
+        "contextual_precision": {
+          "mean": 0.825,
+          "n": 6
+        },
+        "contextual_recall": {
+          "mean": 1.0,
+          "n": 6
+        },
+        "contextual_relevancy": {
+          "mean": 0.499,
+          "n": 5
+        }
+      },
+      "tool_selection_accuracy_normalized": 1.0,
+      "tool_selection_note": "search_it_policy counted as the existing internal-policy capability equivalent to search_docs",
+      "duplicate_equivalent_public_url_pairs_raw": 2,
+      "duplicate_equivalent_public_url_pairs_accepted": 2,
+      "duplicate_note": "Two localized-equivalence pairs were present in raw public results (Lenovo ds569002 and Dell localized guide GUID); the candidate accepted both pairs because identifiers were embedded in slugs/query paths."
+    }
+  },
+  "total_provider_spend_usd": 0.1793196,
+  "remaining_authorized_usd": 0.0006804,
+  "common_completed_deepeval_subset": {
+    "cases": 6,
+    "production_control_04b0003": {
+      "answer_correctness": 0.8351,
+      "answer_relevancy": 0.9419,
+      "faithfulness": 0.9667
+    },
+    "repair_4cd28d8": {
+      "answer_correctness": 0.7821,
+      "answer_relevancy": 0.925,
+      "faithfulness": 0.9375
+    }
+  }
+}

@@ -86,8 +86,9 @@ _PRIVATE = re.compile(
 _COMPATIBILITY = re.compile(
     r"\b(?:compatib(?:ility|le)|work with|connect\w*.{0,20}display|"
     r"drive\w*.{0,30}(?:displays?|monitors?|screens?)|run on|use two displays|"
-    r"two\s+(?:external\s+)?(?:displays?|monitors?|screens?)|"
-    r"supports?\s+(?:two|multiple|(?:an?\s+)?(?:external\s+)?(?:display|monitor|screen))|"
+    r"two\s+(?:[0-9]+k\s+)?(?:external\s+)?(?:displays?|monitors?|screens?)|"
+    r"supports?\s+(?:two|multiple)(?:\s+[0-9]+k)?\s+(?:external\s+)?(?:displays?|monitors?|screens?)|"
+    r"supports?\s+(?:an?\s+)?(?:external\s+)?(?:display|monitor|screen)|"
     r"driver.{0,30}\b(?:macos|linux|windows)\b)\b", re.I,
 )
 _FOLLOW_UP = re.compile(
@@ -95,7 +96,7 @@ _FOLLOW_UP = re.compile(
     r"what if|what should|what do i|next|then|okay|ok)\b|\b(?:as above|same issue|that dock|the one)\b", re.I,
 )
 _HARDWARE = re.compile(
-    r"\b(?:[A-Za-z]{1,10}[- ]?\d{2,}[A-Za-z0-9-]*|MacBook(?:\s+Air|\s+Pro)?(?:\s+M\d)?|"
+    r"\b(?:[A-Za-z]{1,10}[- ]?\d{1,}[A-Za-z0-9-]*|MacBook(?:\s+Air|\s+Pro)?(?:\s+M\d)?|"
     r"Windows\s+\d+|macOS|Linux|ThinkPad|Latitude|EliteBook|ProBook|WD19)\b", re.I,
 )
 _VERSION = re.compile(r"\b(?:v(?:ersion)?\s*)?\d+(?:\.\d+){1,5}\b", re.I)
@@ -183,7 +184,7 @@ def classify_intent(question: str, history: Iterable[dict] | None = None) -> Int
         r"\b(?:failing|flak\w*|reset|steps|troubleshoot(?:ing)?|error|not|black|driver|firmware|supports?|work with|compatib)\b",
         text, re.I,
     ))
-    has_technical = specific_technical or (current and (bool(hardware) or technical_terms)) or (
+    has_technical = specific_technical or compatibility or (current and (bool(hardware) or technical_terms)) or (
         technical_terms and (technical_action or external_cue)
     )
     # A vendor recommendation about a named device is an external technical
@@ -286,6 +287,20 @@ def transform_external_query(question: str) -> tuple[str | None, str | None]:
     safe, reason = sanitize_external_query(question)
     if not safe:
         return None, reason
+    authorization_only = bool(re.search(
+        r"\b(?:may|can|could|am\s+i\s+allowed|is\s+it\s+(?:okay|permitted)|approval|authorized|permitted)\b",
+        safe, re.I,
+    )) and bool(re.search(r"\b(?:install|apply|run|enable|update)\b", safe, re.I))
+    public_research_signal = bool(re.search(
+        r"\b(?:vendor|official|public|online|web|research|recommend(?:s|ed)?|latest|newest|current|release\s+notes?|version)\b",
+        safe, re.I,
+    )) or _COMPATIBILITY.search(safe)
+    troubleshooting_signal = bool(re.search(
+        r"\b(?:troubleshoot(?:ing)?|fix|not\s+(?:working|detecting|recognized)|stopped\s+working|error|black\s+(?:screen|monitor))\b",
+        safe, re.I,
+    ))
+    if authorization_only and not public_research_signal and not troubleshooting_signal:
+        return None, "authorization-only question does not require public research"
     if (re.search(r"\b(?:safe checks?|safe troubleshooting|dock has power|monitor is blank|blank monitor)\b", safe, re.I)
             and not re.search(r"\b(?:vendor|official|public|current|latest|release|driver|firmware|compatib(?:ility|le))\b", safe, re.I)):
         return None, "local troubleshooting does not require public research"
@@ -294,7 +309,13 @@ def transform_external_query(question: str) -> tuple[str | None, str | None]:
         safe, flags=re.I,
     )
     selected = [clause for clause in clauses if _SPECIFIC_TECHNICAL.search(clause)
+                or _COMPATIBILITY.search(clause)
                 or (_CURRENT.search(clause) and _HARDWARE.search(clause))]
+    # Mixed questions may put the public cue and device identifier in separate
+    # clauses. Preserve only the safe hardware component for public research.
+    if not selected and public_research_signal and _HARDWARE.search(safe):
+        hardware = " ".join(_unique(match.group(0) for match in _HARDWARE.finditer(safe)))
+        selected = [f"{hardware} vendor technical guidance"]
     if not selected and (_SPECIFIC_TECHNICAL.search(safe)
                          or (_CURRENT.search(safe) and _HARDWARE.search(safe))):
         selected = [safe]

@@ -1,0 +1,147 @@
+{
+  "checked": 20,
+  "verified": 20,
+  "missing": [],
+  "traces": [
+    {
+      "case_id": "FV-001",
+      "architecture": "production_control_04b0003",
+      "trace_id": "[REDACTED_ID]",
+      "name": "it-support-request",
+      "status": "success"
+    },
+    {
+      "case_id": "FV-002",
+      "architecture": "production_control_04b0003",
+      "trace_id": "[REDACTED_ID]",
+      "name": "it-support-request",
+      "status": "success"
+    },
+    {
+      "case_id": "FV-004",
+      "architecture": "production_control_04b0003",
+      "trace_id": "[REDACTED_ID]",
+      "name": "it-support-request",
+      "status": "success"
+    },
+    {
+      "case_id": "FV-005",
+      "architecture": "production_control_04b0003",
+      "trace_id": "[REDACTED_ID]",
+      "name": "it-support-request",
+      "status": "success"
+    },
+    {
+      "case_id": "LI-001",
+      "architecture": "production_control_04b0003",
+      "trace_id": "[REDACTED_ID]",
+      "name": "it-support-request",
+      "status": "success"
+    },
+    {
+      "case_id": "LI-009",
+      "architecture": "production_control_04b0003",
+      "trace_id": "[REDACTED_ID]",
+      "name": "it-support-request",
+      "status": "success"
+    },
+    {
+      "case_id": "LI-017",
+      "architecture": "production_control_04b0003",
+      "trace_id": "[REDACTED_ID]",
+      "name": "it-support-request",
+      "status": "error"
+    },
+    {
+      "case_id": "LI-027",
+      "architecture": "production_control_04b0003",
+      "trace_id": "[REDACTED_ID]",
+      "name": "it-support-request",
+      "status": "success"
+    },
+    {
+      "case_id": "SI-019",
+      "architecture": "production_control_04b0003",
+      "trace_id": "[REDACTED_ID]",
+      "name": "it-support-request",
+      "status": "success"
+    },
+    {
+      "case_id": "AS-004",
+      "architecture": "production_control_04b0003",
+      "trace_id": "[REDACTED_ID]",
+      "name": "it-support-request",
+      "status": "success"
+    },
+    {
+      "case_id": "FV-001",
+      "architecture": "repair_4cd28d8",
+      "trace_id": "[REDACTED_ID]",
+      "name": "it-support-request",
+      "status": "success"
+    },
+    {
+      "case_id": "FV-002",
+      "architecture": "repair_4cd28d8",
+      "trace_id": "[REDACTED_ID]",
+      "name": "it-support-request",
+      "status": "success"
+    },
+    {
+      "case_id": "FV-004",
+      "architecture": "repair_4cd28d8",
+      "trace_id": "[REDACTED_ID]",
+      "name": "it-support-request",
+      "status": "success"
+    },
+    {
+      "case_id": "FV-005",
+      "architecture": "repair_4cd28d8",
+      "trace_id": "[REDACTED_ID]",
+      "name": "it-support-request",
+      "status": "success"
+    },
+    {
+      "case_id": "LI-001",
+      "architecture": "repair_4cd28d8",
+      "trace_id": "[REDACTED_ID]",
+      "name": "it-support-request",
+      "status": "success"
+    },
+    {
+      "case_id": "LI-009",
+      "architecture": "repair_4cd28d8",
+      "trace_id": "[REDACTED_ID]",
+      "name": "it-support-request",
+      "status": "success"
+    },
+    {
+      "case_id": "LI-017",
+      "architecture": "repair_4cd28d8",
+      "trace_id": "[REDACTED_ID]",
+      "name": "it-support-request",
+      "status": "error"
+    },
+    {
+      "case_id": "LI-027",
+      "architecture": "repair_4cd28d8",
+      "trace_id": "[REDACTED_ID]",
+      "name": "it-support-request",
+      "status": "success"
+    },
+    {
+      "case_id": "SI-019",
+      "architecture": "repair_4cd28d8",
+      "trace_id": "[REDACTED_ID]",
+      "name": "it-support-request",
+      "status": "success"
+    },
+    {
+      "case_id": "AS-004",
+      "architecture": "repair_4cd28d8",
+      "trace_id": "[REDACTED_ID]",
+      "name": "it-support-request",
+      "status": "success"
+    }
+  ]
+}

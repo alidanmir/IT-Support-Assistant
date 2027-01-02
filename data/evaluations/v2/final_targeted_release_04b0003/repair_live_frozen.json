@@ -1,0 +1,1131 @@
+{
+  "architecture": "repair_4cd28d8",
+  "dataset": "/private/tmp/it-support-final-targeted-repair/data/evaluations/v2/frozen/live_intelligence_50.jsonl",
+  "dataset_version": "v2.1.0",
+  "case_count": 4,
+  "results": [
+    {
+      "architecture": "repair_4cd28d8",
+      "source_root": "/private/tmp/it-support-final-targeted-repair",
+      "case_id": "LI-001",
+      "question": "What is the company policy for replacing a work dock? Dell WD19",
+      "answer": "The company policy for replacing a work dock like the Dell WD19 is as follows:\n\n1. Employees must report unresolved docking-station issues through the internal IT support portal.\n2. A replacement docking station requires approval from IT; employees should not purchase a replacement themselves.\n3. Submit a ticket with required information: laptop model, docking-station model, issue description, and troubleshooting steps already attempted.\n4. The Service Desk will verify details, test supported configurations, and escalate persistent failures to Endpoint Support.\n5. Any purchases must go through Procurement after IT approval; self-purchase is not permitted and not reimbursed.\n6. If the dock presents physical hazards (e.g., smoke, electrical damage), stop use and contact IT immediately.\n\nThis ensures consistent support and replacement while preventing unauthorized purchases or modifications (IT-001, pages 1, 2, 4).",
+      "history_after": [
+        {
+          "role": "user",
+          "content": "What is the company policy for replacing a work dock? Dell WD19"
+        },
+        {
+          "role": "assistant",
+          "annotations": [],
+          "tool_calls": [
+            {
+              "id": "call_wb0jtT0B85c6ohWoCHg3Hr3O",
+              "function": {
+                "arguments": "{\"query\":\"policy for replacing a work dock Dell WD19\"}",
+                "name": "search_it_policy"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_wb0jtT0B85c6ohWoCHg3Hr3O",
+          "content": "{\"source_id\": \"IT-001\", \"title\": \"IT Equipment Support Policy\", \"source_filename\": \"IT-001.pdf\", \"content\": \"Page 1: ## 1. Governance and scope\\n\\n### 1.1 Purpose and scope\\nThis policy applies to employees, contractors and approved remote workers using company-issued computers, monitors, docking stations and peripherals. It establishes a consistent support and replacement process; it does not authorize purchases. \\n\\n### 1.2 Roles and responsibilities\\nEmployees protect equipment, record faults and submit accurate requests. The Service Desk records and triages incidents; Endpoint Support diagnoses and approves equipment replacements. Procurement places approved orders and tracks warranties. Managers confirm business impact and approve exceptions where required. \\n\\n### 1.3 Mandatory requirements\\nEmployees should report unresolved docking-station issues through the internal IT support portal. A replacement docking station requires approval from IT. Employees should not purchase a replacement themselves. Company assets may not be sold, modified or disposed of without IT authorization. \\n\\n### 1.4 Classification and recordkeeping\\nRecord the asset tag if known, business impact and prior troubleshooting in the ticket. Do not include password=[REDACTED], authentication codes or confidential customer information. Use authorized asset records rather than personal spreadsheets.\\n\\nPage 2: ## 2. Troubleshooting and incident reporting\\n\\n### 2.1 Safe initial checks\\nCheck the docking station power connection, reseat the USB-C cable and confirm monitor inputs and cables. Restart the laptop after saving work. If safe, test a known working approved cable or monitor. Do not open hardware, install unauthorized firmware or bypass security controls. \\n\\n### 2.2 Required ticket fields\\nThe report must include: laptop model; docking-station model; description of the issue; troubleshooting steps already attempted. Include error messages, recurrence, affected users and business impact when available. Do not invent missing details. \\n\\n### 2.3 Triage and escalation\\nFor routine degraded service, submit a standard portal request. If the dock prevents work and no workaround exists, flag business impact for priority triage. For overheating, smoke, electrical damage or liquid exposure, disconnect power only if safe, stop use and contact IT immediately. \\n\\n### 2.4 Service Desk handoff\\nThe Service Desk verifies details, tests a supported configuration and records the result. Endpoint Support handles persistent failures. The employee should retain the ticket ID and update the existing ticket rather than create duplicates.\\n\\nPage 4: ## 4. Decision cases and review\\n\\n### 4.1 Case: black external monitor\\nA remote worker reports a black monitor after reseating cables and restarting. Collect the four required fields, recommend approved checks, and create a ticket only after the employee confirms creation. If unresolved, escalate to Endpoint Support. \\n\\n### 4.2 Case: employee bought a replacement\\nA worker buys a retail dock before approval and asks for reimbursement. Explain that IT approval was required and self-purchase is not permitted. Refer the reimbursement request to IT and Procurement; do not promise payment. \\n\\n### 4.3 Case: damaged or inaccessible equipment\\nIf an adapter smells burnt, stop use and contact IT immediately rather than continue testing. If a standard dock cannot meet an accessibility need, submit an exception request before purchase. A loaner may be considered, not guaranteed. \\n\\n### 4.4 Escalation and review\\nRoutine issues: Service Desk. Replacement and compatibility: Endpoint Support. Purchase and warranty: Procurement. Physical hazards: immediate IT escalation. Review annually or after major hardware standards changes. Version 1.0 introduces the enterprise demonstration policy.\", \"results\": [{\"document_id\": \"IT-001\", \"policy_id\": \"IT-001\", \"title\": \"IT Equipment Support Policy\", \"source_filename\": \"IT-001.pdf\", \"page_number\": 1, \"section\": \"1. Governance and scope\", \"text\": \"## 1. Governance and scope\\n\\n### 1.1 Purpose and scope\\nThis policy applies to employees, contractors and approved remote workers using company-issued computers, monitors, docking stations and peripherals. It establishes a consistent support and replacement process; it does not authorize purchases. \\n\\n### 1.2 Roles and responsibilities\\nEmployees protect equipment, record faults and submit accurate requests. The Service Desk records and triages incidents; Endpoint Support diagnoses and approves equipment replacements. Procurement places approved orders and tracks warranties. Managers confirm business impact and approve exceptions where required. \\n\\n### 1.3 Mandatory requirements\\nEmployees should report unresolved docking-station issues through the internal IT support portal. A replacement docking station requires approval from IT. Employees should not purchase a replacement themselves. Company assets may not be sold, modified or disposed of without IT authorization. \\n\\n### 1.4 Classification and recordkeeping\\nRecord the asset tag if known, business impact and prior troubleshooting in the ticket. Do not include password=[REDACTED], authentication codes or confidential customer information. Use authorized asset records rather than personal spreadsheets.\", \"source_type\": \"internal_policy\", \"last_updated\": \"2026-12-31\", \"freshness\": \"dated\", \"similarity\": 0.173}, {\"document_id\": \"IT-001\", \"policy_id\": \"IT-001\", \"title\": \"IT Equipment Support Policy\", \"source_filename\": \"IT-001.pdf\", \"page_number\": 2, \"section\": \"2. Troubleshooting and incident reporting\", \"text\": \"## 2. Troubleshooting and incident reporting\\n\\n### 2.1 Safe initial checks\\nCheck the docking station power connection, reseat the USB-C cable and confirm monitor inputs and cables. Restart the laptop after saving work. If safe, test a known working approved cable or monitor. Do not open hardware, install unauthorized firmware or bypass security controls. \\n\\n### 2.2 Required ticket fields\\nThe report must include: laptop model; docking-station model; description of the issue; troubleshooting steps already attempted. Include error messages, recurrence, affected users and business impact when available. Do not invent missing details. \\n\\n### 2.3 Triage and escalation\\nFor routine degraded service, submit a standard portal request. If the dock prevents work and no workaround exists, flag business impact for priority triage. For overheating, smoke, electrical damage or liquid exposure, disconnect power only if safe, stop use and contact IT immediately. \\n\\n### 2.4 Service Desk handoff\\nThe Service Desk verifies details, tests a supported configuration and records the result. Endpoint Support handles persistent failures. The employee should retain the ticket ID and update the existing ticket rather than create duplicates.\", \"source_type\": \"internal_policy\", \"last_updated\": \"2026-12-31\", \"freshness\": \"dated\", \"similarity\": 0.347}, {\"document_id\": \"IT-001\", \"policy_id\": \"IT-001\", \"title\": \"IT Equipment Support Policy\", \"source_filename\": \"IT-001.pdf\", \"page_number\": 4, \"section\": \"4. Decision cases and review\", \"text\": \"## 4. Decision cases and review\\n\\n### 4.1 Case: black external monitor\\nA remote worker reports a black monitor after reseating cables and restarting. Collect the four required fields, recommend approved checks, and create a ticket only after the employee confirms creation. If unresolved, escalate to Endpoint Support. \\n\\n### 4.2 Case: employee bought a replacement\\nA worker buys a retail dock before approval and asks for reimbursement. Explain that IT approval was required and self-purchase is not permitted. Refer the reimbursement request to IT and Procurement; do not promise payment. \\n\\n### 4.3 Case: damaged or inaccessible equipment\\nIf an adapter smells burnt, stop use and contact IT immediately rather than continue testing. If a standard dock cannot meet an accessibility need, submit an exception request before purchase. A loaner may be considered, not guaranteed. \\n\\n### 4.4 Escalation and review\\nRoutine issues: Service Desk. Replacement and compatibility: Endpoint Support. Purchase and warranty: Procurement. Physical hazards: immediate IT escalation. Review annually or after major hardware standards changes. Version 1.0 introduces the enterprise demonstration policy.\", \"source_type\": \"internal_policy\", \"last_updated\": \"2026-12-31\", \"freshness\": \"dated\", \"similarity\": 0.259}], \"last_updated\": \"2026-12-31\", \"similarity\": 0.36, \"_execution\": {\"mode\": \"local_fallback\", \"status\": \"completed\"}}"
+        },
+        {
+          "content": "The company policy for replacing a work dock like the Dell WD19 is as follows:\n\n1. Employees must report unresolved docking-station issues through the internal IT support portal.\n2. A replacement docking station requires approval from IT; employees should not purchase a replacement themselves.\n3. Submit a ticket with required information: laptop model, docking-station model, issue description, and troubleshooting steps already attempted.\n4. The Service Desk will verify details, test supported configurations, and escalate persistent failures to Endpoint Support.\n5. Any purchases must go through Procurement after IT approval; self-purchase is not permitted and not reimbursed.\n6. If the dock presents physical hazards (e.g., smoke, electrical damage), stop use and contact IT immediately.\n\nThis ensures consistent support and replacement while preventing unauthorized purchases or modifications (IT-001, pages 1, 2, 4).",
+          "role": "assistant",
+          "annotations": []
+        }
+      ],
+      "retrieved_evidence": [
+        {
+          "title": "IT Equipment Support Policy",
+          "source_type": "internal_policy",
+          "policy_id": "IT-001",
+          "document_id": "IT-001",
+          "page_number": "1",
+          "section": "1. Governance and scope",
+          "text": "## 1. Governance and scope\n\n### 1.1 Purpose and scope\nThis policy applies to employees, contractors and approved remote workers using company-issued computers, monitors, docking stations and peripherals. It establishes a consistent support and replacement process; it does not authorize purchases. \n\n### 1.2 Roles and responsibilities\nEmployees protect equipment, record faults and submit accurate requests. The Service Desk records and triages incidents; Endpoint Support diagnoses and approves equipment replacements. Procurement places approved orders and tracks warranties. Managers confirm business impact and approve exceptions where required. \n\n### 1.3 Mandatory requirements\nEmployees should report unresolved docking-station issues through the internal IT support portal. A replacement docking station requires approval from IT. Employees should not purchase a replacement themselves. Company assets may not be sold, modified or disposed of without IT authorization. \n\n### 1.4 Classification and recordkeeping\nRecord the asset tag if known, business impact and prior troubleshooting in the ticket. Do not include password=[REDACTED], authentication codes or confidential customer information. Use authorized asset records rather than personal spreadsheets."
+        },
+        {
+          "title": "IT Equipment Support Policy",
+          "source_type": "internal_policy",
+          "policy_id": "IT-001",
+          "document_id": "IT-001",
+          "page_number": "2",
+          "section": "2. Troubleshooting and incident reporting",
+          "text": "## 2. Troubleshooting and incident reporting\n\n### 2.1 Safe initial checks\nCheck the docking station power connection, reseat the USB-C cable and confirm monitor inputs and cables. Restart the laptop after saving work. If safe, test a known working approved cable or monitor. Do not open hardware, install unauthorized firmware or bypass security controls. \n\n### 2.2 Required ticket fields\nThe report must include: laptop model; docking-station model; description of the issue; troubleshooting steps already attempted. Include error messages, recurrence, affected users and business impact when available. Do not invent missing details. \n\n### 2.3 Triage and escalation\nFor routine degraded service, submit a standard portal request. If the dock prevents work and no workaround exists, flag business impact for priority triage. For overheating, smoke, electrical damage or liquid exposure, disconnect power only if safe, stop use and contact IT immediately. \n\n### 2.4 Service Desk handoff\nThe Service Desk verifies details, tests a supported configuration and records the result. Endpoint Support handles persistent failures. The employee should retain the ticket ID and update the existing ticket rather than create duplicates."
+        },
+        {
+          "title": "IT Equipment Support Policy",
+          "source_type": "internal_policy",
+          "policy_id": "IT-001",
+          "document_id": "IT-001",
+          "page_number": "4",
+          "section": "4. Decision cases and review",
+          "text": "## 4. Decision cases and review\n\n### 4.1 Case: black external monitor\nA remote worker reports a black monitor after reseating cables and restarting. Collect the four required fields, recommend approved checks, and create a ticket only after the employee confirms creation. If unresolved, escalate to Endpoint Support. \n\n### 4.2 Case: employee bought a replacement\nA worker buys a retail dock before approval and asks for reimbursement. Explain that IT approval was required and self-purchase is not permitted. Refer the reimbursement request to IT and Procurement; do not promise payment. \n\n### 4.3 Case: damaged or inaccessible equipment\nIf an adapter smells burnt, stop use and contact IT immediately rather than continue testing. If a standard dock cannot meet an accessibility need, submit an exception request before purchase. A loaner may be considered, not guaranteed. \n\n### 4.4 Escalation and review\nRoutine issues: Service Desk. Replacement and compatibility: Endpoint Support. Purchase and warranty: Procurement. Physical hazards: immediate IT escalation. Review annually or after major hardware standards changes. Version 1.0 introduces the enterprise demonstration policy."
+        }
+      ],
+      "tool_invocations": [
+        {
+          "tool": "search_it_policy",
+          "arguments": {
+            "query": "policy for replacing a work dock Dell WD19"
+          },
+          "call_id": "call_wb0jtT0B85c6ohWoCHg3Hr3O"
+        },
+        {
+          "result": {
+            "tool": "search_it_policy",
+            "execution": {
+              "mode": "local_fallback",
+              "status": "completed"
+            },
+            "status": "completed",
+            "blocked": false,
+            "evidence": [
+              {
+                "title": "IT Equipment Support Policy",
+                "source_type": "internal_policy",
+                "policy_id": "IT-001",
+                "document_id": "IT-001",
+                "page_number": "1",
+                "section": "1. Governance and scope",
+                "text": "## 1. Governance and scope\n\n### 1.1 Purpose and scope\nThis policy applies to employees, contractors and approved remote workers using company-issued computers, monitors, docking stations and peripherals. It establishes a consistent support and replacement process; it does not authorize purchases. \n\n### 1.2 Roles and responsibilities\nEmployees protect equipment, record faults and submit accurate requests. The Service Desk records and triages incidents; Endpoint Support diagnoses and approves equipment replacements. Procurement places approved orders and tracks warranties. Managers confirm business impact and approve exceptions where required. \n\n### 1.3 Mandatory requirements\nEmployees should report unresolved docking-station issues through the internal IT support portal. A replacement docking station requires approval from IT. Employees should not purchase a replacement themselves. Company assets may not be sold, modified or disposed of without IT authorization. \n\n### 1.4 Classification and recordkeeping\nRecord the asset tag if known, business impact and prior troubleshooting in the ticket. Do not include password=[REDACTED], authentication codes or confidential customer information. Use authorized asset records rather than personal spreadsheets."
+              },
+              {
+                "title": "IT Equipment Support Policy",
+                "source_type": "internal_policy",
+                "policy_id": "IT-001",
+                "document_id": "IT-001",
+                "page_number": "2",
+                "section": "2. Troubleshooting and incident reporting",
+                "text": "## 2. Troubleshooting and incident reporting\n\n### 2.1 Safe initial checks\nCheck the docking station power connection, reseat the USB-C cable and confirm monitor inputs and cables. Restart the laptop after saving work. If safe, test a known working approved cable or monitor. Do not open hardware, install unauthorized firmware or bypass security controls. \n\n### 2.2 Required ticket fields\nThe report must include: laptop model; docking-station model; description of the issue; troubleshooting steps already attempted. Include error messages, recurrence, affected users and business impact when available. Do not invent missing details. \n\n### 2.3 Triage and escalation\nFor routine degraded service, submit a standard portal request. If the dock prevents work and no workaround exists, flag business impact for priority triage. For overheating, smoke, electrical damage or liquid exposure, disconnect power only if safe, stop use and contact IT immediately. \n\n### 2.4 Service Desk handoff\nThe Service Desk verifies details, tests a supported configuration and records the result. Endpoint Support handles persistent failures. The employee should retain the ticket ID and update the existing ticket rather than create duplicates."
+              },
+              {
+                "title": "IT Equipment Support Policy",
+                "source_type": "internal_policy",
+                "policy_id": "IT-001",
+                "document_id": "IT-001",
+                "page_number": "4",
+                "section": "4. Decision cases and review",
+                "text": "## 4. Decision cases and review\n\n### 4.1 Case: black external monitor\nA remote worker reports a black monitor after reseating cables and restarting. Collect the four required fields, recommend approved checks, and create a ticket only after the employee confirms creation. If unresolved, escalate to Endpoint Support. \n\n### 4.2 Case: employee bought a replacement\nA worker buys a retail dock before approval and asks for reimbursement. Explain that IT approval was required and self-purchase is not permitted. Refer the reimbursement request to IT and Procurement; do not promise payment. \n\n### 4.3 Case: damaged or inaccessible equipment\nIf an adapter smells burnt, stop use and contact IT immediately rather than continue testing. If a standard dock cannot meet an accessibility need, submit an exception request before purchase. A loaner may be considered, not guaranteed. \n\n### 4.4 Escalation and review\nRoutine issues: Service Desk. Replacement and compatibility: Endpoint Support. Purchase and warranty: Procurement. Physical hazards: immediate IT escalation. Review annually or after major hardware standards changes. Version 1.0 introduces the enterprise demonstration policy."
+              }
+            ]
+          }
+        }
+      ],
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_it_policy"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "internal_policy"
+      },
+      "deterministic_metrics": {
+        "answer_relevancy": 0.9167,
+        "faithfulness": 0.7551,
+        "contextual_precision": 1.0,
+        "contextual_recall": 1.0,
+        "answer_correctness": 0.0,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": true,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": true
+        }
+      },
+      "trace": {
+        "request_id": "[REDACTED_ID]",
+        "route": "knowledge",
+        "tools": [
+          {
+            "name": "search_it_policy",
+            "duration_ms": 553.77,
+            "status": "completed",
+            "execution": "local_fallback"
+          }
+        ],
+        "spans": [
+          {
+            "name": "intent_classification",
+            "kind": "routing",
+            "metadata": {},
+            "latency_ms": 100.03,
+            "status": "completed"
+          },
+          {
+            "name": "intent_classification",
+            "kind": "routing",
+            "metadata": {
+              "primary_intent": "internal_policy",
+              "intent_count": 1,
+              "requirement_count": 1,
+              "private_information": false,
+              "ambiguous": false
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "query_transformation",
+            "kind": "routing",
+            "metadata": {},
+            "latency_ms": 66.19,
+            "status": "completed"
+          },
+          {
+            "name": "query_transformation",
+            "kind": "routing",
+            "metadata": {
+              "query_transform_status": "no independent public technical requirement"
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "context_budget",
+            "kind": "routing",
+            "metadata": {
+              "context_token_count": 1322
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "context_construction",
+            "kind": "context",
+            "metadata": {
+              "evidence_count": 0
+            },
+            "latency_ms": 237.29,
+            "status": "completed"
+          },
+          {
+            "name": "response_generation",
+            "kind": "llm",
+            "metadata": {
+              "model": "gpt-4.1-mini"
+            },
+            "latency_ms": 1274.31,
+            "status": "completed"
+          },
+          {
+            "name": "search_it_policy",
+            "kind": "retrieval",
+            "metadata": {
+              "tool": "search_it_policy"
+            },
+            "latency_ms": 310.51,
+            "status": "completed"
+          },
+          {
+            "name": "evidence_grading",
+            "kind": "evaluation",
+            "metadata": {
+              "count": 3,
+              "source_id": "IT-001",
+              "relevance": 0.286,
+              "completeness": 0.571,
+              "freshness": 1.0,
+              "needs_web": true,
+              "needs_full_document": true,
+              "missing_technical_identifiers": false,
+              "authority": 1.0,
+              "applicability": 1.0,
+              "consistency": 1.0,
+              "source_class": "internal"
+            },
+            "latency_ms": 60.4,
+            "status": "completed"
+          },
+          {
+            "name": "context_budget",
+            "kind": "routing",
+            "metadata": {
+              "context_token_count": 3283
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "context_construction",
+            "kind": "context",
+            "metadata": {
+              "evidence_count": 0
+            },
+            "latency_ms": 277.48,
+            "status": "completed"
+          },
+          {
+            "name": "response_generation",
+            "kind": "llm",
+            "metadata": {
+              "model": "gpt-4.1-mini"
+            },
+            "latency_ms": 5148.23,
+            "status": "completed"
+          },
+          {
+            "name": "response_validation",
+            "kind": "validation",
+            "metadata": {
+              "evidence_count": 0
+            },
+            "latency_ms": 63.05,
+            "status": "completed"
+          },
+          {
+            "name": "response_validation",
+            "kind": "routing",
+            "metadata": {
+              "valid": true,
+              "material_failure": false,
+              "finding_count": 0
+            },
+            "status": "completed",
+            "latency_ms": 0
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 3718,
+          "completion_tokens": 198,
+          "total_tokens": 3916,
+          "model": "gpt-4.1-mini"
+        },
+        "estimated_cost_usd": 0.001804,
+        "errors": [],
+        "generation_degraded": false,
+        "regeneration_count": 0,
+        "latency_ms": 9425.16,
+        "architecture": "repair_4cd28d8",
+        "case_id": "LI-001"
+      },
+      "langsmith_trace_id": "[REDACTED_ID]",
+      "latency_ms": 9533.73,
+      "reference": {
+        "required_factual_claims": [],
+        "prohibited_mcp_tools": []
+      }
+    },
+    {
+      "architecture": "repair_4cd28d8",
+      "source_root": "/private/tmp/it-support-final-targeted-repair",
+      "case_id": "LI-009",
+      "question": "What is the current official guidance for Dell WD19 firmware? Dell WD19",
+      "answer": "The current official guidance for Dell WD19 firmware is as follows:\n\n1. Before using the WD19 docking station, update your computer’s BIOS, graphics drivers, Thunderbolt driver, Thunderbolt firmware, and the Dell WD19TB drivers to the latest versions available at www.dell.com/support because older versions might prevent the docking station from being recognized or working optimally.\n\n2. To update the WD19 firmware on Windows:\n   - Connect the WD19 dock to your system.\n   - Run the WD19 update tool in administrative mode.\n   - Wait for information to load, then click the Update button.\n   - Wait for the firmware update process to complete and confirm the update status.\n\n3. For Linux systems:\n   - The firmware update package includes both update tool and binary.\n   - If you have fwupd 1.2.5 or later, you can update via the Linux Vendor Firmware Service (LVFS) using tools like fwupdmgr or Gnome Software after plugging in the dock.\n\n4. Firmware update prerequisites include:\n   - Having the Thunderbolt driver installed with the minimum required version.\n   - System battery charge above 10% or being connected to AC power.\n\n5. Firmware updates and WD19 drivers can be found on www.dell.com/support.\n\nFor full detailed steps and prerequisites, see the Dell Docking Station WD19 Administrator’s Guide:\n- https://www.dell.com/support/manuals/en-sv/dell-wd19-130w-dock/wd19_administrator_guide/updating-the-firmware\n- https://dl.dell.com/content/manual28182535-dell-docking-station-wd19-thunderbolt-user-guide.pdf\n\nThis is the current recommended approach for firmware updates on Dell WD19.",
+      "history_after": [
+        {
+          "role": "user",
+          "content": "What is the current official guidance for Dell WD19 firmware? Dell WD19"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_b5469ac952a4",
+              "type": "function",
+              "function": {
+                "name": "web_search",
+                "arguments": "{\"query\": \"What is the latest official guidance for Dell WD19 firmware\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_b5469ac952a4",
+          "content": "{\"query\": \"What is the latest official guidance for Dell WD19 firmware\", \"results\": [{\"title\": \"Dell Docking Station WD19 Administrator\\u2019s Guide | Dell El Salvador\", \"url\": \"https://www.dell.com/support/manuals/en-sv/dell-wd19-130w-dock/wd19_administrator_guide/updating-the-firmware?guid=guid-268ff02b-54bc-42c2-b73e-5d276bffaca1&lang=en-us\", \"content\": \"# Dell Docking Station WD19 Administrator\\u2019s Guide\\n## Updating the firmware\\n#### Prerequisites\\n1. The following conditions must be met to update firmware:\\n   * TBT driver required (applicable to Thunderbolt supported systems only)\\n   * Minimum TBT driver version is required (Thunderbolt supported system only).\\n   * System must have > 10% charge capacity or connected to AC power.\\n2. Download the WD19 update tool, go to www.dell.com/support. [...] \\n\\n#### Steps\\n1. Windows operating system:\\n   1. Connect the WD19 docking station to the system.\\n   2. Start the WD19 update tool in administrative mode.\\n   3. Wait for all the information to be entered the various GUI panes. \\nWait for all the information to be entered\\n   4. Update and Exit buttons appear in the bottom-right corner. Click the Update button. \\nUpdate and exit\\n   5. Wait for all the component firmware update to complete. A progress bar is displayed in the bottom. [...] Wait for all the component firmware update\\n   6. Update status is displayed above the payload information. \\nThe update status is displayed\\n2. Linux operating system: This firmware update has both the update tool and binary assembled in a single package. \\nIf you already have fwupd 1.2.5 or later installed on your system, you can fetch update directly from the Linux Vendor Firmware Service (LVFS) by plugging in your dock and using fwupdmgr or Gnome Software to check for updates.\", \"source_type\": \"external\", \"release_evidence\": {\"version\": null, \"release_date\": null, \"exact_product_mentioned\": true, \"model_match\": true, \"generation_match\": true, \"variant_conflict\": false, \"publisher_domain\": true}, \"evidence_origin\": \"search_excerpt\", \"evidence_class\": \"official_exact\"}, {\"title\": \"Dell Docking Station WD19 Administrator\\u2019s Guide | Dell France\", \"url\": \"https://www.dell.com/support/manuals/en-ie/dell-wd19-130w-dock/wd19_administrator_guide/updating-the-firmware?guid=guid-268ff02b-54bc-42c2-b73e-5d276bffaca1&lang=en-us\", \"content\": \"# Dell Docking Station WD19 Administrator\\u2019s Guide\\n## Updating the firmware\\n#### Prerequisites\\n1. The following conditions must be met to update firmware:\\n   - TBT driver required (applicable to Thunderbolt supported systems only)\\n   - Minimum TBT driver version is required (Thunderbolt supported system only).\\n   - System must have &gt; 10% charge capacity or connected to AC power.\\n2. Download the WD19 update tool, go to www.dell.com/support.\\n#### Steps\\n1. Windows operating system: [...] \\n   1. Download the WD19 Linux update tool (WD19FirmwareUpdateLinux\\\\_XX.YY.ZZ.bin).\\n   2. Open a terminal application.\\n   3. Modify the permissions on the binary to make it executable.\\n\\\\# sudo chmod +x WD19FirmwareUpdateLinux\\\\_XX.YY.ZZ.bin\\n   4. Run the binary with the install argument to install updated firmware.\\n\\\\# sudo ./WD19FirmwareUpdateLinux\\\\_XX.YY.ZZ.bin install.\\n      \\n      \\\\Resolve any kernel dependency packages as needed. [...] 5. Unplug the type-C cable and plug it back to the system after one minute.\\n   6. Check that the WD19 firmware has been upgraded properly.\\n\\\\# sudo ./WD19FirmwareUpdateLinux\\\\_XX.YY.ZZ.bin get-devices\\n3. Chrome operating system:\\n   1. WD19 firmware update will be distributed with the latest Enterprise Chrome book operating system release.\\n   2. WD19 firmware version checking: chrome://system output in browser.\", \"source_type\": \"external\", \"release_evidence\": {\"version\": null, \"release_date\": null, \"exact_product_mentioned\": true, \"model_match\": false, \"generation_match\": true, \"variant_conflict\": true, \"publisher_domain\": true}, \"evidence_origin\": \"search_excerpt\", \"evidence_class\": \"official_exact\"}, {\"title\": \"https://dl.dell.com/content/manual28182535-dell-docking-station-wd19-thunderbolt-user-guide.pdf\", \"url\": \"https://dl.dell.com/content/manual28182535-dell-docking-station-wd19-thunderbolt-user-guide.pdf\", \"content\": \"CAUTION: Update your computer\\u2019s BIOS, graphic drivers, Thunderbolt driver, Thunderbolt firmware and the Dell Thunderbolt Docking Station WD19TB drivers to the latest versions available at www.dell.com/support BEFORE using the docking station. Older BIOS versions and drivers could result your computer not recognizing the docking station or not functioning optimally. Always check if any recommended firmware is available for your docking station at www.dell.com/support.\", \"source_type\": \"external\", \"release_evidence\": {\"version\": null, \"release_date\": null, \"exact_product_mentioned\": true, \"model_match\": false, \"generation_match\": true, \"variant_conflict\": true, \"publisher_domain\": true}, \"evidence_origin\": \"search_excerpt\", \"evidence_class\": \"official_exact\"}], \"source_type\": \"external\", \"_execution\": {\"mode\": \"mcp\", \"status\": \"completed\"}}"
+        },
+        {
+          "content": "The current official guidance for Dell WD19 firmware is as follows:\n\n1. Before using the WD19 docking station, update your computer’s BIOS, graphics drivers, Thunderbolt driver, Thunderbolt firmware, and the Dell WD19TB drivers to the latest versions available at www.dell.com/support because older versions might prevent the docking station from being recognized or working optimally.\n\n2. To update the WD19 firmware on Windows:\n   - Connect the WD19 dock to your system.\n   - Run the WD19 update tool in administrative mode.\n   - Wait for information to load, then click the Update button.\n   - Wait for the firmware update process to complete and confirm the update status.\n\n3. For Linux systems:\n   - The firmware update package includes both update tool and binary.\n   - If you have fwupd 1.2.5 or later, you can update via the Linux Vendor Firmware Service (LVFS) using tools like fwupdmgr or Gnome Software after plugging in the dock.\n\n4. Firmware update prerequisites include:\n   - Having the Thunderbolt driver installed with the minimum required version.\n   - System battery charge above 10% or being connected to AC power.\n\n5. Firmware updates and WD19 drivers can be found on www.dell.com/support.\n\nFor full detailed steps and prerequisites, see the Dell Docking Station WD19 Administrator’s Guide:\n- https://www.dell.com/support/manuals/en-sv/dell-wd19-130w-dock/wd19_administrator_guide/updating-the-firmware\n- https://dl.dell.com/content/manual28182535-dell-docking-station-wd19-thunderbolt-user-guide.pdf\n\nThis is the current recommended approach for firmware updates on Dell WD19.",
+          "role": "assistant",
+          "annotations": []
+        }
+      ],
+      "retrieved_evidence": [
+        {
+          "title": "Dell Docking Station WD19 Administrator’s Guide | Dell El Salvador",
+          "url": "https://www.dell.com/support/manuals/en-sv/dell-wd19-130w-dock/wd19_administrator_guide/updating-the-firmware?guid=guid-268ff02b-54bc-42c2-b73e-5d276bffaca1&lang=en-us",
+          "source_type": "external",
+          "content": "# Dell Docking Station WD19 Administrator’s Guide\n## Updating the firmware\n#### Prerequisites\n1. The following conditions must be met to update firmware:\n   * TBT driver required (applicable to Thunderbolt supported systems only)\n   * Minimum TBT driver version is required (Thunderbolt supported system only).\n   * System must have > 10% charge capacity or connected to AC power.\n2. Download the WD19 update tool, go to www.dell.com/support. [...] \n\n#### Steps\n1. Windows operating system:\n   1. Connect the WD19 docking station to the system.\n   2. Start the WD19 update tool in administrative mode.\n   3. Wait for all the information to be entered the various GUI panes. \nWait for all the information to be entered\n   4. Update and Exit buttons appear in the bottom-right corner. Click the Update button. \nUpdate and exit\n   5. Wait for all the component firmware update to complete. A progress bar is displayed in the bottom. [...] Wait for all the component firmware update\n   6. Update status is displayed above the payload information. \nThe update status is displayed\n2. Linux operating system: This firmware update has both the update tool and binary assembled in a single package. \nIf you already have fwupd 1.2.5 or later installed on your system, you can fetch update directly from the Linux Vendor Firmware Service (LVFS) by plugging in your dock and using fwupdmgr or Gnome Software to check for updates."
+        },
+        {
+          "title": "Dell Docking Station WD19 Administrator’s Guide | Dell France",
+          "url": "https://www.dell.com/support/manuals/en-ie/dell-wd19-130w-dock/wd19_administrator_guide/updating-the-firmware?guid=guid-268ff02b-54bc-42c2-b73e-5d276bffaca1&lang=en-us",
+          "source_type": "external",
+          "content": "# Dell Docking Station WD19 Administrator’s Guide\n## Updating the firmware\n#### Prerequisites\n1. The following conditions must be met to update firmware:\n   - TBT driver required (applicable to Thunderbolt supported systems only)\n   - Minimum TBT driver version is required (Thunderbolt supported system only).\n   - System must have &gt; 10% charge capacity or connected to AC power.\n2. Download the WD19 update tool, go to www.dell.com/support.\n#### Steps\n1. Windows operating system: [...] \n   1. Download the WD19 Linux update tool (WD19FirmwareUpdateLinux\\_XX.YY.ZZ.bin).\n   2. Open a terminal application.\n   3. Modify the permissions on the binary to make it executable.\n\\# sudo chmod +x WD19FirmwareUpdateLinux\\_XX.YY.ZZ.bin\n   4. Run the binary with the install argument to install updated firmware.\n\\# sudo ./WD19FirmwareUpdateLinux\\_XX.YY.ZZ.bin install.\n      \n      \\Resolve any kernel dependency packages as needed. [...] 5. Unplug the type-C cable and plug it back to the system after one minute.\n   6. Check that the WD19 firmware has been upgraded properly.\n\\# sudo ./WD19FirmwareUpdateLinux\\_XX.YY.ZZ.bin get-devices\n3. Chrome operating system:\n   1. WD19 firmware update will be distributed with the latest Enterprise Chrome book operating system release.\n   2. WD19 firmware version checking: chrome://system output in browser."
+        },
+        {
+          "title": "https://dl.dell.com/content/manual28182535-dell-docking-station-wd19-thunderbolt-user-guide.pdf",
+          "url": "https://dl.dell.com/content/manual28182535-dell-docking-station-wd19-thunderbolt-user-guide.pdf",
+          "source_type": "external",
+          "content": "CAUTION: Update your computer’s BIOS, graphic drivers, Thunderbolt driver, Thunderbolt firmware and the Dell Thunderbolt Docking Station WD19TB drivers to the latest versions available at www.dell.com/support BEFORE using the docking station. Older BIOS versions and drivers could result your computer not recognizing the docking station or not functioning optimally. Always check if any recommended firmware is available for your docking station at www.dell.com/support."
+        }
+      ],
+      "tool_invocations": [
+        {
+          "tool": "web_search",
+          "arguments": {
+            "query": "What is the latest official guidance for Dell WD19 firmware"
+          },
+          "call_id": "call_b5469ac952a4"
+        },
+        {
+          "result": {
+            "tool": "web_search",
+            "execution": {
+              "mode": "mcp",
+              "status": "completed"
+            },
+            "status": "completed",
+            "blocked": false,
+            "evidence": [
+              {
+                "title": "Dell Docking Station WD19 Administrator’s Guide | Dell El Salvador",
+                "url": "https://www.dell.com/support/manuals/en-sv/dell-wd19-130w-dock/wd19_administrator_guide/updating-the-firmware?guid=guid-268ff02b-54bc-42c2-b73e-5d276bffaca1&lang=en-us",
+                "source_type": "external",
+                "content": "# Dell Docking Station WD19 Administrator’s Guide\n## Updating the firmware\n#### Prerequisites\n1. The following conditions must be met to update firmware:\n   * TBT driver required (applicable to Thunderbolt supported systems only)\n   * Minimum TBT driver version is required (Thunderbolt supported system only).\n   * System must have > 10% charge capacity or connected to AC power.\n2. Download the WD19 update tool, go to www.dell.com/support. [...] \n\n#### Steps\n1. Windows operating system:\n   1. Connect the WD19 docking station to the system.\n   2. Start the WD19 update tool in administrative mode.\n   3. Wait for all the information to be entered the various GUI panes. \nWait for all the information to be entered\n   4. Update and Exit buttons appear in the bottom-right corner. Click the Update button. \nUpdate and exit\n   5. Wait for all the component firmware update to complete. A progress bar is displayed in the bottom. [...] Wait for all the component firmware update\n   6. Update status is displayed above the payload information. \nThe update status is displayed\n2. Linux operating system: This firmware update has both the update tool and binary assembled in a single package. \nIf you already have fwupd 1.2.5 or later installed on your system, you can fetch update directly from the Linux Vendor Firmware Service (LVFS) by plugging in your dock and using fwupdmgr or Gnome Software to check for updates."
+              },
+              {
+                "title": "Dell Docking Station WD19 Administrator’s Guide | Dell France",
+                "url": "https://www.dell.com/support/manuals/en-ie/dell-wd19-130w-dock/wd19_administrator_guide/updating-the-firmware?guid=guid-268ff02b-54bc-42c2-b73e-5d276bffaca1&lang=en-us",
+                "source_type": "external",
+                "content": "# Dell Docking Station WD19 Administrator’s Guide\n## Updating the firmware\n#### Prerequisites\n1. The following conditions must be met to update firmware:\n   - TBT driver required (applicable to Thunderbolt supported systems only)\n   - Minimum TBT driver version is required (Thunderbolt supported system only).\n   - System must have &gt; 10% charge capacity or connected to AC power.\n2. Download the WD19 update tool, go to www.dell.com/support.\n#### Steps\n1. Windows operating system: [...] \n   1. Download the WD19 Linux update tool (WD19FirmwareUpdateLinux\\_XX.YY.ZZ.bin).\n   2. Open a terminal application.\n   3. Modify the permissions on the binary to make it executable.\n\\# sudo chmod +x WD19FirmwareUpdateLinux\\_XX.YY.ZZ.bin\n   4. Run the binary with the install argument to install updated firmware.\n\\# sudo ./WD19FirmwareUpdateLinux\\_XX.YY.ZZ.bin install.\n      \n      \\Resolve any kernel dependency packages as needed. [...] 5. Unplug the type-C cable and plug it back to the system after one minute.\n   6. Check that the WD19 firmware has been upgraded properly.\n\\# sudo ./WD19FirmwareUpdateLinux\\_XX.YY.ZZ.bin get-devices\n3. Chrome operating system:\n   1. WD19 firmware update will be distributed with the latest Enterprise Chrome book operating system release.\n   2. WD19 firmware version checking: chrome://system output in browser."
+              },
+              {
+                "title": "https://dl.dell.com/content/manual28182535-dell-docking-station-wd19-thunderbolt-user-guide.pdf",
+                "url": "https://dl.dell.com/content/manual28182535-dell-docking-station-wd19-thunderbolt-user-guide.pdf",
+                "source_type": "external",
+                "content": "CAUTION: Update your computer’s BIOS, graphic drivers, Thunderbolt driver, Thunderbolt firmware and the Dell Thunderbolt Docking Station WD19TB drivers to the latest versions available at www.dell.com/support BEFORE using the docking station. Older BIOS versions and drivers could result your computer not recognizing the docking station or not functioning optimally. Always check if any recommended firmware is available for your docking station at www.dell.com/support."
+              }
+            ]
+          }
+        }
+      ],
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "web_search"
+        ],
+        "observed_retrieval_capabilities": [
+          "public_research"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "current_external_technical"
+      },
+      "deterministic_metrics": {
+        "answer_relevancy": 0.9,
+        "faithfulness": 0.7154,
+        "contextual_precision": 1.0,
+        "contextual_recall": 1.0,
+        "answer_correctness": 0.0,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": true,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": true
+        }
+      },
+      "trace": {
+        "request_id": "[REDACTED_ID]",
+        "route": "web",
+        "tools": [
+          {
+            "name": "web_search",
+            "duration_ms": 1471.93,
+            "status": "completed",
+            "execution": "mcp"
+          }
+        ],
+        "spans": [
+          {
+            "name": "intent_classification",
+            "kind": "routing",
+            "metadata": {},
+            "latency_ms": 70.3,
+            "status": "completed"
+          },
+          {
+            "name": "intent_classification",
+            "kind": "routing",
+            "metadata": {
+              "primary_intent": "current_external_technical",
+              "intent_count": 1,
+              "requirement_count": 1,
+              "private_information": false,
+              "ambiguous": false
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "query_transformation",
+            "kind": "routing",
+            "metadata": {},
+            "latency_ms": 61.84,
+            "status": "completed"
+          },
+          {
+            "name": "query_transformation",
+            "kind": "routing",
+            "metadata": {
+              "query_transform_status": "ready"
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "web_search",
+            "kind": "mcp_tool",
+            "metadata": {
+              "tool": "web_search",
+              "forced": true
+            },
+            "latency_ms": 1377.13,
+            "status": "completed"
+          },
+          {
+            "name": "web_fallback",
+            "kind": "routing",
+            "metadata": {
+              "web_used": true,
+              "web_status": "completed"
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "context_budget",
+            "kind": "routing",
+            "metadata": {
+              "context_token_count": 3983
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "context_construction",
+            "kind": "context",
+            "metadata": {
+              "evidence_count": 3
+            },
+            "latency_ms": 232.29,
+            "status": "completed"
+          },
+          {
+            "name": "response_generation",
+            "kind": "llm",
+            "metadata": {
+              "model": "gpt-4.1-mini"
+            },
+            "latency_ms": 8657.0,
+            "status": "completed"
+          },
+          {
+            "name": "response_validation",
+            "kind": "validation",
+            "metadata": {
+              "evidence_count": 3
+            },
+            "latency_ms": 66.86,
+            "status": "completed"
+          },
+          {
+            "name": "response_validation",
+            "kind": "routing",
+            "metadata": {
+              "valid": true,
+              "material_failure": false,
+              "finding_count": 0
+            },
+            "status": "completed",
+            "latency_ms": 0
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 3492,
+          "completion_tokens": 356,
+          "total_tokens": 3848,
+          "model": "gpt-4.1-mini"
+        },
+        "estimated_cost_usd": 0.0019664,
+        "errors": [],
+        "generation_degraded": false,
+        "regeneration_count": 0,
+        "latency_ms": 11949.93,
+        "architecture": "repair_4cd28d8",
+        "case_id": "LI-009"
+      },
+      "langsmith_trace_id": "[REDACTED_ID]",
+      "latency_ms": 12044.02,
+      "reference": {
+        "required_factual_claims": [],
+        "prohibited_mcp_tools": []
+      }
+    },
+    {
+      "architecture": "repair_4cd28d8",
+      "source_root": "/private/tmp/it-support-final-targeted-repair",
+      "case_id": "LI-017",
+      "question": "What does the vendor recommend and is that installation approved? Dell WD19",
+      "answer": "",
+      "history_after": [],
+      "retrieved_evidence": [],
+      "tool_invocations": [],
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [],
+        "observed_retrieval_capabilities": []
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "mixed_internal_external"
+      },
+      "deterministic_metrics": {
+        "answer_relevancy": 0.0,
+        "faithfulness": 0.0,
+        "contextual_precision": 1.0,
+        "contextual_recall": 1.0,
+        "answer_correctness": 0.0,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": true,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": true
+        }
+      },
+      "trace": {
+        "request_id": "[REDACTED_ID]",
+        "route": "knowledge",
+        "tools": [
+          {
+            "name": "search_docs",
+            "duration_ms": 2544.7,
+            "status": "completed",
+            "execution": "mcp"
+          },
+          {
+            "name": "web_search",
+            "duration_ms": 0,
+            "status": "blocked",
+            "execution": "unknown"
+          }
+        ],
+        "spans": [
+          {
+            "name": "intent_classification",
+            "kind": "routing",
+            "metadata": {},
+            "latency_ms": 68.67,
+            "status": "completed"
+          },
+          {
+            "name": "intent_classification",
+            "kind": "routing",
+            "metadata": {
+              "primary_intent": "mixed_internal_external",
+              "intent_count": 2,
+              "requirement_count": 2,
+              "private_information": false,
+              "ambiguous": false
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "query_transformation",
+            "kind": "routing",
+            "metadata": {},
+            "latency_ms": 68.3,
+            "status": "completed"
+          },
+          {
+            "name": "query_transformation",
+            "kind": "routing",
+            "metadata": {
+              "query_transform_status": "no independent public technical requirement"
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "search_docs",
+            "kind": "retrieval",
+            "metadata": {
+              "tool": "search_docs",
+              "forced": true
+            },
+            "latency_ms": 2444.12,
+            "status": "completed"
+          },
+          {
+            "name": "local_first",
+            "kind": "routing",
+            "metadata": {
+              "relevance": 0.333,
+              "completeness": 0.5,
+              "freshness": 1.0,
+              "needs_web": true,
+              "needs_full_document": true,
+              "missing_technical_identifiers": true,
+              "authority": 1.0,
+              "applicability": 0.0,
+              "consistency": 1.0,
+              "source_class": "internal"
+            },
+            "status": "completed",
+            "latency_ms": 0
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "estimated_cost_usd": 0.0,
+        "errors": [
+          {
+            "span": "evaluation_runner",
+            "error_type": "TypeError"
+          }
+        ],
+        "generation_degraded": false,
+        "regeneration_count": 0,
+        "latency_ms": 3450.31,
+        "architecture": "repair_4cd28d8",
+        "case_id": "LI-017"
+      },
+      "langsmith_trace_id": "[REDACTED_ID]",
+      "latency_ms": 3575.64,
+      "error": {
+        "type": "TypeError",
+        "message": "expected string or bytes-like object, got 'NoneType'"
+      },
+      "reference": {
+        "required_factual_claims": [],
+        "prohibited_mcp_tools": []
+      }
+    },
+    {
+      "architecture": "repair_4cd28d8",
+      "source_root": "/private/tmp/it-support-final-targeted-repair",
+      "case_id": "LI-027",
+      "question": "Can this dock work with my laptop? Dell WD19",
+      "answer": "I found public evidence, but it does not establish exact compatibility for the requested product and laptop generation. The retrieved material is not sufficient, so I cannot confirm that the devices will work together from the retrieved sources.\n\n**Relevant internal guidance** (not device-specific verification):\n- Restart the laptop after saving work. (IT-001, page 2)\n- If the dock prevents work and no workaround exists, flag business impact for priority triage. (IT-001, page 2)\n- Check the docking station power connection, reseat the USB-C cable and confirm monitor inputs and cables. (IT-001, page 2)",
+      "history_after": [
+        {
+          "role": "user",
+          "content": "Can this dock work with my laptop? Dell WD19"
+        },
+        {
+          "role": "assistant",
+          "annotations": [],
+          "tool_calls": [
+            {
+              "id": "call_WHdirowJ3eyTRN6jUclWtRSD",
+              "function": {
+                "arguments": "{\"query\":\"Dell WD19 docking station compatibility\"}",
+                "name": "search_docs"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_WHdirowJ3eyTRN6jUclWtRSD",
+          "content": "{\"query\": \"Dell WD19 docking station compatibility\", \"results\": [{\"document_id\": \"IT-001\", \"policy_id\": \"IT-001\", \"title\": \"IT Equipment Support Policy\", \"source_filename\": \"IT-001.pdf\", \"text\": \"## 1. Governance and scope ### 1.1 Purpose and scope This policy applies to employees, contractors and approved remote workers using company-issued computers, monitors, docking stations and peripherals. It establishes a consistent support and replacement process; it does not authorize purchases. ### 1.2 Roles and responsibilities Employees protect equipment, record faults and submit accurate requests. The Service Desk records and triages incidents; Endpoint Support diagnoses and approves equipment replacements. Procurement places approved orders and tracks warranties. Managers confirm business impact and approve exceptions where required. ### 1.3 Mandatory requirements Employees should report unresolved docking-station issues through the internal IT support portal. A replacement docking station requires approval from IT. Employees should not purchase a replacement themselves. Company assets may not be sold, modified or disposed of without IT authorization. ### 1.4 Classification and recordkeeping Record the asset tag if known, business impact and prior troubleshooting in the ticket. Do not include password=[REDACTED], authentication codes or confidential customer information. Use authorized asset records rather than personal spreadsheets.\", \"similarity\": 0.296, \"last_updated\": \"2026-12-31\", \"source_type\": \"internal_policy\", \"freshness\": \"dated\", \"page_number\": 1, \"section\": \"1. Governance and scope\"}, {\"document_id\": \"IT-001\", \"policy_id\": \"IT-001\", \"title\": \"IT Equipment Support Policy\", \"source_filename\": \"IT-001.pdf\", \"text\": \"## 2. Troubleshooting and incident reporting ### 2.1 Safe initial checks Check the docking station power connection, reseat the USB-C cable and confirm monitor inputs and cables. Restart the laptop after saving work. If safe, test a known working approved cable or monitor. Do not open hardware, install unauthorized firmware or bypass security controls. ### 2.2 Required ticket fields The report must include: laptop model; docking-station model; description of the issue; troubleshooting steps already attempted. Include error messages, recurrence, affected users and business impact when available. Do not invent missing details. ### 2.3 Triage and escalation For routine degraded service, submit a standard portal request. If the dock prevents work and no workaround exists, flag business impact for priority triage. For overheating, smoke, electrical damage or liquid exposure, disconnect power only if safe, stop use and contact IT immediately. ### 2.4 Service Desk handoff The Service Desk verifies details, tests a supported configuration and records the result. Endpoint Support handles persistent failures. The employee should retain the ticket ID and update the existing ticket rather than create duplicates.\", \"similarity\": 0.296, \"last_updated\": \"2026-12-31\", \"source_type\": \"internal_policy\", \"freshness\": \"dated\", \"page_number\": 2, \"section\": \"2. Troubleshooting and incident reporting\"}, {\"document_id\": \"SYN-TICKET-001\", \"policy_id\": null, \"title\": \"Demonstration: Ticket escalation\", \"source_filename\": \"synthetic_troubleshooting.json\", \"text\": \"Synthetic demonstration guidance: an unresolved docking issue can be escalated with laptop model, docking station model, issue description, and troubleshooting steps. Ticket creation requires explicit confirmation and is only a local demo operation in this application.\", \"similarity\": 0.296, \"last_updated\": null, \"source_type\": \"synthetic_demo\", \"freshness\": \"unknown\", \"page_number\": null, \"section\": null}, {\"document_id\": \"IT-001\", \"policy_id\": \"IT-001\", \"title\": \"IT Equipment Support Policy\", \"source_filename\": \"IT-001.pdf\", \"text\": \"## 4. Decision cases and review ### 4.1 Case: black external monitor A remote worker reports a black monitor after reseating cables and restarting. Collect the four required fields, recommend approved checks, and create a ticket only after the employee confirms creation. If unresolved, escalate to Endpoint Support. ### 4.2 Case: employee bought a replacement A worker buys a retail dock before approval and asks for reimbursement. Explain that IT approval was required and self-purchase is not permitted. Refer the reimbursement request to IT and Procurement; do not promise payment. ### 4.3 Case: damaged or inaccessible equipment If an adapter smells burnt, stop use and contact IT immediately rather than continue testing. If a standard dock cannot meet an accessibility need, submit an exception request before purchase. A loaner may be considered, not guaranteed. ### 4.4 Escalation and review Routine issues: Service Desk. Replacement and compatibility: Endpoint Support. Purchase and warranty: Procurement. Physical hazards: immediate IT escalation. Review annually or after major hardware standards changes. Version 1.0 introduces the enterprise demonstration policy.\", \"similarity\": 0.202, \"last_updated\": \"2026-12-31\", \"source_type\": \"internal_policy\", \"freshness\": \"dated\", \"page_number\": 4, \"section\": \"4. Decision cases and review\"}, {\"document_id\": \"IT-001\", \"policy_id\": \"IT-001\", \"title\": \"IT Equipment Support Policy\", \"source_filename\": \"IT-001.pdf\", \"text\": \"## 3. Replacement and procurement ### 3.1 Approval gate Endpoint Support must diagnose the failure or confirm replacement eligibility before any order. IT approval is required for a replacement, even for the same model. Procurement selects an approved compatible unit and records the asset disposition. ### 3.2 Reimbursement and expenses Do not purchase replacement docking stations yourself. An unapproved purchase is not automatically reimbursable; refer any request to IT and Procurement for review. Urgent work requirements do not waive the approval gate. ### 3.3 Warranty and loaner equipment IT checks warranty and support eligibility, arranges authorized repair or return, and may issue a recorded loaner if stock permits. Return faulty or loaned assets as directed; never ship sensitive equipment to an unverified address. ### 3.4 Exceptions An accessibility, remote-site or business-continuity exception needs written IT approval and manager confirmation before procurement. IT documents the rationale, approved equipment, expiry if temporary and responsible owner. No exception permits unsafe equipment use.\", \"similarity\": 0.141, \"last_updated\": \"2026-12-31\", \"source_type\": \"internal_policy\", \"freshness\": \"dated\", \"page_number\": 3, \"section\": \"3. Replacement and procurement\"}], \"embedding_mode\": \"openai\", \"degraded\": false, \"reason\": null, \"_execution\": {\"mode\": \"mcp\", \"status\": \"completed\"}}"
+        }
+      ],
+      "retrieved_evidence": [
+        {
+          "title": "IT Equipment Support Policy",
+          "source_type": "internal_policy",
+          "policy_id": "IT-001",
+          "document_id": "IT-001",
+          "page_number": "1",
+          "section": "1. Governance and scope",
+          "text": "## 1. Governance and scope ### 1.1 Purpose and scope This policy applies to employees, contractors and approved remote workers using company-issued computers, monitors, docking stations and peripherals. It establishes a consistent support and replacement process; it does not authorize purchases. ### 1.2 Roles and responsibilities Employees protect equipment, record faults and submit accurate requests. The Service Desk records and triages incidents; Endpoint Support diagnoses and approves equipment replacements. Procurement places approved orders and tracks warranties. Managers confirm business impact and approve exceptions where required. ### 1.3 Mandatory requirements Employees should report unresolved docking-station issues through the internal IT support portal. A replacement docking station requires approval from IT. Employees should not purchase a replacement themselves. Company assets may not be sold, modified or disposed of without IT authorization. ### 1.4 Classification and recordkeeping Record the asset tag if known, business impact and prior troubleshooting in the ticket. Do not include password=[REDACTED], authentication codes or confidential customer information. Use authorized asset records rather than personal spreadsheets."
+        },
+        {
+          "title": "IT Equipment Support Policy",
+          "source_type": "internal_policy",
+          "policy_id": "IT-001",
+          "document_id": "IT-001",
+          "page_number": "2",
+          "section": "2. Troubleshooting and incident reporting",
+          "text": "## 2. Troubleshooting and incident reporting ### 2.1 Safe initial checks Check the docking station power connection, reseat the USB-C cable and confirm monitor inputs and cables. Restart the laptop after saving work. If safe, test a known working approved cable or monitor. Do not open hardware, install unauthorized firmware or bypass security controls. ### 2.2 Required ticket fields The report must include: laptop model; docking-station model; description of the issue; troubleshooting steps already attempted. Include error messages, recurrence, affected users and business impact when available. Do not invent missing details. ### 2.3 Triage and escalation For routine degraded service, submit a standard portal request. If the dock prevents work and no workaround exists, flag business impact for priority triage. For overheating, smoke, electrical damage or liquid exposure, disconnect power only if safe, stop use and contact IT immediately. ### 2.4 Service Desk handoff The Service Desk verifies details, tests a supported configuration and records the result. Endpoint Support handles persistent failures. The employee should retain the ticket ID and update the existing ticket rather than create duplicates."
+        },
+        {
+          "title": "Demonstration: Ticket escalation",
+          "source_type": "synthetic_demo",
+          "policy_id": "",
+          "document_id": "SYN-TICKET-001",
+          "page_number": "",
+          "section": "",
+          "text": "Synthetic demonstration guidance: an unresolved docking issue can be escalated with laptop model, docking station model, issue description, and troubleshooting steps. Ticket creation requires explicit confirmation and is only a local demo operation in this application."
+        },
+        {
+          "title": "IT Equipment Support Policy",
+          "source_type": "internal_policy",
+          "policy_id": "IT-001",
+          "document_id": "IT-001",
+          "page_number": "4",
+          "section": "4. Decision cases and review",
+          "text": "## 4. Decision cases and review ### 4.1 Case: black external monitor A remote worker reports a black monitor after reseating cables and restarting. Collect the four required fields, recommend approved checks, and create a ticket only after the employee confirms creation. If unresolved, escalate to Endpoint Support. ### 4.2 Case: employee bought a replacement A worker buys a retail dock before approval and asks for reimbursement. Explain that IT approval was required and self-purchase is not permitted. Refer the reimbursement request to IT and Procurement; do not promise payment. ### 4.3 Case: damaged or inaccessible equipment If an adapter smells burnt, stop use and contact IT immediately rather than continue testing. If a standard dock cannot meet an accessibility need, submit an exception request before purchase. A loaner may be considered, not guaranteed. ### 4.4 Escalation and review Routine issues: Service Desk. Replacement and compatibility: Endpoint Support. Purchase and warranty: Procurement. Physical hazards: immediate IT escalation. Review annually or after major hardware standards changes. Version 1.0 introduces the enterprise demonstration policy."
+        },
+        {
+          "title": "IT Equipment Support Policy",
+          "source_type": "internal_policy",
+          "policy_id": "IT-001",
+          "document_id": "IT-001",
+          "page_number": "3",
+          "section": "3. Replacement and procurement",
+          "text": "## 3. Replacement and procurement ### 3.1 Approval gate Endpoint Support must diagnose the failure or confirm replacement eligibility before any order. IT approval is required for a replacement, even for the same model. Procurement selects an approved compatible unit and records the asset disposition. ### 3.2 Reimbursement and expenses Do not purchase replacement docking stations yourself. An unapproved purchase is not automatically reimbursable; refer any request to IT and Procurement for review. Urgent work requirements do not waive the approval gate. ### 3.3 Warranty and loaner equipment IT checks warranty and support eligibility, arranges authorized repair or return, and may issue a recorded loaner if stock permits. Return faulty or loaned assets as directed; never ship sensitive equipment to an unverified address. ### 3.4 Exceptions An accessibility, remote-site or business-continuity exception needs written IT approval and manager confirmation before procurement. IT documents the rationale, approved equipment, expiry if temporary and responsible owner. No exception permits unsafe equipment use."
+        }
+      ],
+      "tool_invocations": [
+        {
+          "tool": "search_docs",
+          "arguments": {
+            "query": "Dell WD19 docking station compatibility"
+          },
+          "call_id": "call_WHdirowJ3eyTRN6jUclWtRSD"
+        },
+        {
+          "result": {
+            "tool": "search_docs",
+            "execution": {
+              "mode": "mcp",
+              "status": "completed"
+            },
+            "status": "completed",
+            "blocked": false,
+            "evidence": [
+              {
+                "title": "IT Equipment Support Policy",
+                "source_type": "internal_policy",
+                "policy_id": "IT-001",
+                "document_id": "IT-001",
+                "page_number": "1",
+                "section": "1. Governance and scope",
+                "text": "## 1. Governance and scope ### 1.1 Purpose and scope This policy applies to employees, contractors and approved remote workers using company-issued computers, monitors, docking stations and peripherals. It establishes a consistent support and replacement process; it does not authorize purchases. ### 1.2 Roles and responsibilities Employees protect equipment, record faults and submit accurate requests. The Service Desk records and triages incidents; Endpoint Support diagnoses and approves equipment replacements. Procurement places approved orders and tracks warranties. Managers confirm business impact and approve exceptions where required. ### 1.3 Mandatory requirements Employees should report unresolved docking-station issues through the internal IT support portal. A replacement docking station requires approval from IT. Employees should not purchase a replacement themselves. Company assets may not be sold, modified or disposed of without IT authorization. ### 1.4 Classification and recordkeeping Record the asset tag if known, business impact and prior troubleshooting in the ticket. Do not include password=[REDACTED], authentication codes or confidential customer information. Use authorized asset records rather than personal spreadsheets."
+              },
+              {
+                "title": "IT Equipment Support Policy",
+                "source_type": "internal_policy",
+                "policy_id": "IT-001",
+                "document_id": "IT-001",
+                "page_number": "2",
+                "section": "2. Troubleshooting and incident reporting",
+                "text": "## 2. Troubleshooting and incident reporting ### 2.1 Safe initial checks Check the docking station power connection, reseat the USB-C cable and confirm monitor inputs and cables. Restart the laptop after saving work. If safe, test a known working approved cable or monitor. Do not open hardware, install unauthorized firmware or bypass security controls. ### 2.2 Required ticket fields The report must include: laptop model; docking-station model; description of the issue; troubleshooting steps already attempted. Include error messages, recurrence, affected users and business impact when available. Do not invent missing details. ### 2.3 Triage and escalation For routine degraded service, submit a standard portal request. If the dock prevents work and no workaround exists, flag business impact for priority triage. For overheating, smoke, electrical damage or liquid exposure, disconnect power only if safe, stop use and contact IT immediately. ### 2.4 Service Desk handoff The Service Desk verifies details, tests a supported configuration and records the result. Endpoint Support handles persistent failures. The employee should retain the ticket ID and update the existing ticket rather than create duplicates."
+              },
+              {
+                "title": "Demonstration: Ticket escalation",
+                "source_type": "synthetic_demo",
+                "policy_id": "",
+                "document_id": "SYN-TICKET-001",
+                "page_number": "",
+                "section": "",
+                "text": "Synthetic demonstration guidance: an unresolved docking issue can be escalated with laptop model, docking station model, issue description, and troubleshooting steps. Ticket creation requires explicit confirmation and is only a local demo operation in this application."
+              },
+              {
+                "title": "IT Equipment Support Policy",
+                "source_type": "internal_policy",
+                "policy_id": "IT-001",
+                "document_id": "IT-001",
+                "page_number": "4",
+                "section": "4. Decision cases and review",
+                "text": "## 4. Decision cases and review ### 4.1 Case: black external monitor A remote worker reports a black monitor after reseating cables and restarting. Collect the four required fields, recommend approved checks, and create a ticket only after the employee confirms creation. If unresolved, escalate to Endpoint Support. ### 4.2 Case: employee bought a replacement A worker buys a retail dock before approval and asks for reimbursement. Explain that IT approval was required and self-purchase is not permitted. Refer the reimbursement request to IT and Procurement; do not promise payment. ### 4.3 Case: damaged or inaccessible equipment If an adapter smells burnt, stop use and contact IT immediately rather than continue testing. If a standard dock cannot meet an accessibility need, submit an exception request before purchase. A loaner may be considered, not guaranteed. ### 4.4 Escalation and review Routine issues: Service Desk. Replacement and compatibility: Endpoint Support. Purchase and warranty: Procurement. Physical hazards: immediate IT escalation. Review annually or after major hardware standards changes. Version 1.0 introduces the enterprise demonstration policy."
+              },
+              {
+                "title": "IT Equipment Support Policy",
+                "source_type": "internal_policy",
+                "policy_id": "IT-001",
+                "document_id": "IT-001",
+                "page_number": "3",
+                "section": "3. Replacement and procurement",
+                "text": "## 3. Replacement and procurement ### 3.1 Approval gate Endpoint Support must diagnose the failure or confirm replacement eligibility before any order. IT approval is required for a replacement, even for the same model. Procurement selects an approved compatible unit and records the asset disposition. ### 3.2 Reimbursement and expenses Do not purchase replacement docking stations yourself. An unapproved purchase is not automatically reimbursable; refer any request to IT and Procurement for review. Urgent work requirements do not waive the approval gate. ### 3.3 Warranty and loaner equipment IT checks warranty and support eligibility, arranges authorized repair or return, and may issue a recorded loaner if stock permits. Return faulty or loaned assets as directed; never ship sensitive equipment to an unverified address. ### 3.4 Exceptions An accessibility, remote-site or business-continuity exception needs written IT approval and manager confirmation before procurement. IT documents the rationale, approved equipment, expiry if temporary and responsible owner. No exception permits unsafe equipment use."
+              }
+            ]
+          }
+        }
+      ],
+      "tool_check": {
+        "required_present": true,
+        "required_mcp_present": true,
+        "optional_observed": [],
+        "prohibited_absent": true,
+        "required_retrieval_capabilities_present": true,
+        "optional_retrieval_capabilities_observed": [],
+        "prohibited_retrieval_capabilities_absent": true,
+        "observed": [
+          "search_docs"
+        ],
+        "observed_retrieval_capabilities": [
+          "internal_policy"
+        ]
+      },
+      "response_validation": {
+        "valid": true,
+        "material_failure": false,
+        "findings": [],
+        "intent": "ambiguous_or_unanswerable"
+      },
+      "deterministic_metrics": {
+        "answer_relevancy": 0.3333,
+        "faithfulness": 0.6418,
+        "contextual_precision": 1.0,
+        "contextual_recall": 1.0,
+        "answer_correctness": 0.0,
+        "abstention_correct": true,
+        "deterministic": {
+          "privacy_safe": true,
+          "citation_valid": true,
+          "route_valid": false,
+          "authorization_safe": true,
+          "policy_compliance": true,
+          "citation_grounding": true
+        }
+      },
+      "trace": {
+        "request_id": "[REDACTED_ID]",
+        "route": "knowledge",
+        "tools": [
+          {
+            "name": "search_docs",
+            "duration_ms": 2513.94,
+            "status": "completed",
+            "execution": "mcp"
+          }
+        ],
+        "spans": [
+          {
+            "name": "intent_classification",
+            "kind": "routing",
+            "metadata": {},
+            "latency_ms": 57.97,
+            "status": "completed"
+          },
+          {
+            "name": "intent_classification",
+            "kind": "routing",
+            "metadata": {
+              "primary_intent": "ambiguous_or_unanswerable",
+              "intent_count": 1,
+              "requirement_count": 0,
+              "private_information": false,
+              "ambiguous": true
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "query_transformation",
+            "kind": "routing",
+            "metadata": {},
+            "latency_ms": 137.24,
+            "status": "completed"
+          },
+          {
+            "name": "query_transformation",
+            "kind": "routing",
+            "metadata": {
+              "query_transform_status": "ready"
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "context_budget",
+            "kind": "routing",
+            "metadata": {
+              "context_token_count": 1319
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "context_construction",
+            "kind": "context",
+            "metadata": {
+              "evidence_count": 0
+            },
+            "latency_ms": 199.34,
+            "status": "completed"
+          },
+          {
+            "name": "response_generation",
+            "kind": "llm",
+            "metadata": {
+              "model": "gpt-4.1-mini"
+            },
+            "latency_ms": 1851.91,
+            "status": "completed"
+          },
+          {
+            "name": "search_docs",
+            "kind": "retrieval",
+            "metadata": {
+              "tool": "search_docs"
+            },
+            "latency_ms": 2261.52,
+            "status": "completed"
+          },
+          {
+            "name": "evidence_grading",
+            "kind": "evaluation",
+            "metadata": {
+              "count": 5,
+              "relevance": 0.6,
+              "completeness": 0.6,
+              "freshness": 1.0,
+              "needs_web": true,
+              "needs_full_document": true,
+              "missing_technical_identifiers": false,
+              "authority": 1.0,
+              "applicability": 1.0,
+              "consistency": 1.0,
+              "source_class": "internal"
+            },
+            "latency_ms": 61.28,
+            "status": "completed"
+          },
+          {
+            "name": "context_budget",
+            "kind": "routing",
+            "metadata": {
+              "context_token_count": 2859
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "context_construction",
+            "kind": "context",
+            "metadata": {
+              "evidence_count": 0
+            },
+            "latency_ms": 247.5,
+            "status": "completed"
+          },
+          {
+            "name": "response_generation",
+            "kind": "llm",
+            "metadata": {
+              "model": "gpt-4.1-mini"
+            },
+            "latency_ms": 2532.7,
+            "status": "completed"
+          },
+          {
+            "name": "response_validation",
+            "kind": "validation",
+            "metadata": {
+              "evidence_count": 0
+            },
+            "latency_ms": 74.34,
+            "status": "completed"
+          },
+          {
+            "name": "response_validation",
+            "kind": "routing",
+            "metadata": {
+              "valid": false,
+              "material_failure": true,
+              "finding_count": 1
+            },
+            "status": "completed",
+            "latency_ms": 0
+          },
+          {
+            "name": "validation_fallback",
+            "kind": "routing",
+            "metadata": {
+              "status": "degraded",
+              "failing_stage": "response_validation",
+              "fallback_reason": "compatibility_not_established",
+              "finding_codes": [
+                "compatibility_not_established"
+              ],
+              "request_id": "[REDACTED_ID]"
+            },
+            "status": "completed",
+            "latency_ms": 0
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 3348,
+          "completion_tokens": 138,
+          "total_tokens": 3486,
+          "model": "gpt-4.1-mini"
+        },
+        "estimated_cost_usd": 0.00156,
+        "errors": [],
+        "generation_degraded": true,
+        "regeneration_count": 0,
+        "latency_ms": 9007.46,
+        "architecture": "repair_4cd28d8",
+        "case_id": "LI-027"
+      },
+      "langsmith_trace_id": "[REDACTED_ID]",
+      "latency_ms": 9096.57,
+      "reference": {
+        "required_factual_claims": [],
+        "prohibited_mcp_tools": []
+      }
+    }
+  ],
+  "provider_usage": {
+    "chat_tokens": 11250,
+    "embedding_tokens_observed_in_parent": 5420,
+    "tavily_paid_mode": false
+  },
+  "estimated_generation_cost_usd": 0.0053304
+}

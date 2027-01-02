@@ -41,6 +41,12 @@ def build_context_package(intent, local_results=None, public_results=None, grade
 
     requirement_text = " ".join(getattr(item, "query", "") for item in getattr(intent, "requirements", ()))
     terms = {term for term in requirement_text.lower().split() if len(term) > 2}
+    requirements = [
+        {"kind": getattr(item, "kind", "unknown"),
+         "source_scope": getattr(item, "source_scope", "unknown"),
+         "query": getattr(item, "query", "")}
+        for item in getattr(intent, "requirements", ())
+    ]
 
     internal = rank([item for item in (local_results or [])
                      if item.get("source_type") in {"internal_policy", "internal_document"}
@@ -74,7 +80,8 @@ def build_context_package(intent, local_results=None, public_results=None, grade
         uncertainty.append("public technical evidence is unavailable")
     return {
         "user_intent": getattr(intent, "primary", "unknown"),
-        "requirements": [getattr(item, "kind", "unknown") for item in getattr(intent, "requirements", ())],
+        "requirements": [item["kind"] for item in requirements],
+        "independent_requirements": requirements,
         "internal_policy": internal,
         "external_technical": external,
         "policy_precedence": "internal policy governs employee authorization",
