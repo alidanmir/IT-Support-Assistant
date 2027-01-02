@@ -86,10 +86,11 @@ _INTERNAL_CUES = re.compile(
     re.I,
 )
 _PUBLIC_CUES = re.compile(
-    r"\b(?:latest|current|recent|newest|official|vendor|public|online|web|research|"
+    r"\b(?:latest|current|recent|newest|official(?:ly)?|vendor|public|online|web|research|"
     r"firmware|driver|bios|release notes?|compatib(?:ility|le)|technical documentation)\b",
     re.I,
 )
+_RECOMMENDATION_CUE = re.compile(r"\brecommend\w*\b", re.I)
 _TECHNICAL_CUES = re.compile(
     r"\b(?:display(?:s)?|monitor(?:s)?|screen(?:s)?|dock(?:ing)?|usb[- ]?c|windows|macos|linux|python|terraform|network|error|"
     r"troubleshoot(?:ing)?|not working|not detect(?:ed|ing)|disconnect(?:ed|s|ing)?|"
@@ -164,6 +165,14 @@ def lightweight_retrieval_plan(question: str, history: Iterable[dict] | None = N
     compatibility = bool(_COMPATIBILITY_CUES.search(text))
     named_hardware = bool(_HARDWARE_CUES.search(text))
     public = bool(_PUBLIC_CUES.search(text) and (technical or named_hardware))
+    # Recommendation wording is public only when it is not a company-policy
+    # request. This preserves local authorization questions while recognizing
+    # natural manufacturer phrasing such as "What does Dell recommend?".
+    public = public or bool(
+        _RECOMMENDATION_CUE.search(text)
+        and not _INTERNAL_CUES.search(text)
+        and (technical or named_hardware)
+    )
     # A hardware/software compatibility question is independently public even
     # when the user says only "support", "connect" or "work with". Product
     # names and natural-language plural forms must not be required to match a
