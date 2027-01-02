@@ -843,7 +843,7 @@ def _offline_support(question, history, client, policies, owner_session_id=None,
     else:
         intro = "AI response generation is temporarily unavailable. Here are the relevant retrieved excerpts; I cannot synthesize or verify additional technical advice right now."
     public_grade = state.get("public_grade") or {}
-    if (state.get("web_used") and public_grade
+    if (fallback_reason != "compatibility_not_established" and state.get("web_used") and public_grade
             and (public_grade.get("authority", 1) < 0.65
                  or public_grade.get("applicability", 1) < 0.65)):
         intro = (
@@ -901,7 +901,8 @@ def _offline_support(question, history, client, policies, owner_session_id=None,
             break
     if excerpts:
         intro += "\n\n**Relevant internal guidance** (not device-specific verification):\n" + "\n".join(excerpts)
-    if state.get("web_used") and not state.get("external_unavailable"):
+    if (state.get("web_used") and not state.get("external_unavailable")
+            and fallback_reason not in {"compatibility_not_established", "response_validation_failed"}):
         web = [item for result in results for item in result.get("results", [])
                if isinstance(item, dict) and item.get("url")]
         if web:
@@ -1291,8 +1292,10 @@ def _maybe_append_web_fallback(question, messages, client, policies, budget, tra
                               status=_tool_status(fetched),
                               execution=fetched.get("_execution", {}).get("mode") if isinstance(fetched, dict) else None)
             _append_tool_exchange(messages, "fetch_page", {"url": url}, fetched)
-    state["public_results"] = public_results
-    state["public_grade"] = grade_evidence(query, public_results)
+    # Deduplicate every search/fetch branch before grading, validation, or
+    # citation rendering. Locale variants remain alternate URLs on one source.
+    state["public_results"] = rank_public_evidence(query, public_results) if public_results else []
+    state["public_grade"] = grade_evidence(query, state["public_results"])
     state["web_used"] = True
     state["external_unavailable"] = not bool(result.get("results"))
     trace.record_decision({"web_used": True, "web_status": _tool_status(result)}, "web_fallback")
