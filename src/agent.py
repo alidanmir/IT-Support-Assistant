@@ -987,11 +987,20 @@ def _has_explicit_confirmation(question, history):
         return False
     if re.search(r"\b(?:no|not|never|don't|do not|cancel|stop|wait|unless|if)\b", text):
         return False
-    return bool(re.fullmatch(
+    if re.search(r"\b(?:different|changed|instead|new\s+(?:details|laptop|dock|model))\b", text):
+        return False
+    if re.fullmatch(
         r"(?:yes|y|confirm|confirmed|go ahead|proceed|do it|please do)"
         r"(?:[,. ]+(?:please )?(?:create|submit|open)(?: another| the| a| this)?"
         r"(?: (?:local|demo|support))* ticket(?: (?:now|please|with the exact same details))?)?[.! ]*"
         r"|(?:please )?(?:create|submit|open) (?:the|this|a|another) (?:support )?ticket(?: now| please)?[.! ]*",
+        text,
+    ):
+        return True
+    return bool(re.fullmatch(
+        r"(?:yes|y)[,. ]+(?:i\s+)?confirm(?:ed)?[.! ]+"
+        r"(?:please\s+)?(?:proceed|go ahead)\b.*\b"
+        r"(?:create|creating|submit|submitting|open|opening)\b.*\bticket\b.*[.! ]*",
         text,
     ))
 

@@ -1,6 +1,9 @@
+import json
 from types import SimpleNamespace
 
-from src.agent import support_chat
+import pytest
+
+from src.agent import _has_explicit_confirmation, _offline_support, support_chat
 from src.intent import classify_intent
 from src.retrieval_planner import lightweight_retrieval_plan
 from src.routing import external_information_required, requires_corrective_rag
@@ -100,6 +103,47 @@ def test_mixed_planner_keeps_independent_public_requirement_for_other_manufactur
     assert "HP EliteBook" in plan.public_query
 
 
+@pytest.mark.parametrize("question", [
+    "What does Dell officially recommend before using a Dell WD19 docking station?",
+    "What does Dell recommend before using a Dell WD19 docking station?",
+    "What does the vendor recommend for a Dell WD19 dock?",
+])
+def test_vendor_recommendation_variations_require_public_research(question):
+    plan = lightweight_retrieval_plan(question)
+    assert plan.public_required
+    assert plan.public_query
+    assert "company" not in plan.public_query.lower()
+
+
+def test_policy_recommendation_remains_internal_only():
+    plan = lightweight_retrieval_plan(
+        "What does company policy recommend before replacing a docking station?"
+    )
+    assert plan.internal_required
+    assert not plan.public_required
+
+
+def test_public_failure_fallback_does_not_attribute_internal_guidance_to_dell():
+    question = "What does Dell officially recommend before using a Dell WD19 docking station?"
+    messages = [
+        {"role": "system", "content": "system"},
+        {"role": "user", "content": question},
+        {"role": "tool", "content": json.dumps({"results": [{
+            "policy_id": "IT-001", "page_number": 2,
+            "text": "Check the docking station power connection and monitor cables.",
+            "source_type": "internal_policy",
+        }]})},
+    ]
+    answer = _offline_support(
+        question, [], None, [], messages=messages,
+        state={"external_unavailable": True, "public_required": True,
+               "public_retrieval_status": "attempted_unsuccessful", "prefetched": True},
+    )
+    assert "internal documentation supports" in answer
+    assert "Dell recommends" not in answer
+    assert "manufacturer" not in answer.lower()
+
+
 def test_policy_guard_distinguishes_unauthorized_from_all_firmware():
     from src import agent
 
@@ -141,6 +185,48 @@ def test_confirmed_ticket_is_server_executed_without_model_tool_choice(monkeypat
     assert [call[0] for call in calls] == ["create_dock_ticket"]
     assert calls[0][2]["owner_session_id"] == "session-targeted"
     assert not any(message.get("role") == "tool" and "get_ticket" in message.get("content", "") for message in history)
+
+
+def test_exact_uat_ticket_confirmation_extracts_user_fields_and_creates_once(monkeypatch):
+    import src.agent as agent
+
+    calls = []
+
+    def fake_call(name, arguments, fallback, authorization_context=None):
+        del fallback
+        calls.append((name, arguments, authorization_context))
+        return {"ticket_id": "DEMO-9010", "status": "open", "_execution": {"mode": "mcp", "status": "completed"}}
+
+    monkeypatch.setenv("IT_SUPPORT_ROUTING_MODE", "planner")
+    monkeypatch.setattr(agent, "call_tool_sync", fake_call)
+    history = [
+        {"role": "user", "content": "I need to create a support ticket for my Dell WD19 docking station that is no longer detecting my external monitor."},
+        {"role": "assistant", "content": "Please provide the laptop model, docking station model, issue description, and troubleshooting steps."},
+        {"role": "user", "content": "This is a UAT test ticket. Name: UAT Test User. Laptop model: UAT Test Laptop. Troubleshooting already tried: checked docking station power, reseated the USB-C cable, confirmed monitor input and cables, restarted the laptop, and tested a known working approved cable/monitor. The Dell WD19 still does not detect the external monitor."},
+        {"role": "assistant", "content": "I have all four required details. Please explicitly confirm if you want me to create this UAT test ticket."},
+    ]
+    question = "Yes, I confirm. Please proceed with creating this support ticket as a UAT test ticket with the details summarized above."
+    assert _has_explicit_confirmation(question, history)
+    assert extract_ticket_details(history)["issue_description"] == "no longer detecting my external monitor"
+
+    answer = support_chat(question, history, object(), [], owner_session_id="uat-session-v101")
+    assert "DEMO-9010" in answer
+    assert [call[0] for call in calls] == ["create_dock_ticket"]
+    assert calls[0][1]["issue_description"] == "no longer detecting my external monitor"
+    assert calls[0][2]["owner_session_id"] == "uat-session-v101"
+
+
+@pytest.mark.parametrize("confirmation", [
+    "Yes, I confirm. Please proceed with creating this support ticket as a UAT test ticket with the details summarized above.",
+    "Yes, I confirm. Go ahead with creating the support ticket using the details above.",
+])
+def test_natural_confirmations_require_the_immediate_confirmation_prompt(confirmation):
+    history = [{
+        "role": "assistant",
+        "content": "All required details are present. Please explicitly confirm if you want me to create this ticket.",
+    }]
+    assert _has_explicit_confirmation(confirmation, history)
+    assert not _has_explicit_confirmation(confirmation, [])
 
 
 def test_confirmed_ticket_with_missing_user_field_is_not_authorized():

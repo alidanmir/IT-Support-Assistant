@@ -91,6 +91,10 @@ def extract_ticket_details(history):
     )
     if not issue:
         issue = last_match(r"\bwith\s+(?:a|an)\s+([^.;\n]+)")
+    if not issue:
+        issue = last_match(
+            r"\b(?:docking[- ]station|dock)\b[^.;\n]{0,80}?\b(?:that|which)\s+(?:is|has been)\s+([^.;\n]+)"
+        )
 
     troubleshooting = last_match(
         r"\b((?:I|we)\s+(?:have\s+)?(?:reseated|restarted|reconnected|checked|tried|tested|updated|reinstalled|swapped|reset|power[- ]cycled|unplugged)[^.;\n]*)"
