@@ -854,6 +854,7 @@ def _offline_support(question, history, client, policies, owner_session_id=None,
     # Rank short evidence sentences (not entire pages); preserve exact page IDs.
     words = set(re.findall(r"[a-z0-9]+", question.lower())) - {
         "the", "a", "an", "my", "i", "is", "are", "not", "how", "can", "this", "what", "do", "it", "to", "for", "and", "after",
+        "before", "contact", "contacting", "help", "issue", "issues", "problem", "problems", "support",
     }
     candidates = []
     for item in local:
