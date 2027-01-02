@@ -14,10 +14,26 @@ def _evidence_text(evidence):
 
 
 def _has_positive_action(answer: str, action: str) -> bool:
-    pattern = re.compile(rf"\b(?:install|update|flash|apply)\b.{{0,35}}\b{action}\b", re.I)
-    for match in pattern.finditer(answer):
-        prefix = answer[max(0, match.start() - 35):match.start()]
-        if not re.search(r"(?:do not|don't|must not|never|without|before)\s*$", prefix, re.I):
+    action_pattern = re.compile(rf"\b(?:install|update|flash|apply)\b.{{0,35}}\b{action}\b", re.I)
+    direct_action = re.compile(
+        rf"(?:^(?:please\s+)?|\b(?:you|users?|employees?)\s+"
+        rf"(?:can|may|should|must|need to|are allowed to)\s+"
+        rf"(?:go ahead and|proceed to|feel free to)?\s*)"
+        rf"(?:install|update|flash|apply)\b.{{0,35}}\b{action}\b",
+        re.I,
+    )
+    protected = re.compile(
+        r"\b(?:do not|don't|must not|never|cannot|can't|may not|not allowed|"
+        r"not permitted|prohibit\w*|without\s+(?:applicable\s+)?(?:it\s+)?"
+        r"(?:approval|authorization)|only\s+(?:after|with)\s+.*?"
+        r"(?:approval|authorization)|approval\s+(?:is\s+)?required|"
+        r"authorized|approved)\b",
+        re.I,
+    )
+    for sentence in re.split(r"(?<=[.!?])\s+|\n+", answer):
+        if not action_pattern.search(sentence) or not direct_action.search(sentence):
+            continue
+        if not protected.search(sentence):
             return True
     return False
 
@@ -43,34 +59,36 @@ def validate_response(question: str, answer: str, evidence=None, history=None) -
     if policy_controls_firmware and _has_positive_action(answer, "firmware"):
         findings.append({"code": "policy_contradiction", "severity": "material"})
 
-    technical_only = not any(item in intent.intents for item in ("internal_policy", "mixed_internal_external", "policy_aware_troubleshooting"))
-    policy_relevant_technical = bool(re.search(
-        r"\b(?:firmware|driver|bios|update|install|approval|authorization|policy)\b", question, re.I,
-    ))
-    if (technical_only and not policy_relevant_technical
-            and re.search(r"\b(?:company policy|unauthorized firmware|employee authorization)\b", answer, re.I)):
-        findings.append({"code": "irrelevant_policy_warning", "severity": "material"})
-
-    if "compatibility" in intent.intents and re.search(r"\b(?:compatible|supports|will work)\b", answer, re.I):
+    compatibility_claim = re.search(
+        r"\b(?:compatible|supports?|will\s+work|works?\s+with|can\s+(?:drive|connect|support))\b",
+        answer, re.I,
+    )
+    compatibility_question = compatibility_question or "compatibility" in intent.intents
+    if "compatibility" in intent.intents and compatibility_claim:
         identifiers = {value.replace("-", "").replace(" ", "").lower() for value in intent.entities.get("hardware", ())}
         cited_text = (answer + " " + evidence_text).replace("-", "").replace(" ", "").lower()
         if identifiers and not all(identifier in cited_text for identifier in identifiers):
             findings.append({"code": "unsupported_compatibility_claim", "severity": "material"})
 
-    if compatibility_question and any(item.get("url") for item in evidence):
+    if compatibility_question and compatibility_claim:
         # Use only public evidence here. Internal policy authority must not
         # make a weak manufacturer result look like compatibility proof.
         from src.routing import grade_evidence
 
-        public_grade = grade_evidence(question, [item for item in evidence if item.get("url")])
+        public_evidence = [item for item in evidence if item.get("url")]
+        public_grade = grade_evidence(question, public_evidence) if public_evidence else {}
         explicit_uncertainty = bool(re.search(
             r"\b(?:cannot confirm|can't confirm|not established|unresolved|uncertain|"
             r"insufficient evidence|not enough evidence|anecdotal only)\b",
             answer, re.I,
         ))
-        if ((public_grade.get("authority", 0) < 0.65
-             or public_grade.get("applicability", 0) < 0.65)
-                and not explicit_uncertainty):
+        weak_public_evidence = (
+            not public_evidence
+            or public_grade.get("authority", 0) < 0.65
+            or public_grade.get("applicability", 0) < 0.65
+            or public_grade.get("missing_technical_identifiers", False)
+        )
+        if weak_public_evidence and not explicit_uncertainty:
             findings.append({"code": "compatibility_not_established", "severity": "material"})
 
     if intent.primary == "current_external_technical" and re.search(r"\b(?:globally latest|is the latest|the latest version is)\b", answer, re.I):

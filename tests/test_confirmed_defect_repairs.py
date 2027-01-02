@@ -1,5 +1,6 @@
 """Regression coverage for grounded fallback semantics and source identity."""
 
+import json
 from types import SimpleNamespace
 
 import src.agent as agent
@@ -168,3 +169,22 @@ def test_ticket_authorization_still_requires_explicit_confirmation():
         confirmation_history=[],
     )
     assert "confirmation" in result["error"].lower()
+
+
+def test_keyboard_validation_fallback_does_not_emit_docking_guidance():
+    question = "What basic local checks can I try for a wireless keyboard whose receiver reconnects?"
+    messages = [
+        {"role": "system", "content": agent.SYSTEM_PROMPT},
+        {"role": "user", "content": question},
+        {"role": "tool", "content": json.dumps({"results": [{
+            "policy_id": "IT-001", "page_number": 2,
+            "text": "Employees should report unresolved docking-station issues through the internal IT support portal.",
+        }]})},
+    ]
+    response = agent._offline_support(
+        question, [], None, [], messages=messages,
+        state={"prefetched": True, "web_used": False, "external_unavailable": False},
+        fallback_reason="response_validation_failed",
+    )
+    assert "docking-station" not in response.lower()
+    assert "supporting internal excerpt" in response.lower()

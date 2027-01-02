@@ -74,6 +74,21 @@ def test_weak_public_compatibility_claim_requires_explicit_uncertainty():
     assert not any(item["code"] == "compatibility_not_established" for item in qualified["findings"])
 
 
+def test_natural_drive_two_monitors_wording_requires_exact_applicability():
+    evidence = [{
+        "title": "CalDigit TS4 community report",
+        "url": "https://community.example.test/ts4-framework",
+        "content": "A community report about a TS4 and a Framework Laptop 13.",
+        "source_type": "external",
+    }]
+    result = validate_response(
+        "Can a CalDigit TS4 drive two 4K monitors from a Framework Laptop 13 running Linux?",
+        "Yes, the CalDigit TS4 can drive two 4K monitors from the Framework Laptop 13.",
+        evidence,
+    )
+    assert any(item["code"] == "compatibility_not_established" for item in result["findings"])
+
+
 def test_compatibility_search_uses_bounded_secondary_search_for_community_only_results(monkeypatch):
     calls = []
 

@@ -62,7 +62,7 @@ def test_evidence_grade_reports_authority_applicability_and_consistency():
     assert grade["source_class"] in {"publisher_excerpt", "publisher_page"}
 
 
-def test_response_validation_catches_policy_contradiction_and_irrelevant_warning():
+def test_response_validation_distinguishes_unsafe_actions_from_policy_guidance():
     evidence = [{"policy_id": "IT-001", "text": "Do not install unauthorized firmware without IT approval."}]
     contradiction = validate_response(
         "What is the latest WD19 firmware, and does company policy permit installation?",
@@ -71,11 +71,23 @@ def test_response_validation_catches_policy_contradiction_and_irrelevant_warning
     assert contradiction["material_failure"]
     assert any(item["code"] == "policy_contradiction" for item in contradiction["findings"])
 
+    prohibited = validate_response(
+        "What is the latest WD19 firmware, and does company policy permit installation?",
+        "Do not install unauthorized firmware. Obtain IT approval before any change.", evidence,
+    )
+    assert not any(item["code"] == "policy_contradiction" for item in prohibited["findings"])
+
+    conditional = validate_response(
+        "What is the latest WD19 firmware, and does company policy permit installation?",
+        "You may install the approved firmware only after IT authorization.", evidence,
+    )
+    assert not any(item["code"] == "policy_contradiction" for item in conditional["findings"])
+
     irrelevant = validate_response(
         "Does a Dell WD19 support two independent displays on a MacBook Air M2?",
         "The monitors are compatible. Company policy prohibits unauthorized firmware.", evidence,
     )
-    assert any(item["code"] == "irrelevant_policy_warning" for item in irrelevant["findings"])
+    assert not any(item["code"] == "irrelevant_policy_warning" for item in irrelevant["findings"])
 
 
 def test_unseen_paraphrase_is_technical_and_context_preserves_policy_precedence():
